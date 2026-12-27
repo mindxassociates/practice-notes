@@ -1279,7 +1279,11 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     const order = () => w.eval(`[...document.querySelectorAll('.nav-scroll3341 > button[data-view]')].map(b=>b.dataset.view)`);
     const before = order();
     w.eval(`(()=>{const btns=[...document.querySelectorAll('.nav-scroll3341 > button[data-view]')];btns.forEach((b,i)=>{b.getBoundingClientRect=()=>({top:i*30,bottom:i*30+30,height:30,left:0,right:200,width:200})});const src=btns[0];const mk=(type,y)=>{const e=new Event(type,{bubbles:true});e.button=0;e.clientY=y;return e};src.dispatchEvent(mk('pointerdown',5));window.dispatchEvent(mk('pointermove',75));window.dispatchEvent(mk('pointerup',75))})()`);
-    await new Promise(r => setTimeout(r, 60));
+    // V3.34.4: the drop now settles with a 180ms glide before the order is
+    // written (jsdom fires no transitionend, so the drop's own 235ms
+    // fallback timer finishes it) — wait past the settle. The two checks
+    // below are unchanged from V3.15.0.
+    await new Promise(r => setTimeout(r, 400));
     const after = order();
     check('V3.15.0 pointer drag reorders sidebar', JSON.stringify(before) !== JSON.stringify(after) && after[after.length - 1] === before[0] || after.indexOf(before[0]) > 0);
     check('V3.15.0 nav order persisted', (w.eval(`desktopDB.getPref('navOrder')`) || '').includes(before[0]));
@@ -1555,12 +1559,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.3');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.4');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.3');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.4');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2235,6 +2239,130 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     dom6.window.close();
     dom5.window.close();
   } catch (e) { console.error('V343 TEST ERROR', e); check('V3.34.3 block completed without exception', false); }
+
+  // ---------- V3.34.4: sidebar drag polish — the new drag state machine
+  // over the real pointer path (host capture press → window move/up).
+  // jsdom has no layout, so a slot stub gives every visible nav button
+  // and the placeholder an honest 44px slot in DOM order; the page's own
+  // midpoint / FLIP / settle math then runs against real positions.
+  // What jsdom still cannot prove — pixel smoothness — stays 待实机验.
+  try {
+    const mkWin344 = () => new JSDOM(html, {
+      url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true,
+      beforeParse(window) {
+        window.__TAURI__ = { core: { invoke: fakeInvoke } };
+        try { Object.defineProperty(window.navigator, 'language', { value: 'zh-CN', configurable: true }); } catch (e) {}
+        window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+        window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+        window.alert = () => {}; window.confirm = () => true; window.scrollTo = () => {};
+        window.URL.createObjectURL = () => 'blob:fake'; window.URL.revokeObjectURL = () => {};
+      },
+    });
+    const wait344 = (ms) => new Promise((r) => setTimeout(r, ms));
+    user = null;
+    const dom7 = mkWin344();
+    const w7 = dom7.window;
+    await wait344(250);
+    w7.document.getElementById('loginUsername').value = 'btn-user';
+    w7.document.getElementById('unlockPassword').value = 'test-password-123';
+    w7.document.getElementById('loginButton').click();
+    await wait344(500);
+    check('V3.34.4 drag binder marks the nav buttons', w7.eval(`(()=>{const b=document.querySelector('.nav-scroll3341 > button[data-view="tasks"]');return !!b&&b.getAttribute('data-dnd344')==='1'&&b.getAttribute('data-dnd343')==='1'})()`));
+    // Slot geometry stub (44px per visible button / placeholder slot).
+    w7.eval(`(()=>{
+      const orig=window.Element.prototype.getBoundingClientRect;
+      window.__origGBCR344=orig;
+      window.Element.prototype.getBoundingClientRect=function(){
+        const h=document.querySelector('.nav-scroll3341');
+        if(h&&this===h)return {top:0,left:0,width:220,height:2000,right:220,bottom:2000,x:0,y:0};
+        if(h&&h.contains(this)&&((this.tagName==='BUTTON'&&this.dataset&&this.dataset.view)||(this.classList&&this.classList.contains('dnd344-ph')))){
+          const kids=[...h.children].filter(k=>(((k.tagName==='BUTTON'&&k.dataset&&k.dataset.view)||(k.classList&&k.classList.contains('dnd344-ph')))&&k.style.display!=='none'&&k.style.position!=='absolute'));
+          const idx=kids.indexOf(this);
+          const top=(idx<0?0:idx)*44;
+          return {top,left:0,width:200,height:40,right:200,bottom:top+40,x:0,y:top};
+        }
+        return orig.call(this);
+      };
+    })()`);
+    const pe344 = (type, y, target) => { const e = new w7.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientY: y }); (target || w7).dispatchEvent(e); };
+    const navState344 = () => w7.eval(`(()=>{
+      const host=document.querySelector('.nav-scroll3341');
+      const btns=[...host.querySelectorAll(':scope > button[data-view]')].filter(b=>b.style.display!=='none');
+      const lift=host.querySelector('.dnd344-lift');
+      const seq=[...host.children].filter(k=>((k.tagName==='BUTTON'&&k.dataset&&k.dataset.view&&k.style.display!=='none')||(k.classList&&k.classList.contains('dnd344-ph')))).map(k=>k.classList.contains('dnd344-ph')?'@PH@':k.dataset.view);
+      return {
+        order: btns.map(b=>b.dataset.view),
+        seq,
+        ph: !!host.querySelector('.dnd344-ph'),
+        phHeight: (()=>{const p=host.querySelector('.dnd344-ph');return p?p.style.height:null})(),
+        lift: lift?lift.dataset.view:null,
+        liftPos: lift?lift.style.position:null,
+        liftTransform: lift?lift.style.transform:null,
+        liftClean: (()=>{const b=host.querySelector(':scope > button[data-view="'+(window.__dragView344||'')+'"]');return b?{pos:b.style.position,tf:b.style.transform,cls:b.classList.contains('dnd344-lift')}:null})(),
+        draggingCls: !!host.querySelector('button.dragging'),
+        hostOn: host.classList.contains('dnd344-host-on'),
+        flip: [...host.querySelectorAll(':scope > button[data-view]')].some(s=>/transform/.test(s.style.transition||'')),
+      };
+    })()`);
+    const btnEl344 = (view) => w7.document.querySelector('.nav-scroll3341 > button[data-view="' + view + '"]');
+    // --- a sub-threshold press is a plain click: zero drag side effects ---
+    let st344 = navState344();
+    const order0 = st344.order.slice();
+    const bView = order0[1], nextView = order0[2];
+    w7.eval(`window.__dragView344='${bView}'`);
+    const bTop = 1 * 44, bCenter = bTop + 20, nextMid = 2 * 44 + 22;
+    pe344('pointerdown', bCenter, btnEl344(bView));
+    pe344('pointermove', bCenter + 3);
+    await wait344(50);
+    st344 = navState344();
+    check('V3.34.4 sub-threshold press lifts nothing (plain click intact)', !st344.ph && !st344.lift && !st344.hostOn);
+    pe344('pointerup', bCenter + 3);
+    await wait344(30);
+    st344 = navState344();
+    check('V3.34.4 sub-threshold press leaves no trace and sets no click suppressor', !st344.ph && !st344.lift && st344.order.join() === order0.join() && !w7.eval(`window.__suppressNavClick`));
+    // --- a real drag: lift, pointer tracking, placeholder, FLIP, settle ---
+    // The shared saver reads every nav button (favorites copies first), so
+    // clear the favorites strip for a clean saved-order read — the same
+    // normalization the V3.34.3 block used before its persistence check.
+    w7.eval(`(()=>{const fav=document.getElementById('favNav');if(fav)fav.innerHTML=''})()`);
+    pe344('pointerdown', bCenter, btnEl344(bView));
+    pe344('pointermove', nextMid + 30); // dy = 76, past the next sibling midpoint
+    await wait344(60);
+    st344 = navState344();
+    check('V3.34.4 past-threshold press lifts the item out of flow', st344.lift === bView && st344.liftPos === 'absolute' && st344.hostOn);
+    check('V3.34.4 lifted item tracks the pointer 1:1 via transform', !!st344.liftTransform && st344.liftTransform.includes('translateY(76px)'));
+    check('V3.34.4 placeholder holds the drop slot after the next sibling', st344.ph && st344.phHeight === '40px' && st344.seq[st344.seq.indexOf('@PH@') - 1] === nextView);
+    check('V3.34.4 legacy V3.14 drag handler is pre-empted (no .dragging ghost)', st344.draggingCls === false);
+    check('V3.34.4 siblings FLIP-animate on insertion change', st344.flip === true);
+    pe344('pointerup', nextMid + 30);
+    check('V3.34.4 drop settles before persisting (placeholder still present right after pointerup)', navState344().ph === true);
+    await wait344(380);
+    st344 = navState344();
+    const order1 = order0.slice(); order1.splice(1, 2, nextView, bView);
+    check('V3.34.4 drop lands the item in the placeholder slot', st344.order.join() === order1.join());
+    check('V3.34.4 drop cleans up every drag artifact', !st344.ph && !st344.lift && !st344.hostOn && !!st344.liftClean && st344.liftClean.pos === '' && st344.liftClean.tf === '' && st344.liftClean.cls === false);
+    await w7.desktopDB.flush(); await wait344(40);
+    check('V3.34.4 drop persists the new order through the existing saver', (()=>{const s=JSON.parse(prefs.get('navOrder')||'[]');return s.indexOf(nextView)>-1&&s.indexOf(bView)>s.indexOf(nextView)})());
+    check('V3.34.4 post-drag click suppressor is armed', !!w7.eval(`window.__suppressNavClick`) && Date.now() - w7.eval(`window.__suppressNavClick`) < 5000);
+    w7.eval(`document.querySelector('.nav-scroll3341 > button[data-view="clients"]').click()`); await wait344(60);
+    check('V3.34.4 nav click still navigates after the drag machinery ran', w7.document.getElementById('clients').classList.contains('active'));
+    // --- reduced motion: no FLIP, instant drop ---
+    w7.eval(`(()=>{window.__mm344=window.matchMedia;window.matchMedia=function(q){return {matches:/prefers-reduced-motion/.test(q),media:q,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}}}})()`);
+    const dragView2 = order1[2], upTargetMid = 1 * 44 + 22, dragCenter2 = 2 * 44 + 20;
+    w7.eval(`window.__dragView344='${dragView2}'`);
+    pe344('pointerdown', dragCenter2, btnEl344(dragView2));
+    pe344('pointermove', upTargetMid - 6);
+    await wait344(60);
+    st344 = navState344();
+    check('V3.34.4 reduced motion still lifts and shows the placeholder', st344.lift === dragView2 && st344.ph === true);
+    check('V3.34.4 reduced motion runs no FLIP transitions', st344.flip === false);
+    pe344('pointerup', upTargetMid - 6);
+    await wait344(50);
+    st344 = navState344();
+    check('V3.34.4 reduced-motion drop is instant and lands correctly', !st344.ph && !st344.lift && st344.order.join() === order0.join());
+    w7.eval(`(()=>{window.matchMedia=window.__mm344;window.Element.prototype.getBoundingClientRect=window.__origGBCR344})()`);
+    dom7.window.close();
+  } catch (e) { console.error('V344 TEST ERROR', e); check('V3.34.4 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.3</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.4</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -6094,6 +6094,218 @@ function enableNavDnd343(){
 function nav343Init(){applyNavOrder343();enableNavDnd343();fixNavSeps343()}
 if(typeof afterLogin==='function'){var _al343=afterLogin;afterLogin=async function(){await _al343();await applyRememberLogin343();nav343Init();setTimeout(nav343Init,150)}}
 setTimeout(fixNavSeps343,850);
+</script>
+<style>
+/* V3.34.4: sidebar drag polish — lifted item / placeholder slot / drag state */
+.nav-scroll3341>button.dnd344-lift{margin:0;opacity:1;background:var(--accent2);color:var(--accent);box-shadow:0 12px 28px rgba(0,0,0,.38),0 3px 8px rgba(0,0,0,.28);cursor:grabbing;will-change:transform}
+.dnd344-ph{flex:none;border-radius:10px;background:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent);opacity:.85}
+.dnd344-host-on{position:relative;cursor:grabbing}
+.dnd344-host-on *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+</style>
+<script>
+/* ================= V3.34.4 ================= */
+/* ---- sidebar drag-and-drop: interaction polish only ----
+   Same drag as V3.34.3 — same draggable set (the flat main-nav buttons),
+   same midpoint insertion semantics, same persistence (saveNavOrderV314
+   into the workspace pref 'navOrder', re-applied by applyNavOrder343 in
+   the afterLogin chain), same separators handling (fixNavSeps343), same
+   post-drag click suppression (__suppressNavClick). Only the frame-by-
+   frame interaction changes:
+
+   V3.34.3, per pointermove: the dragged button itself was re-inserted
+   in the DOM at the new slot — it teleported from slot to slot, never
+   followed the pointer, sat at 45% opacity (.dragging), and every
+   sibling snapped instantly to its new place. On release it simply
+   stopped wherever the last move had put it.
+
+   V3.34.4, per frame: past the same 6px threshold the button lifts —
+   it leaves the flow (position:absolute, captured geometry), gets the
+   accent "active" tint, a soft shadow and a 1.02 scale, and from that
+   frame on it is glued to the pointer by transform: translateY only
+   (rAF-throttled, transform/opacity-only writes, no layout animation).
+   A same-height placeholder div (.dnd344-ph, accent-tinted with an
+   accent inset ring) holds the current drop slot and moves through
+   the list as the insertion point changes; siblings FLIP-animate
+   (record → reorder placeholder → invert → play, 180ms ease-out)
+   instead of jumping. Near the scroll container's top/bottom edge
+   (~40px) the list auto-scrolls and the transform compensates the
+   scroll delta, so the item stays under the pointer. On release the
+   item glides from the pointer into the placeholder slot (180ms
+   transform transition), then the real button takes the placeholder's
+   place and the order is saved — exactly the V3.34.3 drop outcome.
+   prefers-reduced-motion skips the FLIP and the settle glide (the
+   drop is instant); the direct pointer tracking itself stays.
+
+   One legacy trap is disarmed here: the V3.14 drag (enableNavDndV314)
+   bound its own pointerdown handler to these same buttons at parse
+   time — before the V3.34.1 restructure moved them into
+   .nav-scroll3341 — so in V3.34.3 TWO midpoint-swap handlers drove
+   every drag at once (the older one also owns the .dragging opacity).
+   Its listeners are anonymous and cannot be removed, so this version
+   claims the press first: a capture-phase pointerdown listener on the
+   scroll host stops propagation before the event reaches the button,
+   for direct-child nav buttons only. The click event is a separate
+   event and still reaches the button, so plain navigation clicks are
+   untouched; presses anywhere else in the sidebar (favorites, search,
+   separators) are not claimed and behave exactly as before. */
+var __dnd344={active:false};
+function dnd344ReducedMotion(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}}
+function enableNavDnd344(){
+ try{
+  var host=document.querySelector('.nav-scroll3341')||document.querySelector('nav');
+  if(!host)return;
+  [].slice.call(host.querySelectorAll(':scope > button[data-view]')).forEach(function(b){
+   if(!b.getAttribute('data-dnd343'))b.setAttribute('data-dnd343','1');
+   b.setAttribute('data-dnd344','1');
+  });
+  if(host.getAttribute('data-dnd344-host'))return;
+  host.setAttribute('data-dnd344-host','1');
+  host.addEventListener('pointerdown',function(e){
+   if(e.button!==0||__dnd344.active)return;
+   var b=e.target&&e.target.closest?e.target.closest('button[data-view]'):null;
+   if(!b||b.parentElement!==host)return;
+   e.stopPropagation();
+   dnd344Press(host,b,e.clientY);
+  },true);
+ }catch(e){}
+}
+function dnd344Press(host,b,startY){
+ var parent=host;
+ var dragging=false,finished=false,lastY=startY,rafId=0,S=null,flipRecs=[];
+ function visBtns(){return [].slice.call(parent.querySelectorAll(':scope > button[data-view]')).filter(function(s){return s.style.display!=='none'})}
+ function clearFlips(){
+  flipRecs.forEach(function(r){clearTimeout(r.t);r.s.style.transition='';r.s.style.transform=''});
+  flipRecs=[];
+ }
+ function applyTransform(){
+  if(!S)return;
+  var dy=(lastY-startY)+(host.scrollTop-S.scroll0);
+  S.dy=dy;
+  b.style.transform='translateY('+dy+'px) scale(1.02)';
+ }
+ function movePlaceholder(){
+  var ph=S.ph;
+  var sibs=visBtns().filter(function(s){return s!==b});
+  if(!sibs.length)return;
+  var target=null;
+  for(var i=0;i<sibs.length;i++){
+   var r=sibs[i].getBoundingClientRect();
+   if(lastY<r.top+r.height/2){target=sibs[i];break}
+  }
+  var placed=target?(ph.nextSibling===target):(ph.previousSibling===sibs[sibs.length-1]);
+  if(placed)return;
+  if(S.reduced){
+   if(target)parent.insertBefore(ph,target);else parent.insertBefore(ph,sibs[sibs.length-1].nextSibling);
+   return;
+  }
+  clearFlips();
+  var tops=new Map();
+  sibs.forEach(function(s){tops.set(s,s.getBoundingClientRect().top)});
+  if(target)parent.insertBefore(ph,target);else parent.insertBefore(ph,sibs[sibs.length-1].nextSibling);
+  sibs.forEach(function(s){
+   var dy=tops.get(s)-s.getBoundingClientRect().top;
+   if(!dy)return;
+   s.style.transition='none';
+   s.style.transform='translateY('+dy+'px)';
+   void s.offsetWidth;
+   s.style.transition='transform 180ms ease-out';
+   s.style.transform='';
+   var rec={s:s,t:0};
+   rec.t=setTimeout(function(){s.style.transition='';s.style.transform=''},215);
+   flipRecs.push(rec);
+  });
+ }
+ function tick(){
+  rafId=0;
+  if(!dragging||finished)return;
+  try{
+   var hr=host.getBoundingClientRect();
+   var sp=0;
+   if(lastY<hr.top+40)sp=-Math.min(10,Math.max(2,Math.ceil((hr.top+40-lastY)/4)));
+   else if(lastY>hr.bottom-40)sp=Math.min(10,Math.max(2,Math.ceil((lastY-(hr.bottom-40))/4)));
+   if(sp)host.scrollTop+=sp;
+   applyTransform();
+   movePlaceholder();
+  }catch(e){}
+  rafId=requestAnimationFrame(tick);
+ }
+ function lift(){
+  dragging=true;__dnd344.active=true;
+  var r=b.getBoundingClientRect();
+  var cs=null;try{cs=window.getComputedStyle(b)}catch(e){}
+  var mt=cs?parseFloat(cs.marginTop)||0:0;
+  var mb=cs?parseFloat(cs.marginBottom)||0:0;
+  var hr=host.getBoundingClientRect();
+  var ph=document.createElement('div');
+  ph.className='dnd344-ph';ph.setAttribute('aria-hidden','true');
+  ph.style.height=r.height+'px';ph.style.marginTop=mt+'px';ph.style.marginBottom=mb+'px';
+  S={reduced:dnd344ReducedMotion(),top0:r.top-hr.top+host.scrollTop,scroll0:host.scrollTop,dy:0,ph:ph};
+  parent.insertBefore(ph,b.nextSibling);
+  b.classList.add('dnd344-lift');
+  b.style.position='absolute';
+  b.style.top=S.top0+'px';
+  b.style.left=(r.left-hr.left)+'px';
+  b.style.width=r.width+'px';
+  b.style.zIndex='40';
+  b.style.touchAction='none';
+  host.classList.add('dnd344-host-on');
+  applyTransform();
+  rafId=requestAnimationFrame(tick);
+ }
+ function finish(){
+  if(finished)return;finished=true;
+  if(rafId)cancelAnimationFrame(rafId);rafId=0;
+  var ph=S?S.ph:null;
+  try{if(ph)parent.insertBefore(b,ph)}catch(e){}
+  if(ph&&ph.parentElement)ph.parentElement.removeChild(ph);
+  clearFlips();
+  b.classList.remove('dnd344-lift');
+  b.style.position='';b.style.top='';b.style.left='';b.style.width='';b.style.zIndex='';b.style.touchAction='';b.style.transform='';b.style.transition='';
+  host.classList.remove('dnd344-host-on');
+  try{saveNavOrderV314()}catch(e){}
+  try{fixNavSeps343()}catch(e){}
+  __dnd344.active=false;
+  S=null;
+ }
+ function onMove(ev){
+  lastY=ev.clientY;
+  if(!dragging){
+   if(Math.abs(lastY-startY)>6)lift();
+   return;
+  }
+  if(ev.buttons===0){onUp(ev);return}
+  ev.preventDefault();
+ }
+ function onUp(ev){
+  window.removeEventListener('pointermove',onMove);
+  window.removeEventListener('pointerup',onUp);
+  window.removeEventListener('pointercancel',onUp);
+  if(!dragging||finished)return;
+  window.__suppressNavClick=Date.now();
+  /* Process the release position once more, synchronously: a fast flick
+     can outrun the rAF loop (the final move may not have been painted
+     yet), and the drop must land where the pointer actually let go. */
+  if(ev&&typeof ev.clientY==='number'){lastY=ev.clientY;applyTransform();movePlaceholder()}
+  if(rafId)cancelAnimationFrame(rafId);rafId=0;
+  var hr=host.getBoundingClientRect();
+  var phTop=S.ph.getBoundingClientRect().top-hr.top+host.scrollTop;
+  var finalTy=phTop-S.top0;
+  if(S.reduced||Math.abs(finalTy-(S.dy||0))<1){finish();return}
+  b.style.transition='transform 180ms ease-out';
+  b.style.transform='translateY('+finalTy+'px) scale(1)';
+  var done=false;
+  var to=setTimeout(function(){if(!done){done=true;finish()}},235);
+  b.addEventListener('transitionend',function h(ev2){
+   if(ev2.propertyName!=='transform')return;
+   b.removeEventListener('transitionend',h);
+   if(!done){done=true;clearTimeout(to);finish()}
+  });
+ }
+ window.addEventListener('pointermove',onMove);
+ window.addEventListener('pointerup',onUp);
+ window.addEventListener('pointercancel',onUp);
+}
+enableNavDnd343=enableNavDnd344;
 </script>
 </body>
 </html>
