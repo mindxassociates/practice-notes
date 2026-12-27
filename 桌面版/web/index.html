@@ -416,7 +416,7 @@ tbody tr{transition:background .12s ease}
 </div></div>
 
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.33.0</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.33.1</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -923,7 +923,7 @@ function requireDate(v,label='日期'){if(!validDate(v)){alert(label+'请使用 
 function normalizeDateValue(v){const m=String(v||'').trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:String(v||'').trim()}
 function setupDateInputs(){document.querySelectorAll('.date-cn').forEach(el=>{if(el.dataset.dateReady)return;el.dataset.dateReady='1';el.addEventListener('blur',()=>{el.value=normalizeDateValue(el.value)})})}
 function toast(t){toastEl=document.getElementById('toastBox');toastEl.textContent=t;toastEl.style.display='block';setTimeout(()=>toastEl.style.display='none',1600)}
-function openMindX(){if(window.desktopDB&&window.desktopDB.openExternal)window.desktopDB.openExternal('https://mindx.us/zh/');}
+function openMindX(){if(window.desktopDB&&window.desktopDB.openExternal)window.desktopDB.openExternal(i18nState.lang==='en'?'https://www.mindx.us/':'https://mindx.us/zh/');}
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');document.querySelectorAll('nav button[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));syncNavSections(v);if(v==='security'){renderAuditLog();renderUsers();}if(v==='calendar')renderCalendar();if(v==='sessions')renderSessions();if(v==='quicknotes')renderQuick();if(v==='tasks')renderTasks();if(v==='goals')renderGoals();if(v==='search')renderSearch();if(v==='referrals')renderReferrals();if(v==='privacy')renderPrivacyNotice();if(v==='assessments'){renderAssessments();renderCrises()}if(v==='waitlist')renderWaitlist();if(v==='groups')renderGroups();if(v==='forms')renderForms();if(v==='supervision')renderSupervisions();if(v==='insights')renderInsights();if(v==='statement')initStatement();window.scrollTo({top:0,left:0,behavior:'auto'})}
 function toggleNavSection(name){const el=document.querySelector(`[data-nav-section="${name}"]`);if(el)el.classList.toggle('open')}
 function syncNavSections(view){document.querySelectorAll('.nav-section').forEach(sec=>{const has=!!sec.querySelector(`[data-view="${view}"]`);sec.classList.toggle('has-active',has);if(has)sec.classList.add('open')})}
@@ -1637,7 +1637,7 @@ const I18N_PATTERNS = [
  [/^(\d{4})年 (\d{1,2})月$/, (m, y, mo) => MONTHS_EN[Number(mo) - 1] + ' ' + y],
  [/^(\d+) 分钟$/, (m, n) => n + ' min'],
  [/^(\d+) 条$/, (m, n) => n + ' items'],
- [/^(\d+) 次$/, (m, n) => n + ' sessions'],
+ [/^(\d+) 次$/, (m, n) => n + (n === '1' ? ' session' : ' sessions')],
  [/^(\d{1,2})月$/, (m, mo) => MONTHS_EN_S[Number(mo) - 1]],
  [/^(\d{1,2})月(\d{1,2})日 — (\d{1,2})月(\d{1,2})日$/, (m, a, b, c, d2) => MONTHS_EN_S[Number(a) - 1] + ' ' + b + ' – ' + MONTHS_EN_S[Number(c) - 1] + ' ' + d2],
  [/^周(.) · (\d+)\/(\d+)$/, (m, wd, mo, d2) => (WEEKDAY_EN[wd] || wd) + ' · ' + mo + '/' + d2],
@@ -1649,7 +1649,7 @@ const I18N_PATTERNS = [
  [/^日程已移到 (.+)（时间不变）$/, (m, d) => 'Event moved to ' + d + ' (time unchanged)'],
  [/^已改期到 (.+)$/, (m, d) => 'Rescheduled to ' + d],
  [/^(.+) 原定 (\S+) (\S*) 的咨询已标记为「(.+)」。可以顺手生成一条跟进任务，或打开微信脚本联系来访者重新安排。$/, (m, nm, d, t, s) => 'The session for ' + nm + ' on ' + d + (t ? ' ' + t : '') + ' was marked as "' + (I18N_EN[s] || s) + '". You can create a follow-up task, or open a WeChat script to reschedule with the client.'],
- [/^共 (\d+) 次$/, (m, n) => n + ' sessions'],
+ [/^共 (\d+) 次$/, (m, n) => n + (n === '1' ? ' session' : ' sessions')],
  [/^截止 (.+)$/, (m, d) => 'Due ' + d],
  [/^优先级 (高|中|低)$/, (m, p) => 'Priority: ' + (I18N_EN[p] || p)],
  [/^成员：(.+)$/, (m, x) => 'Members: ' + x],
@@ -1728,7 +1728,9 @@ function freezeOptionValues(root) {
 function translateTextNode(n) {
   const p = n.parentElement; if (!p || i18nSkip(p)) return;
   if (!i18nState.origText.has(n)) i18nState.origText.set(n, n.nodeValue);
-  const t = trStr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t;
+  let t = trStr(n.nodeValue);
+  if (t === n.nodeValue) { const orig = i18nState.origText.get(n); if (orig && orig !== n.nodeValue && /[\u4e00-\u9fff]/.test(n.nodeValue)) { const t2 = trStr(orig); if (t2 !== orig && !/[\u4e00-\u9fff]/.test(t2)) { let pre = 0; while (pre < orig.length && pre < n.nodeValue.length && orig[pre] === n.nodeValue[pre]) pre++; if (pre >= 3) t = t2; } } }
+  if (t !== n.nodeValue) n.nodeValue = t;
 }
 function translateAttrs(el) {
   if (!el.getAttribute) return;
@@ -2813,7 +2815,7 @@ I18N_PATTERNS.push(
  [/^Gender: (.+)$/, (m, p1) => 'Gender: ' + (p1 === '女' ? 'Female' : p1 === '男' ? 'Male' : p1)],
  [/^来访者 › (.+)$/, (m, p1) => 'Client › ' + ((window.__I18N_EN__ || {})[p1] || p1)],
  [/^上次备份在 (.+)$/, (m, p1) => 'Last backup: ' + p1],
- [/^— (\d+) 次$/, (m, p1) => '— ' + p1 + ' sessions']
+ [/^— (\d+) 次$/, (m, p1) => '— ' + p1 + (p1 === '1' ? ' session' : ' sessions')]
 );
 </script>
 
@@ -3789,6 +3791,7 @@ I18N_PATTERNS.push(
 [/^下一次：/, function(){return 'Next: '}],
 [/^(\d+)月(\d+)日 · 周(.)$/, function(m,mo,da,wk){var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var W={'一':'Mon','二':'Tue','三':'Wed','四':'Thu','五':'Fri','六':'Sat','日':'Sun','天':'Sun'};return M[+mo-1]+' '+da+' · '+(W[wk]||wk)}],
 [/^(.+) 最新 (\d+) 分$/, function(m,s,n){return s+' latest: '+n}],
+[/^(.+) 最新 (-?\d+) 分（较上次 ([+-]?\d+)）$/, function(m,s,n,d){return s+' latest: '+n+' (change since last: '+d+')'}],
 [/^优先级：(.+)$/, function(m,v){return 'Priority: '+({'高':'High','中':'Medium','低':'Low'}[v]||v)}],
 [/^数据保存失败：/, function(){return 'Save failed: '}],
 [/^数据库备份失败：/, function(){return 'Database backup failed: '}],
@@ -4219,7 +4222,7 @@ function renderBillDetail328(){var b=bills328().find(function(x){return x.id===_
  var h='';if(c&&(c.insPayer||c.insPolicyId||c.insGroupId))h+='<p class="muted">'+__T333('保险：','Insurance: ')+esc(c.insPayer||'—')+__T333(' · 保单号 ',' · Policy ')+esc(c.insPolicyId||'—')+__T333(' · 团体号 ',' · Group ')+esc(c.insGroupId||'—')+'</p>';
  h+='<table><tr><th>'+__T333('日期','Date')+'</th><th>'+__T333('项目','Item')+'</th><th>'+__T333('收费','Billed')+'</th><th>'+__T333('来访者承担','Client share')+'</th></tr>'+(b.lines||[]).map(function(l){return '<tr><td>'+esc(l.date||'')+'</td><td>'+esc(l.description||'')+'</td><td>'+money(l.billed)+'</td><td>'+money(l.clientDue)+'</td></tr>'}).join('')+'</table>';
  h+='<p style="margin-top:10px"><b>'+__T333('付款记录','Payments')+'</b></p>';var ps=(b.payments||[]);h+=ps.length?'<table><tr><th>'+__T333('日期','Date')+'</th><th>'+__T333('类型','Type')+'</th><th>'+__T333('金额','Amount')+'</th><th>'+__T333('方式','Method')+'</th><th>'+__T333('备注','Notes')+'</th><th></th></tr>'+ps.map(function(p){return '<tr'+(p.voidedAt?' style="opacity:.55"':'')+'><td>'+esc(p.date||'')+'</td><td>'+esc(p.kind||'')+'付款</td><td>'+money(p.amount)+'</td><td>'+esc(p.method||'')+'</td><td>'+esc(p.note||'')+(p.voidedAt?'<br><span class="muted">已作废 '+esc(String(p.voidedAt).slice(0,10))+'</span>':'')+'</td><td>'+(p.voidedAt?'':'<a class="action danger" onclick="voidBillPay328(\''+p.id+'\')">作废</a>')+'</td></tr>'}).join('')+'</table>':'<p class="muted">还没有付款记录。</p>';
- h+='<p style="margin-top:10px">'+__T333('总额 ','Total ')+money(t.total)+__T333(' · 来访者承担 ',' · Client share ')+money(t.clientResp)+__T333(' · 已付 ',' · Paid ')+money(t.paidClient+t.paidIns)+__T333(' · <b>余额 ',' · <b>Balance ')+money(t.balance)+__T333('</b>（来访者 ','</b> (client ')+money(t.clientBalance)+__T333(' · 保险 ',' · insurance ')+money(t.insBalance)+'）</p>';
+ h+='<p style="margin-top:10px">'+__T333('总额 ','Total ')+money(t.total)+__T333(' · 来访者承担 ',' · Client share ')+money(t.clientResp)+__T333(' · 已付 ',' · Paid ')+money(t.paidClient+t.paidIns)+__T333(' · <b>余额 ',' · <b>Balance ')+money(t.balance)+__T333('</b>（来访者 ','</b> (client ')+money(t.clientBalance)+__T333(' · 保险 ',' · insurance ')+money(t.insBalance)+__T333('）</p>',')</p>');
  if(b.comments)h+='<p class="muted">备注：'+esc(b.comments)+'</p>';
  el328('bdBody328').innerHTML=h;el328('bdPayBtn328').style.display=b.status==='已结清'?'none':''}
 function openBillPayKind328(){el328('billPayKindDialog328').showModal()}
@@ -4244,7 +4247,7 @@ function genFeeAgreement328(){var name='费用明细与财务协议';var html=fe
 function ensureFeeBtn328(){var sec=el328('forms');if(!sec||el328('feeGenBtn328'))return;var row=sec.querySelector('.between.row')||sec.firstElementChild;if(!row)return;var btn=document.createElement('button');btn.className='secondary';btn.id='feeGenBtn328';btn.textContent='生成费用协议';btn.onclick=genFeeAgreement328;row.appendChild(btn)}
 /* ---- 保险字段 + Ivy Pay 收款 ---- */
 function ensureInsFields328(){if(el328('cInsPayer328'))return;var inv=el328('cInvoiceNote');if(!inv)return;var wrap=inv.closest('.two')||inv.parentElement;var div=document.createElement('div');div.innerHTML='<div class="two"><div><label>保险公司</label><input id="cInsPayer328" placeholder="例如：某商业保险"></div><div><label>保单号 / 成员号</label><input id="cInsPolicy328"></div></div><div class="field"><label>团体号</label><input id="cInsGroup328"></div>';wrap.after(div)}
-function ivyCardHtml328(c){var logs=(c.ivyLogs||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});var ins=(c.insPayer||c.insPolicyId||c.insGroupId)?'<p>保险公司：'+esc(c.insPayer||'—')+'<br>保单号 / 成员号：'+esc(c.insPolicyId||'—')+'<br>团体号：'+esc(c.insGroupId||'—')+'</p>':'<p class="muted">尚未记录保险信息，可在编辑档案时填写，或记录收款时一并保存。</p>';var rows=logs.map(function(l){return '<tr><td>'+esc(l.date||'')+'</td><td>'+esc(l.kind||'')+'</td><td>'+money(l.amount)+'</td><td>'+esc(l.payer||'—')+'</td><td>'+esc(l.note||'')+'</td></tr>'}).join('');return '<div class="between row"><h3 style="margin:0">保险与 Ivy Pay 收款</h3><button class="secondary" onclick="openIvy328()">记录 Ivy Pay 收款</button></div>'+ins+(logs.length?'<table><tr><th>日期</th><th>类型</th><th>金额</th><th>保险公司</th><th>备注</th></tr>'+rows+'</table>':'<p class="muted">还没有 Ivy Pay 收款记录。</p>')}
+function ivyCardHtml328(c){var logs=(c.ivyLogs||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});var ins=(c.insPayer||c.insPolicyId||c.insGroupId)?'<p>'+__T333('保险公司：','Insurance payer: ')+esc(c.insPayer||'—')+'<br>'+__T333('保单号 / 成员号：','Policy / member ID: ')+esc(c.insPolicyId||'—')+'<br>'+__T333('团体号：','Group #: ')+esc(c.insGroupId||'—')+'</p>':'<p class="muted">'+__T333('尚未记录保险信息，可在编辑档案时填写，或记录收款时一并保存。','No insurance information on file yet. Add it when editing the file, or save it when logging a collection.')+'</p>';var rows=logs.map(function(l){return '<tr><td>'+esc(l.date||'')+'</td><td>'+esc(l.kind||'')+'</td><td>'+money(l.amount)+'</td><td>'+esc(l.payer||'—')+'</td><td>'+esc(l.note||'')+'</td></tr>'}).join('');return '<div class="between row"><h3 style="margin:0">保险与 Ivy Pay 收款</h3><button class="secondary" onclick="openIvy328()">记录 Ivy Pay 收款</button></div>'+ins+(logs.length?'<table><tr><th>日期</th><th>类型</th><th>金额</th><th>保险公司</th><th>备注</th></tr>'+rows+'</table>':'<p class="muted">还没有 Ivy Pay 收款记录。</p>')}
 function ensureIvyCard328(){var cid=__chartCid;if(!cid)return;var host=el328('clientDetail');if(!host||el328('ivyCard328'))return;var c=db.clients.find(function(x){return x.id===cid});if(!c)return;var card=document.createElement('div');card.className='card';card.id='ivyCard328';card.innerHTML=ivyCardHtml328(c);host.appendChild(card)}
 function openIvy328(){var cid=__chartCid;var c=db.clients.find(function(x){return x.id===cid});if(!c)return;el328('ivAmount328').value='';el328('ivKind328').value='抵扣额';el328('ivDate328').value=todayLocal();el328('ivPayer328').value=c.insPayer||'';el328('ivPolicy328').value=c.insPolicyId||'';el328('ivGroup328').value=c.insGroupId||'';el328('ivNote328').value='';setupDateInputs();el328('ivyDialog328').showModal()}
 function saveIvy328(){var cid=__chartCid;var c=db.clients.find(function(x){return x.id===cid});if(!c)return;var amt=Number(el328('ivAmount328').value);if(!(amt>0))return alert('请填写大于 0 的收款金额。');c.insPayer=el328('ivPayer328').value.trim();c.insPolicyId=el328('ivPolicy328').value.trim();c.insGroupId=el328('ivGroup328').value.trim();if(!Array.isArray(c.ivyLogs))c.ivyLogs=[];c.ivyLogs.push({id:uid(),date:el328('ivDate328').value||todayLocal(),kind:el328('ivKind328').value,amount:amt,payer:c.insPayer,policyId:c.insPolicyId,groupId:c.insGroupId,note:el328('ivNote328').value.trim(),createdAt:new Date().toISOString()});save();el328('ivyDialog328').close();viewClient(cid);toast('Ivy Pay 收款已记录')}
@@ -4579,6 +4582,7 @@ dialog h3{font-size:18px;font-weight:650}
 nav{background:var(--nav);color:#E8EEF2;border-right:1px solid rgba(255,255,255,.06)}
 nav button{color:#D7E2E9;font-size:15px;padding:12px 14px;border-radius:8px;margin:3px 0}
 nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+nav .nav-parent:hover{color:#fff!important}
 nav button.active{background:rgba(255,255,255,.12);color:#fff;font-weight:650;box-shadow:inset 3px 0 0 #fff}
 nav .group{color:#8CA3B1;font-size:11px}
 nav .nav-parent{color:#E8EEF2}
@@ -5331,7 +5335,7 @@ function score333(scale,ans){
   var M=MQ333[scale];if(!M)return{total:0,severity:'',detail:'',flag:false};
   var wsum=function(){var t=0;for(var i=0;i<v.length;i++){var a=(v[i]===null?0:v[i]);var w=M.weights&&M.weights[i];t+=w?w[a]||0:a}return t};
   if(scale==='ASRS5'){var t1=wsum();return{total:t1,severity:L333('症状总分','Symptom total'),detail:L333('总分 '+t1+' / 17（按发表权重计分）。分数越高，ADHD 症状越多；本量表为筛查工具，不设诊断分级。','Total '+t1+' / 17 (published weights). Higher scores indicate more ADHD symptoms; this is a screener with no diagnostic banding.'),flag:false}}
-  if(scale==='AUDIT'){var t2=wsum();var b2=t2<=7?[L333('低风险','Low risk'),L333('建议进行酒精健康教育。','Alcohol education is advised.')]:t2<=15?[L333('危险使用','Hazardous use'),L333('建议给予简单建议（简短咨询）。','Simple advice (brief counseling) is advised.')]:t2<=19?[L333('有害使用','Harmful use'),L333('建议简短咨询并持续监测。','Brief counseling and continued monitoring are advised.')]:[L333('可能依赖','Possible dependence'),L333('建议转介专科进一步评估。','Referral for specialist assessment is advised.')];return{total:t2,severity:b2[0],detail:b2[0]+'（'+t2+' / 40）。'+b2[1],flag:false}}
+  if(scale==='AUDIT'){var t2=wsum();var b2=t2<=7?[L333('低风险','Low risk'),L333('建议进行酒精健康教育。','Alcohol education is advised.')]:t2<=15?[L333('危险使用','Hazardous use'),L333('建议给予简单建议（简短咨询）。','Simple advice (brief counseling) is advised.')]:t2<=19?[L333('有害使用','Harmful use'),L333('建议简短咨询并持续监测。','Brief counseling and continued monitoring are advised.')]:[L333('可能依赖','Possible dependence'),L333('建议转介专科进一步评估。','Referral for specialist assessment is advised.')];return{total:t2,severity:b2[0],detail:b2[0]+L333('（',' (')+t2+L333(' / 40）。',' / 40). ')+b2[1],flag:false}}
   if(scale==='PCPTSD5'){
     if(v[0]!==1)return{total:0,severity:L333('筛查阴性','Negative screen'),detail:L333('门控题为「否」——未报告符合条件的创伤事件，筛查阴性（总分 0）。','Gate answered No — no qualifying traumatic event reported; negative screen (score 0).'),flag:false};
     var yes=0;for(var i1=1;i1<=5;i1++)if(v[i1]===1)yes++;
@@ -5352,7 +5356,7 @@ function score333(scale,ans){
     var qL=['Very poor','Poor','Fair','Good','Very good'],qZ=['非常差','较差','一般','良好','非常好'];
     var en5=(typeof i18nState!=='undefined'&&i18nState.lang==='en');
     var fd=(v[16]===null?'—':(en5?fL[v[16]]:fZ[v[16]])),qd=(v[17]===null?'—':(en5?qL[v[17]]:qZ[v[17]]));
-    return{total:t5,severity:b5,detail:b5+'（'+t5+' / 64)。'+L333('整体功能：','Overall functioning: ')+fd+L333('；生活质量：','; quality of life: ')+qd+L333('（第 17、18 题不计入总分）。',' (items 17–18 are not counted in the total).'),flag:false}}
+    return{total:t5,severity:b5,detail:b5+L333('（',' (')+t5+L333(' / 64)。',' / 64). ')+L333('整体功能：','Overall functioning: ')+fd+L333('；生活质量：','; quality of life: ')+qd+L333('（第 17、18 题不计入总分）。',' (items 17–18 are not counted in the total).'),flag:false}}
   if(scale==='WHODAS'){
     var t6=0;for(var i6=0;i6<12;i6++)t6+=(v[i6]||0);
     return{total:t6,severity:L333('功能困难总分','Disability total'),detail:L333('总分 '+t6+' / 48（12 个困难条目）。过去 30 天：困难存在 '+((v[12]===null)?'—':v[12])+' 天，完全无法活动 '+((v[13]===null)?'—':v[13])+' 天，减少活动 '+((v[14]===null)?'—':v[14])+' 天（天数题不计入总分）。','Total '+t6+' / 48 (12 difficulty items). Past 30 days: difficulties present '+((v[12]===null)?'—':v[12])+' days, totally unable '+((v[13]===null)?'—':v[13])+' days, cut back '+((v[14]===null)?'—':v[14])+' days (day counts are not in the total).'),flag:false}}
@@ -5370,20 +5374,20 @@ function score333(scale,ans){
     var sub=function(idxs){var s=0;idxs.forEach(function(n){s+=(v[n-1]||0)});return s};
     var pn=sub([1,6,9,12,15,18,19,22,24,27,30,34,38]),gd=sub([5,7,14,21,23,28,33,35,37]),sp=sub([4,8,13,16,20,25,29,31]),sc2=sub([3,10,26,32,39,40,41]),sh=sub([2,11,17,36]);
     var hits=[];
-    if(pn>=7)hits.push(L333('惊恐/躯体 ','Panic/Somatic ')+pn+'（≥7）');
-    if(gd>=9)hits.push(L333('广泛性焦虑 ','Generalized ')+gd+'（≥9）');
-    if(sp>=5)hits.push(L333('分离焦虑 ','Separation ')+sp+'（≥5）');
-    if(sc2>=8)hits.push(L333('社交焦虑 ','Social ')+sc2+'（≥8）');
-    if(sh>=3)hits.push(L333('学校回避 ','School Avoidance ')+sh+'（≥3）');
+    if(pn>=7)hits.push(L333('惊恐/躯体 ','Panic/Somatic ')+pn+L333('（≥7）',' (≥7)'));
+    if(gd>=9)hits.push(L333('广泛性焦虑 ','Generalized ')+gd+L333('（≥9）',' (≥9)'));
+    if(sp>=5)hits.push(L333('分离焦虑 ','Separation ')+sp+L333('（≥5）',' (≥5)'));
+    if(sc2>=8)hits.push(L333('社交焦虑 ','Social ')+sc2+L333('（≥8）',' (≥8)'));
+    if(sh>=3)hits.push(L333('学校回避 ','School Avoidance ')+sh+L333('（≥3）',' (≥3)'));
     var sev9=t9>=25?(t9>30?L333('可能提示焦虑障碍（总分 >30，特异性更高）','May indicate an anxiety disorder (above 30 is more specific)'):L333('可能提示焦虑障碍','May indicate an anxiety disorder')):L333('低于筛查阈值','Below the screening cutoff');
-    return{total:t9,severity:sev9,detail:L333('总分 '+t9+' / 82。分量表——惊恐/躯体 '+pn+'、广泛性焦虑 '+gd+'、分离焦虑 '+sp+'、社交焦虑 '+sc2+'、学校回避 '+sh+'。','Total '+t9+' / 82. Subscales — Panic/Somatic '+pn+', Generalized '+gd+', Separation '+sp+', Social '+sc2+', School Avoidance '+sh+'.')+(hits.length?L333('达到切分的分量表：','Subscales at or above cutoff: ')+hits.join(L333('；','; '))+'。':L333('各分量表均未达切分。','No subscale at its cutoff.')),flag:false}}
+    return{total:t9,severity:sev9,detail:L333('总分 '+t9+' / 82。分量表——惊恐/躯体 '+pn+'、广泛性焦虑 '+gd+'、分离焦虑 '+sp+'、社交焦虑 '+sc2+'、学校回避 '+sh+'。','Total '+t9+' / 82. Subscales — Panic/Somatic '+pn+', Generalized '+gd+', Separation '+sp+', Social '+sc2+', School Avoidance '+sh+'.')+(hits.length?L333('达到切分的分量表：','Subscales at or above cutoff: ')+hits.join(L333('；','; '))+L333('。','.'):L333('各分量表均未达切分。','No subscale at its cutoff.')),flag:false}}
   return{total:wsum(),severity:'',detail:'',flag:false};
 }
 (function(){for(const code of Object.keys(MQ333)){SCALES[code]={kind:'mq333',label:MQ333[code].label,items:MQ333[code].items,bands:[[0,'']]};
   var sel=elM333('aScale');if(sel&&![...sel.options].some(function(o){return o.value===code})){var o=document.createElement('option');o.value=code;o.textContent=code;sel.appendChild(o)}}})();
 (function(){const _orig=scoreAssessment;scoreAssessment=function(scale,ans){if(MQ333[scale])return score333(scale,ans);return _orig(scale,ans)}})();
 (function(){const _orig=currentAnswers;currentAnswers=function(){var code=aScale.value;var M=MQ333[code];if(!M)return _orig();return M.items.map(function(_,i){if(M.numItems&&M.numItems[i]){var inp=document.querySelector('input[name="aq'+i+'"]');var raw=inp?inp.value:'';return (raw===''||raw===null||raw===undefined)?null:Number(raw)}var r=document.querySelector('input[name="aq'+i+'"]:checked');return r?Number(r.value):null})}})();
-(function(){const _orig=renderAssessmentItems;renderAssessmentItems=function(){var code=aScale.value;var M=MQ333[code];if(!M)return _orig();var D=mq333Lang333(M);var saved=JSON.parse(assessmentDialog.dataset.answers||'[]');aIntro.textContent=D.intro;aItems.innerHTML=M.items.map(function(q,i){var head=(D.sections&&D.sections[i])?'<div style="margin:12px 0 2px;font-weight:600">'+esc(D.sections[i])+'</div>':'';if(M.numItems&&M.numItems[i]){var nv=(saved[i]===undefined||saved[i]===null)?'':saved[i];return head+'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div>'+(i+1)+'. '+esc(q)+'</div><div class="row"><input type="number" name="aq'+i+'" min="'+M.numItems[i].min+'" max="'+M.numItems[i].max+'" step="1" value="'+esc(nv)+'" style="max-width:140px" oninput="updateAssessmentTotal()"></div></div>'}
+(function(){const _orig=renderAssessmentItems;renderAssessmentItems=function(){var code=aScale.value;var M=MQ333[code];if(!M)return _orig();var D=mq333Lang333(M);var saved=JSON.parse(assessmentDialog.dataset.answers||'[]');aIntro.textContent=D.intro;aItems.innerHTML=D.items.map(function(q,i){var head=(D.sections&&D.sections[i])?'<div style="margin:12px 0 2px;font-weight:600">'+esc(D.sections[i])+'</div>':'';if(M.numItems&&M.numItems[i]){var nv=(saved[i]===undefined||saved[i]===null)?'':saved[i];return head+'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div>'+(i+1)+'. '+esc(q)+'</div><div class="row"><input type="number" name="aq'+i+'" min="'+M.numItems[i].min+'" max="'+M.numItems[i].max+'" step="1" value="'+esc(nv)+'" style="max-width:140px" oninput="updateAssessmentTotal()"></div></div>'}
   var opts=(D.itemOptions?D.itemOptions[i]:D.options)||[];return head+'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div>'+(i+1)+'. '+esc(q)+'</div><div class="row">'+opts.map(function(n2,vi){return '<label style="margin:0"><input type="radio" name="aq'+i+'" value="'+vi+'" '+((saved[i]===undefined||saved[i]===null)?'':(Number(saved[i])===vi?'checked':''))+' onchange="updateAssessmentTotal()"> '+esc(n2)+'</label>'}).join('')+'</div></div>'}).join('');updateAssessmentTotal()}})();
 (function(){const _of=flagNoteText;flagNoteText=function(s){if(s==='ASQ')return L333('ASQ 自杀筛查阳性，请立即进行简要自杀安全评估，评估完成前不要让来访者独处，并提供 988 危机资源（美国）。','ASQ positive screen: complete a brief suicide safety assessment now; do not leave the person alone until assessed, and provide 988 crisis resources (US).');return _of(s)};
  const _ol=flagListText;flagListText=function(s){if(s==='ASQ')return L333('ASQ 阳性，需安全评估','ASQ positive — safety assessment needed');return _ol(s)}})();
@@ -5421,7 +5425,7 @@ function ensureMeasureGraphCard333(){
   var card=document.createElement('div');card.className='card';card.id='measureGraphCard333';
   var h='<h3 style="margin-top:0">'+L333('量表分数曲线','Measure score graphs')+'</h3>';
   codes.sort().forEach(function(code){var rows=byScale[code].slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});var max=MEASURE_MAX333[code]||Math.max.apply(null,rows.map(function(a){return Number(a.total)||0}).concat([1]));var first=rows[0],last=rows[rows.length-1];var d=last.total-first.total;
-    h+='<div style="margin:12px 0 4px"><b>'+esc(code)+'</b> · '+rows.length+L333(' 次 · 首测 ',' administrations · first ')+first.total+L333(' 分 → 最近 ',' → latest ')+last.total+L333(' 分','')+(rows.length>1?('（'+(d<0?'↓ '+Math.abs(d):d>0?'↑ '+d:L333('持平','no change'))+'）'):'')+'</div>'+measureGraphSvg333(rows,max)});
+    h+='<div style="margin:12px 0 4px"><b>'+esc(code)+'</b> · '+rows.length+L333(' 次 · 首测 ',' administrations · first ')+first.total+L333(' 分 → 最近 ',' → latest ')+last.total+L333(' 分','')+(rows.length>1?(L333('（',' (')+(d<0?'↓ '+Math.abs(d):d>0?'↑ '+d:L333('持平','no change'))+L333('）',')')):'')+'</div>'+measureGraphSvg333(rows,max)});
   card.innerHTML=h;host.appendChild(card);
 }
 (function(){const _orig=viewClient;viewClient=function(cid){_orig(cid);try{ensureMeasureGraphCard333()}catch(e){}}})();

@@ -1542,12 +1542,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.33.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.33.1');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.33.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.33.1');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -1961,8 +1961,11 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.33 CRAFFT (A all-no scores CAR only; A yes unlocks part B)', S3('CRAFFT', [0,0,0,0,0,0,0,0,0]).total === 0 && S3('CRAFFT', [0,0,0,1,1,1,1,1,1]).total === 1 && S3('CRAFFT', [1,0,0,1,1,0,0,0,0]).total === 2);
     check('V3.33 CSI32 weights (all first options = 50, all last = 111)', S3('CSI32', Array(32).fill(0)).total === 50 && S3('CSI32', [6,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5]).total === 111);
     check('V3.33 SCARED-C (all 2s = 82, panic subscale 26)', S3('SCARED-C', Array(41).fill(2)).total === 82 && S3('SCARED-C', Array(41).fill(2)).detail.includes('26'));
+    check('V3.33 batch-2 items render in the UI language (EN shows English questions)', w.eval(`(()=>{setUiLang('en');openAssessment();document.getElementById('aScale').value='AUDIT';renderAssessmentItems();const t=document.getElementById('aItems').textContent;return /How often do you have a drink/.test(t)})()`));
     check('V3.33 WHODAS renderer shows number inputs for day counts', w.eval(`(()=>{openAssessment();document.getElementById('aScale').value='WHODAS';renderAssessmentItems();return document.querySelectorAll('#aItems input[type="number"]').length===3})()`));
     check('V3.33 batch-2 scales are in the intake bundle set', w.eval(`['ASRS5','AUDIT','ASQ','SCARED-P'].every(c=>BUNDLE330.includes(c))`));
+    check('V3.33.1 EN score details use English punctuation (no full-width marks)', w.eval(`(()=>{setUiLang('en');const a=scoreAssessment('AUDIT',[2,2,2,2,2,2,0,0,0,0]);const c=scoreAssessment('CUDOS',[...Array(16).fill(3),2,2]);const s=scoreAssessment('SCARED-C',Array(41).fill(2));return /Hazardous use \\(12 \\/ 40\\)\\. Simple advice/.test(a.detail)&&!/[\uFF08\uFF09]/.test(a.detail)&&!/[\uFF08\uFF09]/.test(c.detail)&&!/[\uFF08\uFF09]/.test(s.detail)&&s.detail.includes('Panic/Somatic 26 (\u22657)')})()`));
+    check('V3.33.1 frozen mistranslation heals from the stored original', w.eval(`(()=>{const c=db.clients[0];if(!c)return false;openSession('',c.id,'2026-12-26');const b=[...document.querySelectorAll('#sessionDialog button')].find(x=>/Load last note/.test(x.textContent));if(!b)return false;const n=[...b.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(!n)return false;n.nodeValue='\u8F7D\u5165\u4E0A\u6B21\u4F1A\u8C08 (Intact)';i18nState.origText.set(n,'\u8F7D\u5165\u4E0A\u6B21\u4F1A\u8C08\uFF08\u5B8C\u6574\uFF09');applyUiLang();return n.nodeValue==='Load last note (full)'})()`));
     // CustomForms import (spec addendum 2026-12-26)
     const cfDoc = { format: 'practice-notes-export', formatVersion: 1, exportedBy: 'TX0000', sections: { CustomForms: [{ FormID: 'CF-SMOKE-1', Name: '冒烟自定义表单', Language: 'zh', Category: 'Questionnaire', ElementsJSON: JSON.stringify([{ id: 'e1', type: 'text', label: '问题一', required: true }, { id: 'e2', type: 'likert', label: '评分', likertCount: 5, likertLabels: ['1','2','3','4','5'] }, { id: 'e3', type: 'upload', label: '附件' }, { id: 'e4', type: 'rich', label: '', body: '<p>说明文字</p>' }, { id: 'e5', type: 'single', label: '单选', options: ['甲','乙'], points: [0,1] }]), AutoAssign: 'TRUE', RequiredForm: '', NeedsCountersign: 'TRUE', Status: 'Archived', OwnerProviderID: 'TX0000', CreatedAtEpoch: 1766000000000, UpdatedAtEpoch: 1766100000000 }] } };
     const cfRep = w.eval(`__importCloud327(${JSON.stringify(cfDoc)}, 'TX0000')`);
