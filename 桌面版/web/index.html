@@ -416,7 +416,7 @@ tbody tr{transition:background .12s ease}
 </div></div>
 
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.33.2</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.0</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -549,9 +549,9 @@ tbody tr{transition:background .12s ease}
 <section id="security" class="view"><h2>安全与审计</h2><div class="two"><div class="card"><h3>当前用户</h3><p id="currentUserInfo" class="muted">—</p><p>审计日志用于记录登录、锁定以及工作台数据修改。普通界面不提供修改或删除审计日志的功能。</p><button class="secondary" onclick="verifyAuditLog()">校验审计日志完整性</button><span class="hint" data-hint="审计日志带哈希链：任何一条被改动，后续校验都会失败。普通界面无法修改或删除日志。">i</span><p id="auditVerifyResult" class="muted"></p></div><div class="card"><h3>自动锁定</h3><p class="muted">达到设定的无操作时间后，工作台会遮蔽全部来访者资料并要求重新登录。</p><p id="autoLockSummary"></p><p class="muted">自动锁定的分钟数在「个性化设置 · 通用 · 账户与自动锁定」中修改。</p><button class="secondary" onclick="lockWorkspace()">立即锁定</button></div></div><div class="card" id="userManagementCard"><div class="between row"><div><h3>用户与权限</h3><div class="muted">管理员可以创建或停用用户。咨询师账户可使用工作台，但不能管理其他用户。</div></div><button class="secondary" onclick="renderUsers()">刷新</button></div><div id="usersTable"></div><div class="two" style="margin-top:14px"><div><label>用户名</label><input id="newAccountUsername"></div><div><label>显示姓名</label><input id="newAccountDisplayName"></div><div><label>角色</label><select id="newAccountRole"><option>咨询师</option><option>管理员</option></select></div><div><label>初始密码</label><input id="newAccountPassword" type="password" placeholder="至少 10 位"></div></div><button class="primary" style="margin-top:12px" onclick="createUserAccount()">创建用户</button></div><div class="card"><div class="between row"><h3>审计日志</h3><button class="secondary" onclick="renderAuditLog()">刷新</button></div><div id="auditTable"><div class="empty">正在读取审计日志…</div></div></div></section>
 
 
-<section id="privacy" class="view"><h2>隐私与合规</h2><div class="muted">依据《个人信息保护法》《数据安全法》《精神卫生法》整理的工作台数据处理说明与实用模板。本页内容为产品功能说明与一般信息，不构成法律意见；具体合规义务请结合你的执业形态确认。</div>
+<section id="privacy" class="view"><h2>隐私与合规</h2><div class="muted" id="privacyIntro3340">依据《个人信息保护法》《数据安全法》《精神卫生法》整理的工作台数据处理说明与实用模板。本页内容为产品功能说明与一般信息，不构成法律意见；具体合规义务请结合你的执业形态确认。</div>
 <div class="card"><h3>本工作台如何处理个人信息</h3>
-<p>· <b>本地储存、不上传云端：</b>来访者资料只保存在你电脑上的加密数据库中，本软件不联网传输、不设云端账户、不做数据分析或广告。</p>
+<div id="privacyFrame3340"><p>· <b>本地储存、不上传云端：</b>来访者资料只保存在你电脑上的加密数据库中，本软件不联网传输、不设云端账户、不做数据分析或广告。</p>
 <p>· <b>敏感个人信息：</b>心理健康信息属于《个人信息保护法》第二十八条规定的敏感个人信息。处理前应取得来访者的<b>单独同意</b>（建档清单已内置该确认项）；处理不满 14 周岁未成年人的个人信息，还应取得其监护人同意。</p>
 <p>· <b>安全措施（第五十一条）：</b>数据库加密存储；本地多账户与角色权限；无操作自动锁定；登录、锁定、备份、导出、删除等操作写入防篡改审计日志；每日自动加密备份（保留最近 30 份）+ 手动备份。</p>
 <p>· <b>来访者权利：</b>来访者有权查阅、复制、更正其个人信息，并在法定情形下请求删除。来访者档案页提供「导出本档案数据」与「彻底删除」功能以便响应这些请求；删除前请先确认专业伦理与相关规范对记录保存期限的要求。</p>
@@ -559,8 +559,8 @@ tbody tr{transition:background .12s ease}
 <p>· <b>安全事件处置（第五十七条）：</b>如发生或可能发生数据泄露，应立即采取补救措施，并依法通知主管部门与受影响的来访者。</p>
 <p>· <b>请勿做的事：</b>不要把数据库或备份文件存入云盘、网盘或境外服务器（可能构成个人信息出境与失控扩散）；不要在公共或共享电脑上使用本工作台；导出文件为明文，仅可保存在安全位置并在使用后及时删除。</p>
 <p>· <b>保密义务：</b>依《精神卫生法》，心理咨询人员应尊重来访者隐私、为其个人信息保密；心理咨询记录的保存、使用与披露应遵守专业伦理规范。</p>
-<p>· <b>在美国执业的用户：</b>本软件同样只在本地加密存储，不向任何服务器上传数据；请按所在州法律与你自身的 HIPAA 义务使用。本软件不声称 HIPAA 合规；由于没有任何数据经过软件提供方，提供方与用户之间不存在 BAA 关系。本页的告知与同意模板按中国大陆法律措辞撰写，美国用户请替换为执业地的措辞后再使用。</p></div>
-<div class="card"><div class="between row"><h3>《个人信息处理告知》模板（可打印交来访者签署）</h3><button class="secondary no-print" onclick="window.print()">打印 / 导出 PDF</button></div><p class="muted no-print" style="margin-top:8px">提示（美国执业用户）：本文按中国大陆《个人信息保护法》措辞撰写，请替换为你执业地的告知措辞后再交给来访者。</p><div id="privacyNoticeTemplate"></div></div>
+<p>· <b>在美国执业的用户：</b>本软件同样只在本地加密存储，不向任何服务器上传数据；请按所在州法律与你自身的 HIPAA 义务使用。本软件不声称 HIPAA 合规；由于没有任何数据经过软件提供方，提供方与用户之间不存在 BAA 关系。本页的告知与同意模板按中国大陆法律措辞撰写，美国用户请替换为执业地的措辞后再使用。</p></div></div>
+<div class="card"><div class="between row"><h3>《个人信息处理告知》模板（可打印交来访者签署）</h3><button class="secondary no-print" onclick="window.print()">打印 / 导出 PDF</button></div><p class="muted no-print" id="privacyNoticeHint3340" style="margin-top:8px">提示（美国执业用户）：本文按中国大陆《个人信息保护法》措辞撰写，请替换为你执业地的告知措辞后再交给来访者。</p><div id="privacyNoticeTemplate"></div></div>
 </section>
 <section id="groups" class="view"><div class="between row"><div><h2>团体咨询</h2><div class="muted">管理团体（成员、出勤与每期记录），可为出席成员一键生成收费记录。<span class="hint" data-hint="生成收费后该期会标记「已生成」，重复点击不会重复收费；金额取团体设置里的每期每人收费。">i</span></div></div><button class="primary" onclick="openGroup()">+ 新建团体</button></div><div id="groupList"></div><div id="groupDetail"></div></section>
 <section id="assessments" class="view"><div class="between row"><div><h2>量表评估</h2><div class="muted">使用标准化量表记录来访者的症状变化；保存时自动计分并给出严重程度分级。<span class="hint" data-hint="SCL-90 会同时给出总分、阳性项目数与十个因子分；SDS / SAS 含反向计分题并自动换算标准分；PSQI 按七个成分计分；PCL-5 总分 0–80 分，31 分起为临床关注阈值；ACE 为 10 项是 / 否筛查，总分为「是」的题数；WHO-5 为 5 题幸福感指数，总分 0–25（百分制 = 总分 × 4），12 分及以下提示幸福感偏低。">i</span>量表结果仅供临床参考，不能替代临床判断。</div></div><button class="primary" onclick="openAssessment()">+ 新增评估</button></div><div class="card"><div class="row"><select id="assessmentClientFilter" onchange="renderAssessments()"><option value="">全部来访者</option></select></div><div id="assessmentList" style="margin-top:10px"></div></div><div id="riskWatch"></div><div class="card"><div class="between row"><div><h3>危机风险评估</h3><div class="muted">结构化记录自伤/自杀风险评估与处置。<span class="hint" data-hint="填了随访日期的记录会在临近或逾期时自动出现在上方「需关注」里，量表出现自伤意念阳性也会提示。">i</span>紧急情况请立即联系当地急救（120 / 110）或危机热线：全国心理援助热线 <b>12356</b> · 希望24热线 <b>400-161-9995</b> · 北京心理危机研究与干预中心 <b>010-82951332</b>。</div></div><button class="primary" onclick="openCrisis()">+ 新增风险评估</button></div><div class="row"><select id="riskClientFilter" onchange="renderCrises()"><option value="">全部来访者</option></select></div><div id="riskList" style="margin-top:10px"></div></div></section>
@@ -5521,6 +5521,149 @@ function setCurrencySym3332(v){
   if(typeof setUiLang==='function'){var _sl=setUiLang;setUiLang=function(lang){_sl(lang);setTimeout(function(){try{ensureCurrencyUi3332()}catch(e){}try{refreshCurrencyStatic3332()}catch(e){}},420)}}
   setTimeout(function(){try{ensureCurrencyUi3332()}catch(e){}try{refreshCurrencyStatic3332()}catch(e){}},1000);
 })();
+</script>
+<script>
+/* ===== V3.34.0 地区档案框架：JURIS_PROFILES3340（档案=数据，新增地区只加数据）+ 币种代码化 =====
+   db.settings.jurisdiction 存档案 id（默认 'CN'）；db.settings.currencyCode 存币种代码（默认 'CNY'，
+   由 V3.33.2 的 currencySym 迁移：'¥'->'CNY'、'$'->'USD'；currencySym 继续镜像符号保持兼容）。
+   切换地区：币种同步为档案默认并 toast 明示；时区不改动；隐私页与告知提示立即重渲染。
+   档案只影响显示层与默认值，绝不改写模板/表单的存储正文；任何文案都不声称某辖区法律合规。 */
+function L3340(zh,en){try{return (typeof i18nState!=='undefined'&&i18nState&&i18nState.lang==='en')?en:zh}catch(e){return zh}}
+function el3340(id){return document.getElementById(id)}
+var CURRENCIES3340={
+ 'CNY':{sym:'¥',dec:2,zh:'人民币',en:'Chinese yuan'},
+ 'USD':{sym:'$',dec:2,zh:'美元',en:'US dollar'},
+ 'EUR':{sym:'€',dec:2,zh:'欧元',en:'Euro'},
+ 'GBP':{sym:'£',dec:2,zh:'英镑',en:'British pound'},
+ 'HKD':{sym:'HK$',dec:2,zh:'港币',en:'Hong Kong dollar'},
+ 'TWD':{sym:'NT$',dec:2,zh:'新台币',en:'New Taiwan dollar'},
+ 'AUD':{sym:'A$',dec:2,zh:'澳元',en:'Australian dollar'},
+ 'CAD':{sym:'C$',dec:2,zh:'加拿大元',en:'Canadian dollar'},
+ 'SGD':{sym:'S$',dec:2,zh:'新加坡元',en:'Singapore dollar'},
+ 'JPY':{sym:'¥',dec:0,zh:'日元',en:'Japanese yen'},
+ 'KRW':{sym:'₩',dec:0,zh:'韩元',en:'South Korean won'}
+};
+var CUR_ORDER3340=['CNY','USD','EUR','GBP','HKD','TWD','AUD','CAD','SGD','JPY','KRW'];
+var JURIS_PROFILES3340={
+ 'CN':{id:'CN',nameZh:'中国大陆',nameEn:'Mainland China',currency:'CNY',
+  introZh:'依据《个人信息保护法》《数据安全法》《精神卫生法》整理的工作台数据处理说明与实用模板。本页内容为产品功能说明与一般信息，不构成法律意见；具体合规义务请结合你的执业形态确认。',
+  introEn:'Data-handling notes and practical templates compiled from the Personal Information Protection Law, the Data Security Law, and the Mental Health Law. This page is product information and general information only, not legal advice; confirm your specific compliance obligations against your own practice arrangements.',
+  paras:[
+   [['b','本地储存、不上传云端：','Stored locally, never uploaded to the cloud:'],['t','来访者资料只保存在你电脑上的加密数据库中，本软件不联网传输、不设云端账户、不做数据分析或广告。','Client data is stored only in the encrypted database on your computer. This software does not transmit data over the network, has no cloud accounts, and does no analytics or advertising.']],
+   [['b','敏感个人信息：','Sensitive personal information:'],['t','心理健康信息属于《个人信息保护法》第二十八条规定的敏感个人信息。处理前应取得来访者的','Mental health information is sensitive personal information under Article 28 of the Personal Information Protection Law. Before processing it, the client\u2019s'],['b','单独同意','Separate consent'],['t','（建档清单已内置该确认项）；处理不满 14 周岁未成年人的个人信息，还应取得其监护人同意。','(the intake checklist includes this confirmation item); when processing the personal information of a minor under 14, the guardian\u2019s consent must also be obtained.']],
+   [['b','安全措施（第五十一条）：','Security measures (Article 51):'],['t','数据库加密存储；本地多账户与角色权限；无操作自动锁定；登录、锁定、备份、导出、删除等操作写入防篡改审计日志；每日自动加密备份（保留最近 30 份）+ 手动备份。','Encrypted database storage; local multi-account access with role permissions; auto-lock after inactivity; logins, locks, backups, exports, and deletions are written to a tamper-evident audit log; daily automatic encrypted backups (last 30 kept) plus manual backups.']],
+   [['b','来访者权利：','Client rights:'],['t','来访者有权查阅、复制、更正其个人信息，并在法定情形下请求删除。来访者档案页提供「导出本档案数据」与「彻底删除」功能以便响应这些请求；删除前请先确认专业伦理与相关规范对记录保存期限的要求。','Clients have the right to access, copy, and correct their personal information, and to request deletion where provided by law. The client profile page provides \u201CExport this profile\u2019s data\u201D and \u201CDelete permanently\u201D to respond to these requests; before deleting, confirm the retention requirements of professional ethics and relevant regulations.']],
+   [['b','个人信息保护影响评估（第五十五条）：','Personal information protection impact assessment (Article 55):'],['t','处理敏感个人信息应事前进行影响评估并留存记录（评估报告与审计日志建议至少保存三年）。评估要点：处理目的与必要性、信息种类与敏感程度、安全措施、共享/委托/出境情况（本工作台均为无）、事故应急预案。','Before processing sensitive personal information, an impact assessment should be conducted and documented (assessment reports and audit logs should be kept for at least three years). Key points: purpose and necessity, types and sensitivity of the information, security measures, sharing / entrustment / cross-border transfers (none for this workstation), and incident response plans.']],
+   [['b','安全事件处置（第五十七条）：','Security incident handling (Article 57):'],['t','如发生或可能发生数据泄露，应立即采取补救措施，并依法通知主管部门与受影响的来访者。','If a data breach occurs or may occur, take remedial action immediately and notify the competent authorities and affected clients as required by law.']],
+   [['b','请勿做的事：','Things not to do:'],['t','不要把数据库或备份文件存入云盘、网盘或境外服务器（可能构成个人信息出境与失控扩散）；不要在公共或共享电脑上使用本工作台；导出文件为明文，仅可保存在安全位置并在使用后及时删除。','Do not store database or backup files in cloud drives or on overseas servers (this may constitute cross-border transfer and uncontrolled spread of personal information); do not use this workstation on public or shared computers; exported files are plaintext \u2014 keep them only in a secure location and delete them promptly after use.']],
+   [['b','保密义务：','Confidentiality:'],['t','依《精神卫生法》，心理咨询人员应尊重来访者隐私、为其个人信息保密；心理咨询记录的保存、使用与披露应遵守专业伦理规范。','Under the Mental Health Law, counselors shall respect client privacy and keep personal information confidential; the storage, use, and disclosure of counseling records shall follow professional ethical standards.']]
+  ],
+  noticeHintZh:'提示：本文按中国大陆《个人信息保护法》措辞撰写；如你的执业地不在中国大陆，请先替换为执业地的告知措辞再交给来访者。',
+  noticeHintEn:'Note: this notice is worded under mainland China\u2019s Personal Information Protection Law; if you practise outside mainland China, replace it with the notice wording for your place of practice before giving it to clients.'},
+ 'US':{id:'US',nameZh:'美国',nameEn:'United States',currency:'USD',
+  introZh:'本页说明本工作台的数据处理方式，并按所选执业地区提供框架说明与实用模板。本页内容为产品功能说明与一般信息，不构成法律意见；具体合规义务请结合你的执业形态与所在州法律确认。',
+  introEn:'This page explains how this workstation handles data, with framework notes and practical templates for your selected practice jurisdiction. This page is product information and general information only, not legal advice; confirm your specific compliance obligations against your own practice arrangements and the laws of your state.',
+  paras:[
+   [['b','在美国执业的用户：','For users practising in the United States:'],['t','本软件同样只在本地加密存储，不向任何服务器上传数据；请按所在州法律与你自身的 HIPAA 义务使用。本软件不声称 HIPAA 合规；由于没有任何数据经过软件提供方，提供方与用户之间不存在 BAA 关系。本页的告知与同意模板按中国大陆法律措辞撰写，美国用户请替换为执业地的措辞后再使用。','This software likewise stores data only locally, encrypted, and uploads nothing to any server; please use it in accordance with the laws of your state and your own HIPAA obligations. This software does not claim HIPAA compliance. Because no data ever passes through the software provider, no BAA relationship exists between the provider and the user. The notice and consent templates on this page are worded under mainland China law; if you practise in the United States, replace the wording with that of your place of practice before use.']]
+  ],
+  noticeHintZh:'提示（美国执业用户）：本文按中国大陆《个人信息保护法》措辞撰写，请替换为你执业地的告知措辞后再交给来访者。',
+  noticeHintEn:'Note (for practitioners in the United States): this notice is worded under mainland China\u2019s Personal Information Protection Law; please replace it with the notice wording for your place of practice before giving it to clients.'}
+};
+var JURIS_FRAME_NOTE3340={zh:'其他地区的框架说明可在「个性化设置 · 通用」中切换执业地区后查看。',en:'Framework notes for other jurisdictions appear here after you switch the practice jurisdiction under Personalization · General.'};
+Object.assign(window.__I18N_EN__,{
+ '执业地区':'Practice jurisdiction',
+ '中国大陆':'Mainland China',
+ '美国':'United States',
+ '切换地区会同步把货币设为该地区默认币种；时区设置不会被改动，货币之后可再单独修改。':'Switching jurisdiction also sets the currency to that jurisdiction\u2019s default. Time zone settings are not changed, and the currency can be adjusted separately afterwards.',
+ '¥ 人民币 (CNY)':'¥ Chinese yuan (CNY)',
+ '$ 美元 (USD)':'$ US dollar (USD)',
+ '€ 欧元 (EUR)':'€ Euro (EUR)',
+ '£ 英镑 (GBP)':'£ British pound (GBP)',
+ 'HK$ 港币 (HKD)':'HK$ Hong Kong dollar (HKD)',
+ 'NT$ 新台币 (TWD)':'NT$ New Taiwan dollar (TWD)',
+ 'A$ 澳元 (AUD)':'A$ Australian dollar (AUD)',
+ 'C$ 加拿大元 (CAD)':'C$ Canadian dollar (CAD)',
+ 'S$ 新加坡元 (SGD)':'S$ Singapore dollar (SGD)',
+ '¥ 日元 (JPY)':'¥ Japanese yen (JPY)',
+ '₩ 韩元 (KRW)':'₩ South Korean won (KRW)'
+});
+/* ---- 币种代码化：curCode3340 查表；覆盖核心 curSym/money（后定义生效） ---- */
+function curCode3340(){try{var s=(typeof db!=='undefined'&&db&&db.settings)||{};if(s.currencyCode&&CURRENCIES3340[s.currencyCode])return s.currencyCode;if(s.currencySym==='$')return 'USD';return 'CNY'}catch(e){return 'CNY'}}
+function curSym(){var c=CURRENCIES3340[curCode3340()];return c?c.sym:'¥'}
+function money(n){var c=CURRENCIES3340[curCode3340()];var d=c?c.dec:2;return curSym()+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function syncCurrencySettings3340(){try{if(typeof db==='undefined'||!db)return;db.settings=db.settings||{};var code=curCode3340();db.settings.currencyCode=code;db.settings.currencySym=CURRENCIES3340[code].sym}catch(e){}}
+/* ---- 词典/句式孪生泛化：含 ¥ 的键与模式按币种符号集生成任意符号版本（输出符号随被匹配串） ---- */
+var CUR_SYMS3340=['HK$','NT$','A$','C$','S$','€','£','₩','$','¥'];
+function symInText3340(s){s=String(s);for(var i=0;i<CUR_SYMS3340.length;i++){if(s.indexOf(CUR_SYMS3340[i])>=0)return CUR_SYMS3340[i]}return '¥'}
+(function(){try{var D=window.__I18N_EN__||{};Object.keys(D).forEach(function(k){if(k.indexOf('¥')<0)return;CUR_SYMS3340.forEach(function(sym){if(sym==='¥')return;var nk=k.split('¥').join(sym);if(!(nk in D))D[nk]=String(D[k]).split('¥').join(sym)})})}catch(e){}})();
+(function(){try{if(typeof I18N_PATTERNS==='undefined')return;var alt='(?:HK\\$|NT\\$|A\\$|C\\$|S\\$|¥|\\$|€|£|₩)';I18N_PATTERNS.slice().forEach(function(p){if(!p||!p[0]||!p[0].source)return;var src=p[0].source;if(src.indexOf('¥')<0||src.indexOf('[¥$]')>=0)return;var re=new RegExp(src.split('¥').join(alt),p[0].flags||'');var ofn=p[1];I18N_PATTERNS.push([re,function(){var r=ofn.apply(null,arguments);if(typeof r!=='string')return r;return r.split('¥').join(symInText3340(arguments[0]))}])})}catch(e){}})();
+/* ---- 静态符号回填泛化（覆盖 V3.33.2 版：符号集扩到全部币种符号） ---- */
+var SYM_RE3340=/HK\$|NT\$|A\$|C\$|S\$|¥|\$|€|£|₩/;
+var SYM_REG3340=/HK\$|NT\$|A\$|C\$|S\$|¥|\$|€|£|₩/g;
+function refreshCurrencyStatic3332(){var sym=curSym();
+  function swapText(el){if(!el)return;var nodes=el.childNodes||[];for(var i=0;i<nodes.length;i++){var nd=nodes[i];if(nd.nodeType===3&&SYM_RE3340.test(nd.nodeValue||''))nd.nodeValue=nd.nodeValue.replace(SYM_RE3340,sym)}}
+  try{var cf=el3340('cFee');if(cf&&cf.previousElementSibling)swapText(cf.previousElementSibling)}catch(e){}
+  try{var gf=el3340('gFee');if(gf&&gf.previousElementSibling)swapText(gf.previousElementSibling)}catch(e){}
+  try{var sa=el3340('sFeeAmount');if(sa&&sa.parentNode)swapText(sa.parentNode)}catch(e){}
+  try{var rf=el3340('rfFee');if(rf&&rf.getAttribute('placeholder'))rf.setAttribute('placeholder',rf.getAttribute('placeholder').replace(SYM_RE3340,sym))}catch(e){}
+  ['finPaid','finPending','finMonth'].forEach(function(id){try{var e=el3340(id);if(e&&SYM_RE3340.test(e.textContent||''))e.textContent=e.textContent.replace(SYM_RE3340,sym)}catch(x){}});
+  ['lateFeeCard331','billPayDialog328','ivyDialog328','billLineEditDialog329','billAddLineDialog329','bnProdWrap329'].forEach(function(id){try{var c=el3340(id);if(!c)return;var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);var ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(function(nd){if(SYM_RE3340.test(nd.nodeValue||''))nd.nodeValue=nd.nodeValue.replace(SYM_REG3340,sym)});c.querySelectorAll('[placeholder]').forEach(function(inp){var p=inp.getAttribute('placeholder');if(p&&SYM_RE3340.test(p))inp.setAttribute('placeholder',p.replace(SYM_REG3340,sym))})}catch(x){}});
+}
+/* ---- 设置写入：币种（代码）与地区档案 ---- */
+function syncCurrencySelect3340(){var sel=el3340('curSymSel3332');if(sel)sel.value=curCode3340();var js=el3340('jurisSel3340');if(js)js.value=jurisdiction3340().id}
+function setCurrencyCode3340(code){
+  if(!CURRENCIES3340[code])code='CNY';
+  db.settings=db.settings||{};
+  db.settings.currencyCode=code;db.settings.currencySym=CURRENCIES3340[code].sym;
+  if(typeof save==='function')save();
+  try{renderAll()}catch(e){}
+  refreshCurrencyStatic3332();syncCurrencySelect3340();
+  toast(L3340('货币已切换为 '+CURRENCIES3340[code].zh+'（'+CURRENCIES3340[code].sym+'）','Currency switched to '+CURRENCIES3340[code].en+' ('+CURRENCIES3340[code].sym+')'));
+}
+function setCurrencySym3332(v){setCurrencyCode3340(v==='$'?'USD':'CNY')}
+function jurisdiction3340(){try{var id=(typeof db!=='undefined'&&db&&db.settings&&db.settings.jurisdiction)||'CN';return JURIS_PROFILES3340[id]||JURIS_PROFILES3340.CN}catch(e){return JURIS_PROFILES3340.CN}}
+function setJurisdiction3340(id){
+  var p=JURIS_PROFILES3340[id]||JURIS_PROFILES3340.CN;
+  db.settings=db.settings||{};
+  db.settings.jurisdiction=p.id;
+  var code=p.currency;db.settings.currencyCode=code;db.settings.currencySym=CURRENCIES3340[code].sym;
+  if(typeof save==='function')save();
+  try{renderAll()}catch(e){}
+  renderJurisdiction3340();refreshCurrencyStatic3332();syncCurrencySelect3340();
+  toast(L3340('执业地区已切换为'+p.nameZh+'，货币同步改为'+CURRENCIES3340[code].zh+'（'+CURRENCIES3340[code].sym+'）；时区未改动，货币可再单独修改。','Jurisdiction switched to '+p.nameEn+'; currency set to '+CURRENCIES3340[code].en+' ('+CURRENCIES3340[code].sym+'). Time zone unchanged; the currency can be adjusted separately.'));
+}
+/* ---- 隐私页按档案渲染：引言 + 框架段 + 告知提示（只动显示层） ---- */
+function renderJurisdiction3340(){
+  var p=jurisdiction3340();var en=false;try{en=(typeof i18nState!=='undefined'&&i18nState&&i18nState.lang==='en')}catch(e){}
+  var intro=el3340('privacyIntro3340');if(intro)intro.textContent=en?p.introEn:p.introZh;
+  var frame=el3340('privacyFrame3340');
+  if(frame){var h=p.paras.map(function(segs){return '<p>· '+segs.map(function(sg){var tx=esc(en?sg[2]:sg[1]);return sg[0]==='b'?'<b>'+tx+'</b>':tx}).join('')+'</p>'}).join('');h+='<p class="muted">'+esc(en?JURIS_FRAME_NOTE3340.en:JURIS_FRAME_NOTE3340.zh)+'</p>';frame.innerHTML=h}
+  var hint=el3340('privacyNoticeHint3340');if(hint)hint.textContent=en?p.noticeHintEn:p.noticeHintZh;
+}
+/* ---- 设置页 UI：执业地区下拉（货币上方）+ 货币下拉改币种代码 ---- */
+function ensureJurisdictionUi3340(){
+  var sel=el3340('curSymSel3332');
+  if(!sel){try{if(typeof ensureCurrencyUi3332==='function')ensureCurrencyUi3332()}catch(e){}sel=el3340('curSymSel3332')}
+  if(!sel||!sel.parentElement)return;
+  if(sel.getAttribute('data-codes3340')!=='1'){
+    sel.innerHTML=CUR_ORDER3340.map(function(code){var c=CURRENCIES3340[code];return '<option value="'+code+'">'+c.sym+' '+c.zh+' ('+code+')</option>'}).join('');
+    sel.setAttribute('onchange','setCurrencyCode3340(this.value)');
+    sel.setAttribute('data-codes3340','1');
+  }
+  sel.value=curCode3340();
+  if(!el3340('jurisSel3340')){
+    var wrap=document.createElement('div');
+    wrap.innerHTML='<label>执业地区</label><select id="jurisSel3340" onchange="setJurisdiction3340(this.value)"><option value="CN">中国大陆</option><option value="US">美国</option></select><div class="muted">切换地区会同步把货币设为该地区默认币种；时区设置不会被改动，货币之后可再单独修改。</div>';
+    sel.parentElement.parentElement.insertBefore(wrap,sel.parentElement);
+  }
+  var js=el3340('jurisSel3340');if(js)js.value=jurisdiction3340().id;
+}
+(function(){
+  if(typeof renderSettings==='function'){var _rs=renderSettings;renderSettings=function(){_rs();try{ensureJurisdictionUi3340()}catch(e){}}}
+  if(typeof setUiLang==='function'){var _sl=setUiLang;setUiLang=function(lang){_sl(lang);try{renderJurisdiction3340()}catch(e){}try{syncCurrencySelect3340()}catch(e){}}}
+  setTimeout(function(){try{syncCurrencySettings3340()}catch(e){}try{ensureJurisdictionUi3340()}catch(e){}try{renderJurisdiction3340()}catch(e){}try{refreshCurrencyStatic3332()}catch(e){}},1200);
+})();
+
 </script>
 </body>
 </html>

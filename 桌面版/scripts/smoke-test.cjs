@@ -1542,12 +1542,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.33.2');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.33.2');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -1982,10 +1982,10 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   // ---------- V3.33.2: currency symbol setting (¥ default / $) ----------
   try {
     check('V3.33.2 default currency is ¥ (curSym + money)', w.eval(`curSym()==='¥'&&money(300)==='¥300.00'&&money(0)==='¥0.00'`));
-    check('V3.33.2 currency select appears in Settings set to ¥', w.eval(`(()=>{renderSettings();const s=document.getElementById('curSymSel3332');return !!s&&s.value==='¥'&&[...s.options].map(o=>o.value).join(',')==='¥,$'})()`));
+    check('V3.33.2 currency select appears in Settings set to ¥', w.eval(`(()=>{renderSettings();const s=document.getElementById('curSymSel3332');return !!s&&s.value==='CNY'&&[...s.options].map(o=>o.value).join(',')==='CNY,USD,EUR,GBP,HKD,TWD,AUD,CAD,SGD,JPY,KRW'})()`));
     check('V3.33.2 switching to $ updates money, bill-new headers, built-once labels and static labels', w.eval(`(()=>{setUiLang('zh');setCurrencySym3332('$');if(!(curSym()==='$'&&money(300)==='$300.00'&&db.settings.currencySym==='$'))return false;db.clients.push({id:'cCur3332',name:'货币测试',status:'进行中',caseType:'个人咨询',defaultFee:'300',tags:[],memberIds:[],checklist:{},plan:{}});db.sessions.push({id:'cur3332s1',clientId:'cCur3332',date:'2026-12-21',duration:'45',mode:'视频',recordMode:'详细',focus:'',updates:'',work:'',response:'',plan:'',next:'',createdAt:'2026-12-21T10:00:00'});openBillNew328('cCur3332');const bn=document.getElementById('bnLines328');if(!bn||!bn.textContent.includes('收费（$）')||bn.textContent.includes('（¥）'))return false;const lf=document.getElementById('lateFeeCard331');if(!lf||!lf.textContent.includes('迟到取消收费（$）'))return false;const cf=document.getElementById('cFee');if(!cf||!cf.previousElementSibling.textContent.includes('（$）'))return false;const bp=document.getElementById('billPayDialog328');if(!bp||!bp.textContent.includes('金额（$）'))return false;return true})()`));
     check('V3.33.2 EN translations follow the $ symbol (dictionary + pattern twins)', w.eval(`(()=>{setUiLang('en');return trStr('金额（$）')==='Amount ($)'&&trStr('收费（$）')==='Billed ($)'&&trStr('待收 $300')==='Due $300'&&trStr('货币符号')==='Currency symbol'})()`));
-    check('V3.33.2 switching back to ¥ restores amounts and persists in settings', w.eval(`(()=>{setUiLang('zh');setCurrencySym3332('¥');const s=document.getElementById('curSymSel3332');return curSym()==='¥'&&money(300)==='¥300.00'&&db.settings.currencySym==='¥'&&!!s&&s.value==='¥'})()`));
+    check('V3.33.2 switching back to ¥ restores amounts and persists in settings', w.eval(`(()=>{setUiLang('zh');setCurrencySym3332('¥');const s=document.getElementById('curSymSel3332');return curSym()==='¥'&&money(300)==='¥300.00'&&db.settings.currencySym==='¥'&&db.settings.currencyCode==='CNY'&&!!s&&s.value==='CNY'})()`));
   } catch (e) { console.error('V3332 TEST ERROR', e); check('V3.33.2 currency block completed without exception', false); }
 
   // ---------- V3.33.2: sidebar account row moves to the top; lock becomes an in-row icon button (floating lock removed) ----------
@@ -1997,6 +1997,22 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.33.2 narrow width returns the chip to the header; wide width restores the top account row', w.eval(`(()=>{const chip=document.getElementById('userChip332');if(!chip)return false;Object.defineProperty(window,'innerWidth',{value:800,configurable:true});moveChip3321();const inHeader=!!chip.closest('header');Object.defineProperty(window,'innerWidth',{value:1200,configurable:true});moveChip3321();const backInNav=chip.parentElement===document.querySelector('nav')&&!!chip.previousElementSibling&&chip.previousElementSibling.id==='brandRow';return inHeader&&backInNav})()`));
     check('V3.33.2 header keeps its own lock button for narrow layouts', w.eval(`!!document.querySelector('header button[onclick*="lockWorkspace"]')`));
   } catch (e) { console.error('V3332 ACCT TEST ERROR', e); check('V3.33.2 account-row block completed without exception', false); }
+
+  // ---------- V3.34.0: jurisdiction profiles + currency codes ----------
+  try {
+    check('V3.34 jurisdiction select exists and defaults to CN', w.eval(`(()=>{renderSettings();const js=document.getElementById('jurisSel3340');return !!js&&js.value==='CN'&&(db.settings.jurisdiction||'CN')==='CN'&&typeof JURIS_PROFILES3340==='object'&&!!JURIS_PROFILES3340.US&&!!JURIS_PROFILES3340.CN})()`));
+    check('V3.34 switching to US sets USD and shows the US framework paragraph only', w.eval(`(()=>{setUiLang('zh');setJurisdiction3340('US');const f=document.getElementById('privacyFrame3340');const h=document.getElementById('privacyNoticeHint3340');return db.settings.jurisdiction==='US'&&db.settings.currencyCode==='USD'&&curSym()==='$'&&money(300)==='$300.00'&&!!f&&f.textContent.includes('HIPAA')&&f.textContent.includes('BAA')&&!f.textContent.includes('第五十一条')&&!!h&&h.textContent.includes('美国执业用户')})()`));
+    check('V3.34 US framework renders in English with HIPAA/BAA wording', w.eval(`(()=>{setUiLang('en');const f=document.getElementById('privacyFrame3340');const intro=document.getElementById('privacyIntro3340');return !!f&&f.textContent.includes('does not claim HIPAA compliance')&&f.textContent.includes('no BAA relationship exists')&&!!intro&&intro.textContent.includes('not legal advice')})()`));
+    check('V3.34 EUR updates money, bill-new headers, late-fee card and static labels', w.eval(`(()=>{setUiLang('zh');setCurrencyCode3340('EUR');if(!(curSym()==='€'&&money(300)==='€300.00'&&db.settings.currencyCode==='EUR'))return false;openBillNew328('cCur3332');const bn=document.getElementById('bnLines328');if(!bn||!bn.textContent.includes('收费（€）')||bn.textContent.includes('（¥）'))return false;const lf=document.getElementById('lateFeeCard331');if(!lf||!lf.textContent.includes('迟到取消收费（€）'))return false;const cf=document.getElementById('cFee');if(!cf||!cf.previousElementSibling.textContent.includes('（€）'))return false;return true})()`));
+    check('V3.34 JPY formats with zero decimals while CNY keeps two', w.eval(`(()=>{setCurrencyCode3340('JPY');const j=money(300)==='¥300'&&money(1234)==='¥1,234'&&curCode3340()==='JPY';setCurrencyCode3340('CNY');return j&&money(300)==='¥300.00'})()`));
+    check('V3.34 KRW symbol works and legacy currencySym migrates to a code', w.eval(`(()=>{setCurrencyCode3340('KRW');const k=curSym()==='₩'&&money(300)==='₩300';db.settings.currencyCode='';db.settings.currencySym='$';const mig=curCode3340()==='USD';db.settings.currencySym='¥';const mig2=curCode3340()==='CNY';setCurrencyCode3340('CNY');return k&&mig&&mig2})()`));
+    check('V3.34 switching back to CN restores the PIPL framework and CNY', w.eval(`(()=>{setUiLang('zh');setJurisdiction3340('CN');const f=document.getElementById('privacyFrame3340');const h=document.getElementById('privacyNoticeHint3340');return db.settings.jurisdiction==='CN'&&db.settings.currencyCode==='CNY'&&!!f&&f.textContent.includes('第五十一条')&&f.textContent.includes('个人信息保护法')&&!!h&&h.textContent.includes('本文按中国大陆《个人信息保护法》措辞撰写')})()`));
+    w.eval(`setJurisdiction3340('US');setCurrencyCode3340('EUR')`);
+    await w.persistWorkspace('test'); await flush();
+    const sv3340 = savedState();
+    check('V3.34 jurisdiction and currencyCode survive a persist roundtrip', !!(sv3340 && sv3340.settings && sv3340.settings.jurisdiction === 'US' && sv3340.settings.currencyCode === 'EUR'));
+    w.eval(`setJurisdiction3340('CN')`);
+  } catch (e) { console.error('V3340 TEST ERROR', e); check('V3.34.0 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
