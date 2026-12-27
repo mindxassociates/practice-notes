@@ -881,9 +881,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`db.trash = []; persistWorkspace('test')`);
     // 4) backup health badge states
     w.eval(`db.settings.lastBackup = ''; renderBackupHealth()`);
-    check('V3.9 backup health warns when never backed up', w.document.getElementById('backupHealth').innerHTML.includes('尚未备份'));
+    check('V3.9 backup health warns when never backed up', w.document.getElementById('backupReminder').textContent.includes('尚未备份') && w.document.getElementById('backupHealth').innerHTML === '');
     w.eval(`db.settings.lastBackup = new Date().toISOString(); renderBackupHealth()`);
-    check('V3.9 backup health green when backed up today', w.document.getElementById('backupHealth').innerHTML.includes('今天已备份'));
+    check('V3.35.0 merged backup card hidden when backed up today (V3.9 always-on health badge superseded by item 8)', w.document.getElementById('backupReminder').innerHTML === '' && w.document.getElementById('backupHealth').innerHTML === '');
     // 5) xlarge font + compact density
     check('V3.9 settings offer xlarge font size', !!w.document.querySelector('#fontSize option[value="xlarge"]'));
     w.eval(`db.settings.fontSize = 'xlarge'; db.settings.density = 'compact'; applyAppearance()`);
@@ -1272,9 +1272,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`document.getElementById('customHexV315').value='#123abc';document.getElementById('customHexBtnV315').click()`); await new Promise(r => setTimeout(r, 60));
     check('V3.15.0 hex custom color applies', w.eval(`document.getElementById('themeColor').value`) === '#123abc');
     w.eval(`chooseTheme('#4a778b')`);
-    // backup health text in EN
-    w.eval(`renderBackupHealth()`); await new Promise(r => setTimeout(r, 60));
-    check('V3.15.0 backup health text EN', (w.eval(`document.getElementById('backupHealth').textContent`) || '').includes('No backup yet') || (w.eval(`document.getElementById('backupHealth').textContent`) || '').includes('Backed up'));
+    // backup health text in EN (V3.35.0: merged card renders in #backupReminder)
+    w.eval(`db.settings.lastBackup=''; renderBackupHealth()`); await new Promise(r => setTimeout(r, 60));
+    check('V3.15.0 backup health text EN', (w.eval(`document.getElementById('backupReminder').textContent`) || '').includes('No backup yet'));
     // pointer drag reorder in the flat sidebar list (V3.34.1: .nav-scroll3341 direct buttons)
     const order = () => w.eval(`[...document.querySelectorAll('.nav-scroll3341 > button[data-view]')].map(b=>b.dataset.view)`);
     const before = order();
@@ -1573,12 +1573,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.5');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.35.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.5');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.35.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2126,7 +2126,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`setUiLang('zh')`); await tick();
     check('V3.34.2 tasks help line points at the archived-tasks card, not the removed archive page', w.eval(`(()=>{const t=document.getElementById('tasks').textContent;return t.includes('在本页底部的「已归档任务」中恢复')&&!t.includes('可在「归档」中恢复')})()`));
     w.eval(`db.tasks.unshift({id:'t342x',title:'冷启动归档测试',status:'待处理',clientId:'',priority:'中',due:'',tags:[],details:'',category:'其他',repeat:'',subtasks:[],archived:false,createdAt:'2026-12-27T00:00:00.000Z',updatedAt:'2026-12-27T00:00:00.000Z'});archiveTask('t342x')`); await flush();
-    check('V3.34.2 archive toast points at the archived-tasks card', w.eval(`document.getElementById('toastBox').textContent`) === '任务已归档，可在本页底部的「已归档任务」中恢复');
+    check('V3.34.2 archive toast points at the archived-tasks card', w.eval(`(()=>{const els=document.querySelectorAll('#toastBox .toast350');const el=els[els.length-1];return el?el.textContent:document.getElementById('toastBox').textContent})()`) === '任务已归档，可在本页底部的「已归档任务」中恢复');
     // defect 1a: language + remember writes land in the device store
     w.eval(`setUiLang('en')`); await flush();
     check('V3.34.2 setUiLang writes the device uiLang pref', w.eval(`window.desktopDB.getDevicePref('uiLang')`) === 'en');
@@ -2431,6 +2431,89 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // so it can never extend past the card (verified geometrically in real Chromium)
     check('V3.34.5 prep-card tooltip right-anchored (cannot overflow the card)', html.includes('#prepCard312 [data-tip]::after,#riskCard313 [data-tip]::after{left:auto;right:-2px'));
   } catch (e) { console.error('V345 TEST ERROR', e); check('V3.34.5 block completed without exception', false); }
+
+
+  /* ---------- V3.35.0: UI polish batch 1 — settings instant-save (1), dialog drafts (2), task pointer drag (4), toast queue (5), backup merge (8) ---------- */
+  try {
+    // 1) settings: no manual save button remains; a control change persists on its own and shows the 已保存 mark
+    w.eval(`showView('settings')`); await tick();
+    check('V3.35.0 settings page has no manual save-settings button left', w.eval(`![...document.querySelectorAll('#settings button')].some(b=>b.getAttribute('onclick')==='saveSettings()')`));
+    w.eval(`(()=>{const t=document.getElementById('theme');t.value='dark';t.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 900)); await flush();
+    check('V3.35.0 theme change persists without any save click, with saved mark', savedState().settings.theme === 'dark' && w.eval(`document.getElementById('settingsSaved350').textContent`).includes('已保存'));
+    w.eval(`(()=>{const t=document.getElementById('theme');t.value='light';t.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 900)); await flush();
+    check('V3.35.0 theme change back to light persists too', savedState().settings.theme === 'light');
+    w.eval(`(()=>{const n=document.getElementById('toolName');n.value='执业笔记350';n.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 900)); await flush();
+    check('V3.35.0 text input autosaves on input events', savedState().settings.toolName === '执业笔记350');
+    w.eval(`(()=>{const n=document.getElementById('toolName');n.value='执业笔记';n.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 900)); await flush();
+
+    // 2a) assessment draft: answer one item, close, reopen — restored, and no record was created
+    const cid350 = w.eval(`db.clients[0].id`);
+    const nAssess350 = w.eval(`db.assessments.length`);
+    w.eval(`openAssessment('', '${cid350}')`);
+    w.eval(`(()=>{const r=document.querySelector('input[name="aq0"][value="2"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 1500));
+    w.eval(`assessmentDialog.close()`);
+    w.eval(`openAssessment('', '${cid350}')`);
+    check('V3.35.0 assessment draft restored after close + reopen', w.eval(`(()=>{const r=document.querySelector('input[name="aq0"]:checked');return !!r&&r.value==='2'})()`) && w.eval(`document.getElementById('aDraftStatus').textContent`) === '已恢复自动保存的草稿');
+    check('V3.35.0 assessment draft did not create a record', w.eval(`db.assessments.length`) === nAssess350);
+    w.eval(`assessmentDialog.close(); draftClear('assessment','new')`);
+
+    // 2b) new-client draft
+    w.eval(`openClient('')`);
+    w.eval(`(()=>{const n=document.getElementById('cName');n.value='草稿客户350';n.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 1500));
+    w.eval(`clientDialog.close()`);
+    w.eval(`openClient('')`);
+    check('V3.35.0 new-client draft restored after close + reopen', w.eval(`document.getElementById('cName').value`) === '草稿客户350' && w.eval(`document.getElementById('cDraftStatus').textContent`) === '已恢复自动保存的草稿');
+    check('V3.35.0 client draft did not create a client', w.eval(`db.clients.some(c=>c.name==='草稿客户350')`) === false);
+    w.eval(`clientDialog.close(); draftClear('client','new')`);
+
+    // 2c) new-event draft, keyed by date
+    w.eval(`openEvent('', '${cid350}', '2026-12-28')`);
+    w.eval(`(()=>{const t=document.getElementById('eTitle');t.value='草稿日程350';t.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 1500));
+    w.eval(`eventDialog.close()`);
+    const nEv350 = w.eval(`db.events.length`);
+    w.eval(`openEvent('', '', '2026-12-28')`);
+    check('V3.35.0 new-event draft restored for the same date', w.eval(`document.getElementById('eTitle').value`) === '草稿日程350' && w.eval(`document.getElementById('eDraftStatus').textContent`) === '已恢复自动保存的草稿');
+    check('V3.35.0 event draft did not create an event', w.eval(`db.events.length`) === nEv350);
+    w.eval(`eventDialog.close(); draftClear('event','2026-12-28')`);
+
+    // 4) task-board pointer drag: geometry mocked on the prototype, same style as the V3.34.4 nav test
+    w.eval(`db.tasks.push({id:'tk350a',title:'Drag A',status:'待处理',category:'其他',priority:'中',clientId:'',subtasks:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}); showView('tasks')`);
+    await tick();
+    w.eval(`(()=>{const orig=window.Element.prototype.getBoundingClientRect;window.__origGBCR350=orig;window.Element.prototype.getBoundingClientRect=function(){const kb=document.getElementById('kanban');if(kb&&this===kb)return{top:0,left:0,width:880,height:600,right:880,bottom:600,x:0,y:0};if(this.classList&&this.classList.contains('kanban-col')){const cols=[...kb.querySelectorAll('.kanban-col')];const i=cols.indexOf(this);const left=i*220;return{top:0,left:left,width:220,height:600,right:left+220,bottom:600,x:left,y:0}}if(this.classList&&this.classList.contains('task-card')){const col=this.closest('.kanban-col');const cards=[...col.querySelectorAll('.task-card')];const ci=[...kb.querySelectorAll('.kanban-col')].indexOf(col);const idx=cards.indexOf(this);const top=20+idx*60;return{top:top,left:ci*220+10,width:190,height:50,right:ci*220+200,bottom:top+50,x:ci*220+10,y:top}}if(this.classList&&this.classList.contains('task-dnd350-ph')){const col=this.closest('.kanban-col');const ci=[...kb.querySelectorAll('.kanban-col')].indexOf(col);return{top:20,left:ci*220+10,width:190,height:50,right:ci*220+200,bottom:70,x:ci*220+10,y:20}}return orig.call(this)}})()`);
+    const pev350 = (target, type, x, y) => w.eval(`(()=>{const ev=new MouseEvent('${type}',{bubbles:true,cancelable:true,clientX:${x},clientY:${y}});(${target}).dispatchEvent(ev)})()`);
+    await pev350(`document.querySelector('.task-card[data-task-id="tk350a"]')`, 'pointerdown', 60, 30);
+    await pev350(`document`, 'pointermove', 280, 30);
+    await pev350(`document`, 'pointerup', 280, 30);
+    await new Promise(r => setTimeout(r, 350)); await flush();
+    check('V3.35.0 task pointer drag moves the task to the hovered column and persists', w.eval(`db.tasks.find(t=>t.id==='tk350a').status`) === '进行中' && savedState().tasks.find(t => t.id === 'tk350a').status === '进行中');
+    check('V3.35.0 task drag leaves no placeholder or lift residue', w.eval(`!document.querySelector('.task-dnd350-ph') && !document.querySelector('.task-card.task-dnd350-lift')`));
+    w.eval(`window.Element.prototype.getBoundingClientRect=window.__origGBCR350`);
+    w.eval(`(()=>{const s=document.querySelector('.task-card[data-task-id="tk350a"] .task-status-select');s.value='等待中';s.dispatchEvent(new Event('change',{bubbles:true}))})()`); await flush();
+    check('V3.35.0 on-card status select still changes status', w.eval(`db.tasks.find(t=>t.id==='tk350a').status`) === '等待中');
+    w.eval(`db.tasks=db.tasks.filter(t=>t.id!=='tk350a'); renderTasks()`);
+
+    // 5) toast queue: rapid toasts stack; a conflict message takes the warning style and stays in the stack
+    w.eval(`document.getElementById('toastBox').innerHTML='';document.getElementById('toastBox').classList.remove('on350')`);
+    w.eval(`toast('第一条提示350'); toast('第二条提示350')`);
+    check('V3.35.0 rapid toasts stack instead of overwriting', w.eval(`document.querySelectorAll('#toastBox .toast350').length`) === 2 && w.eval(`document.getElementById('toastBox').textContent`).includes('第一条提示350') && w.eval(`document.getElementById('toastBox').textContent`).includes('第二条提示350'));
+    w.eval(`toast('日程已保存；注意：与 14:00 的「复诊」时间可能重叠')`);
+    check('V3.35.0 conflict toast uses the warning style', w.eval(`(()=>{const els=document.querySelectorAll('#toastBox .toast350');return els.length===3&&els[2].classList.contains('warn')})()`));
+    w.eval(`document.getElementById('toastBox').innerHTML='';document.getElementById('toastBox').classList.remove('on350')`);
+
+    // 8) backup merge: exactly one card, carrying the warning; hidden while fresh
+    w.eval(`db.settings.backupInterval=14; db.settings.lastBackup=''; renderBackupReminder()`);
+    check('V3.35.0 merged backup card shows the never-backed-up warning once', w.eval(`document.getElementById('backupReminder').querySelectorAll('.card').length`) === 1 && w.eval(`document.getElementById('backupReminder').textContent`).includes('尚未备份') && w.eval(`document.getElementById('backupHealth').innerHTML`) === '');
+    w.eval(`db.settings.lastBackup=new Date().toISOString(); renderBackupReminder()`);
+    check('V3.35.0 merged backup card hides when the last backup is fresh', w.eval(`document.getElementById('backupReminder').innerHTML`) === '' && w.eval(`document.getElementById('backupHealth').innerHTML`) === '');
+    w.eval(`db.settings.lastBackup=''; renderBackupReminder()`);
+  } catch (e) { console.error('V350 TEST ERROR', e); check('V3.35.0 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.5</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.35.0</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -521,7 +521,7 @@ tbody tr{transition:background .12s ease}
 <label>登录后默认打开</label><select id="homePage"><option value="dashboard">今日工作台</option><option value="calendar">日程表</option><option value="clients">来访者</option><option value="tasks">任务看板</option></select>
 <label>首页显示模块</label><div class="row" id="homeModuleChoices" style="flex-wrap:wrap;gap:10px"><label style="margin:0"><input type="checkbox" data-module="schedule"> 今日日程</label><label style="margin:0"><input type="checkbox" data-module="consults"> 今日咨询</label><label style="margin:0"><input type="checkbox" data-module="tasks"> 今日待办</label><label style="margin:0"><input type="checkbox" data-module="fees"> 待收费</label><label style="margin:0"><input type="checkbox" data-module="checklist"> 建档未完成</label><label style="margin:0"><input type="checkbox" data-module="missing"> 待补记录</label><label style="margin:0"><input type="checkbox" data-module="recent"> 最近咨询</label></div>
 <div class="row" style="margin-top:10px"><button class="secondary" onclick="resetAppearance()">恢复默认外观</button><span class="muted">恢复品牌主题色、浅色主题、标准字号、舒适密度与极光标题栏；不影响机构与账户设置。</span></div>
-<button class="primary" style="margin-top:14px" onclick="saveSettings()">保存设置</button><p class="muted" style="margin-top:8px">主题、字号等外观修改，点「保存设置」后才会保留；直接切换页面会丢失未保存的修改。</p></div>
+<p class="muted" style="margin-top:14px"><span id="settingsSaved350" role="status"></span></p></div>
 <div class="card"><h3>打印 / PDF</h3><label>机构 / 工作室名称</label><input id="practiceName"><label>咨询师姓名</label><input id="counselorName"><label>页脚文字</label><input id="pdfFooter"><p class="muted">打印来访者档案时，这些信息会显示在记录底部。</p>
 <label>工作室 Logo（用于分享给来访者的文档）</label>
 <div class="row"><img id="logoPreview" alt="Logo 预览" style="height:48px;max-width:200px;object-fit:contain;display:none"><button class="secondary" type="button" onclick="document.getElementById('logoFile').click()">上传 Logo</button><button class="secondary" type="button" id="logoRemoveBtn" onclick="removeLogo()" style="display:none">移除 Logo</button><input type="file" id="logoFile" accept="image/*" style="display:none" onchange="handleLogoUpload(this)"></div>
@@ -531,9 +531,9 @@ tbody tr{transition:background .12s ease}
 <label><input type="checkbox" id="docShowContact" style="width:auto"> 在文档页眉 / 页脚显示联系方式</label></div>
 <div class="card" style="grid-column:1/-1"><h3>服务项目与收费标准</h3><p class="muted">维护机构的服务项目、默认时长与标准收费；在收费记录与日程中可一键套用。</p><div class="view-toggle" style="margin:6px 0"><button id="svcTabSvc" class="active" onclick="setServiceKindTab('服务')">服务</button><button id="svcTabProd" onclick="setServiceKindTab('产品')">产品（非咨询项目）</button></div><div id="servicesList"></div><button class="secondary" style="margin-top:10px" onclick="openService()">+ 新增服务项目</button></div>
 <div class="card" style="grid-column:1/-1"><h3>账户与自动锁定</h3><p class="muted">工作台使用独立用户账户控制访问。锁定后必须重新输入当前用户密码。</p><label>无操作自动锁定</label><select id="autoLockMinutes" onchange="saveAutoLockSetting()"><option value="5">5 分钟</option><option value="10">10 分钟</option><option value="15">15 分钟（推荐）</option><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="0">关闭自动锁定</option></select><div class="row" style="margin-top:12px"><button class="secondary" onclick="lockWorkspace()">立即锁定</button></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>修改登录密码</h3><label>当前密码</label><input id="currentUserPassword" type="password" autocomplete="current-password"><label>新密码</label><input id="newUserPassword" type="password" autocomplete="new-password" placeholder="至少 10 位"><label>再次输入新密码</label><input id="confirmUserPassword" type="password" autocomplete="new-password"><button class="primary" style="margin-top:12px" onclick="changeUserPassword()">修改密码</button></div></div>
-<div class="card" data-stab="notify"><h3>来访者通知 · 预约提醒</h3><p class="muted">配置今日页「咨询提醒」使用的消息模板。可用变量：{name} 来访者姓名、{date} 日期、{time} 时间、{title} 日程标题。未设置模板时，继续使用微信脚本中标题含「提醒」的脚本。</p><label><input type="checkbox" id="stRemindOn" style="width:auto"> 启用自定义提醒模板</label><label>提醒消息模板</label><textarea id="stRemindTemplate" rows="4" placeholder="例如：{name}您好，提醒您：我们约了{date} {time} 的{title}，请提前几分钟做好准备。如需调整时间，请随时与我联系。"></textarea><div class="row" style="margin-top:8px"><button class="secondary" type="button" onclick="previewReminderTplV310()">预览模板</button><button class="primary" type="button" onclick="savePracticeSettingsV310()">保存设置</button></div><p class="muted" id="stRemindPreview" style="white-space:pre-wrap"></p></div>
-<div class="card" data-stab="notes"><h3>记录设置</h3><label><input type="checkbox" id="stUnlockOn" style="width:auto"> 允许解锁已签名的记录</label><label>可解锁时限（小时，0 = 随时可解锁）</label><input id="stUnlockHours" type="number" min="0" step="1" style="max-width:160px"><p class="muted">解锁会写入审计日志，解锁后记录恢复可编辑，需要再次签名锁定。无论是否允许解锁，已签名记录都可以随时追加附注。</p><button class="primary" type="button" onclick="savePracticeSettingsV310()">保存设置</button></div>
-<div class="card" data-stab="tele"><h3>远程咨询设置</h3><p class="muted">设置默认的远程咨询链接与补充说明；新建「视频」形式的日程时会自动带入，可在日程里再修改。</p><label>默认视频会议链接</label><input id="stTeleUrl" placeholder="https://…"><label>补充说明（随日程备注带入）</label><textarea id="stTeleText" rows="3" placeholder="例如：如需取消或改期，请至少提前 24 小时告知。"></textarea><button class="primary" type="button" onclick="savePracticeSettingsV310()">保存设置</button></div>
+<div class="card" data-stab="notify"><h3>来访者通知 · 预约提醒</h3><p class="muted">配置今日页「咨询提醒」使用的消息模板。可用变量：{name} 来访者姓名、{date} 日期、{time} 时间、{title} 日程标题。未设置模板时，继续使用微信脚本中标题含「提醒」的脚本。</p><label><input type="checkbox" id="stRemindOn" style="width:auto"> 启用自定义提醒模板</label><label>提醒消息模板</label><textarea id="stRemindTemplate" rows="4" placeholder="例如：{name}您好，提醒您：我们约了{date} {time} 的{title}，请提前几分钟做好准备。如需调整时间，请随时与我联系。"></textarea><div class="row" style="margin-top:8px"><button class="secondary" type="button" onclick="previewReminderTplV310()">预览模板</button></div><p class="muted" id="stRemindPreview" style="white-space:pre-wrap"></p></div>
+<div class="card" data-stab="notes"><h3>记录设置</h3><label><input type="checkbox" id="stUnlockOn" style="width:auto"> 允许解锁已签名的记录</label><label>可解锁时限（小时，0 = 随时可解锁）</label><input id="stUnlockHours" type="number" min="0" step="1" style="max-width:160px"><p class="muted">解锁会写入审计日志，解锁后记录恢复可编辑，需要再次签名锁定。无论是否允许解锁，已签名记录都可以随时追加附注。</p></div>
+<div class="card" data-stab="tele"><h3>远程咨询设置</h3><p class="muted">设置默认的远程咨询链接与补充说明；新建「视频」形式的日程时会自动带入，可在日程里再修改。</p><label>默认视频会议链接</label><input id="stTeleUrl" placeholder="https://…"><label>补充说明（随日程备注带入）</label><textarea id="stTeleText" rows="3" placeholder="例如：如需取消或改期，请至少提前 24 小时告知。"></textarea></div>
 <div class="card" data-stab="export"><h3>数据导出</h3><p class="muted">按来访者范围与内容生成导出：全部数据（记录文档 / 完整档案）、仅基本信息（人口学字段）。导出的文件包含敏感个人信息，请妥善保管。</p><button class="primary" type="button" onclick="openDataExport()">新建数据导出</button></div>
 <div class="card"><h3>关于</h3><p><b>执业笔记</b></p><p class="muted">桌面版 · 本地加密数据存储</p><p>程序开发：<a class="action" onclick="openMindX()">Mind X社区 ↗</a></p></div>
 </section>
@@ -596,7 +596,7 @@ tbody tr{transition:background .12s ease}
 <label class="checkitem"><input type="checkbox" id="ckSensitive"> 敏感个人信息单独同意已取得（健康信息等敏感信息，依《个人信息保护法》须单独同意；不满 14 周岁来访者须经监护人同意）</label>
 </div><div style="margin-top:12px"><label>自定义建档项目</label><div class="row"><input id="ckCustomNew" placeholder="输入自定义项目"><button type="button" class="secondary" onclick="addCustomChecklistItem()">+ 添加</button></div><div id="ckCustomList" class="checklist" style="margin-top:8px"></div></div><label>备注</label><textarea id="ckNotes"></textarea></div>
 
-<div class="row" style="margin-top:14px"><button class="primary" onclick="saveClient()">保存</button><button class="secondary" onclick="clientDialog.close()">取消</button></div></div></dialog>
+<div class="row" style="margin-top:14px"><button class="primary" onclick="saveClient()">保存</button><button class="secondary" onclick="clientDialog.close()">取消</button><span class="muted" id="cDraftStatus">尚未自动保存</span></div></div></dialog>
 
 <dialog id="sessionDialog"><div class="inner"><div class="between row"><h3>心理咨询记录</h3><button class="secondary" type="button" title="只复制这位来访者上次记录的叙事内容与设置" onclick="copyPreviousSession()">复制上次会谈（叙事）</button><button class="secondary" type="button" title="把最近一条记录（含结构化字段）整份载入" onclick="loadLastNoteV310()">载入上次会谈（完整）</button></div><input type="hidden" id="sId"><input type="hidden" id="sEventId">
 <div class="card" style="box-shadow:none;margin:10px 0 16px"><div><div><label>使用记录模板</label><select id="sTemplate" onchange="applyTemplate(this.value)"><option value="">不使用模板</option></select><div class="muted" id="templateHint" style="padding-top:7px">选择模板：套用固定的记录框架。</div></div></div></div>
@@ -617,7 +617,7 @@ tbody tr{transition:background .12s ease}
 <div class="two"><div><label>咨询形式（可选）</label><select id="eMode"><option value="">未设置</option><option>视频</option><option>面询</option><option>电话</option></select></div><div><label>时区</label><select id="eTimezone"><option value="Asia/Shanghai">北京时间（UTC+8）</option><option value="Asia/Hong_Kong">香港时间（UTC+8）</option><option value="Asia/Tokyo">东京时间（UTC+9）</option><option value="America/New_York">美国东部时间</option><option value="America/Chicago">美国中部时间</option><option value="America/Denver">美国山地时间</option><option value="America/Los_Angeles">美国太平洋时间</option><option value="Europe/London">伦敦时间</option><option value="Australia/Sydney">悉尼时间</option></select></div></div>
 <label>标题</label><input id="eTitle" placeholder="关联来访者的心理咨询默认显示“心理咨询”"><div class="two"><div><label>状态</label><select id="eStatus"><option>已确认</option><option>已完成</option><option>爽约</option><option>迟到取消</option><option>已取消</option></select></div><div><label>视频会议链接（可选）</label><input id="eVideo" placeholder="https://…"></div></div><div class="two" id="eRepeatRow"><div><label>重复</label><select id="eRepeat"><option value="">不重复</option><option value="weekly">每周重复</option></select></div><div><label>共几周（含这次）</label><input id="eRepeatCount" type="number" min="1" max="52" value="8"></div></div>
 <label>备注</label><textarea id="eNotes"></textarea>
-<div class="row" style="margin-top:14px"><button class="primary" onclick="saveEvent()">保存</button><button class="secondary" id="eRecordBtn" style="display:none" onclick="openRecordFromEvent()">填写咨询记录</button><button class="secondary" id="eRescheduleBtn" style="display:none" onclick="openReschedule()">改期</button><button class="secondary" id="eWxBtn" onclick="openWxFromEvent()">微信脚本</button><button class="danger" id="eDeleteBtn" style="display:none" onclick="deleteEventFromDialog()">删除</button><button class="secondary" onclick="eventDialog.close()">取消</button></div></div></dialog>
+<div class="row" style="margin-top:14px"><button class="primary" onclick="saveEvent()">保存</button><button class="secondary" id="eRecordBtn" style="display:none" onclick="openRecordFromEvent()">填写咨询记录</button><button class="secondary" id="eRescheduleBtn" style="display:none" onclick="openReschedule()">改期</button><button class="secondary" id="eWxBtn" onclick="openWxFromEvent()">微信脚本</button><button class="danger" id="eDeleteBtn" style="display:none" onclick="deleteEventFromDialog()">删除</button><button class="secondary" onclick="eventDialog.close()">取消</button><span class="muted" id="eDraftStatus">尚未自动保存</span></div></div></dialog>
 
 
 
@@ -628,7 +628,7 @@ tbody tr{transition:background .12s ease}
 <div id="aItems"></div>
 <div class="between row" style="margin-top:10px"><b>总分：<span id="aTotal">0</span></b><span class="muted" id="aSeverity"></span></div>
 <div id="aRiskNote"></div>
-<div class="row" style="margin-top:12px"><button class="primary" onclick="saveAssessment()">保存评估</button><button class="secondary" onclick="assessmentDialog.close()">取消</button></div>
+<div class="row" style="margin-top:12px"><button class="primary" onclick="saveAssessment()">保存评估</button><button class="secondary" onclick="assessmentDialog.close()">取消</button><span class="muted" id="aDraftStatus">尚未自动保存</span></div>
 </div></dialog>
 <dialog id="groupDialog"><div class="inner"><h3>团体</h3><input type="hidden" id="grpId">
 <div class="two"><div><label>团体名称</label><input id="gName" placeholder="例如：焦虑管理团体（周三晚）"></div><div><label>状态</label><select id="grpStatus"><option>筹备中</option><option>进行中</option><option>已结束</option></select></div></div>
@@ -966,7 +966,7 @@ function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(new Da
 function requireDate(v,label='日期'){if(!validDate(v)){alert(label+'请使用 YYYY-MM-DD 格式，例如 2026-08-17。');return false}return true}
 function normalizeDateValue(v){const m=String(v||'').trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:String(v||'').trim()}
 function setupDateInputs(){document.querySelectorAll('.date-cn').forEach(el=>{if(el.dataset.dateReady)return;el.dataset.dateReady='1';el.addEventListener('blur',()=>{el.value=normalizeDateValue(el.value)})})}
-function toast(t){toastEl=document.getElementById('toastBox');toastEl.textContent=t;toastEl.style.display='block';setTimeout(()=>toastEl.style.display='none',1600)}
+function toast(t,kind){if(window.__toastSuppress350)return;const box=document.getElementById('toastBox');if(!box)return;const msg=String(t==null?'':t);const warn=kind==='warn'||(!kind&&/注意|失败|警告|重叠|错误/.test(msg));const el=document.createElement('div');el.className='toast350'+(warn?' warn':'');el.textContent=msg;box.appendChild(el);box.classList.add('on350');while(box.children.length>3)box.removeChild(box.firstChild);const dur=warn?Math.min(6500,Math.max(3400,1600+msg.length*45)):Math.min(5000,Math.max(1600,1600+Math.max(0,msg.length-14)*35));setTimeout(()=>{el.classList.add('out350');setTimeout(()=>{if(el.parentElement)el.remove();if(!box.children.length)box.classList.remove('on350')},220)},dur)}
 function openMindX(){if(window.desktopDB&&window.desktopDB.openExternal)window.desktopDB.openExternal(i18nState.lang==='en'?'https://www.mindx.us/':'https://mindx.us/zh/');}
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');document.querySelectorAll('nav button[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));syncNavSections(v);if(v==='security'){renderAuditLog();renderUsers();}if(v==='calendar')renderCalendar();if(v==='sessions')renderSessions();if(v==='quicknotes')renderQuick();if(v==='tasks')renderTasks();if(v==='goals')renderGoals();if(v==='search')renderSearch();if(v==='referrals')renderReferrals();if(v==='privacy')renderPrivacyNotice();if(v==='assessments'){renderAssessments();renderCrises()}if(v==='waitlist')renderWaitlist();if(v==='groups')renderGroups();if(v==='forms')renderForms();if(v==='supervision')renderSupervisions();if(v==='insights')renderInsights();if(v==='statement')initStatement();window.scrollTo({top:0,left:0,behavior:'auto'})}
 function toggleNavSection(name){const el=document.querySelector(`[data-nav-section="${name}"]`);if(el)el.classList.toggle('open')}
@@ -1281,7 +1281,7 @@ function renderTasks(){const sts=['待处理','进行中','等待中','已完成
 if(f==='client')a=a.filter(x=>x.clientId);if(f==='general')a=a.filter(x=>!x.clientId);if(cf)a=a.filter(x=>x.clientId===cf);if(cat)a=a.filter(x=>(x.category||autoCategory(x))===cat);if(sq)a=a.filter(x=>JSON.stringify(x).toLowerCase().includes(sq));
 if(taskQuick==='overdue')a=a.filter(x=>x.due&&x.due<today&&x.status!=='已完成');else if(taskQuick==='today')a=a.filter(x=>x.due===today);else if(taskQuick==='week')a=a.filter(x=>x.due&&x.due>=today&&x.due<=weekEnd&&x.status!=='已完成');
 const sortCol=(x,y)=>{const dx=x.due||'9999-99-99',dy=y.due||'9999-99-99';if(dx!==dy)return dx.localeCompare(dy);return String(y.updatedAt||'').localeCompare(String(x.updatedAt||''))};
-kanban.innerHTML=sts.map(st=>{const col=a.filter(x=>x.status===st).sort(st==='已完成'?(x,y)=>String(y.completedAt||'').localeCompare(String(x.completedAt||'')):sortCol);return `<div class="kanban-col" data-task-status="${st}"><h3>${st} <span class="pill">${col.length}</span></h3>${col.map(x=>{const subs=x.subtasks||[],doneN=subs.filter(s=>s.done).length;return `<div class="task-card ${pclass(x.priority)} ${st==='已完成'?'task-done':''}" draggable="true" data-task-id="${x.id}"><div class="between row"><div class="task-title">${esc(x.title)}</div><a class="action task-edit" data-task-id="${x.id}">编辑</a></div><div>${x.clientId?`<span class="tag">${esc(cn(x.clientId))}</span>`:'<span class="tag">一般任务</span>'}<span class="tag">${esc(x.category||autoCategory(x))}</span>${x.repeat?`<span class="tag">${repeatLabel(x.repeat)}</span>`:''}</div><div class="task-meta">优先级：${esc(x.priority)}${x.due?' · '+dueBadge(x):''}</div>${x.details?`<p style="font-size:12px">${esc(x.details).slice(0,110)}</p>`:''}${subs.length?`<div style="margin-top:8px">${subs.map((s,si)=>`<label style="display:flex;gap:7px;align-items:center;font-size:12px;margin:3px 0;color:var(--ink)"><input type="checkbox" style="width:auto" ${s.done?'checked':''} onchange="toggleSubtask('${x.id}',${si},this.checked)" onclick="event.stopPropagation()"><span ${s.done?'style="text-decoration:line-through;color:var(--muted)"':''}>${esc(s.title)}</span></label>`).join('')}<div class="sub-progress"><i style="width:${Math.round(doneN/subs.length*100)}%"></i></div><div class="muted" style="font-size:10px;margin-top:3px">子任务 ${doneN}/${subs.length}</div></div>`:''}${(x.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<div style="margin-top:9px"><select class="task-status-select" data-task-id="${x.id}" aria-label="修改任务状态">${sts.map(o=>`<option ${o===x.status?'selected':''}>${o}</option>`).join('')}</select></div><div class="row" style="margin-top:8px;gap:12px"><a class="action task-done-toggle" data-task-id="${x.id}">${st==='已完成'?'↩ 重新打开':'✓ 标记完成'}</a><a class="action task-archive" data-task-id="${x.id}">归档</a><a class="action task-delete" style="color:var(--danger)" data-task-id="${x.id}">删除</a></div></div>`}).join('')}${col.length?'':'<div class="muted" style="padding:8px 2px">暂无任务</div>'}</div>`}).join('');bindTaskBoard()}
+kanban.innerHTML=sts.map(st=>{const col=a.filter(x=>x.status===st).sort(st==='已完成'?(x,y)=>String(y.completedAt||'').localeCompare(String(x.completedAt||'')):sortCol);return `<div class="kanban-col" data-task-status="${st}"><h3>${st} <span class="pill">${col.length}</span></h3>${col.map(x=>{const subs=x.subtasks||[],doneN=subs.filter(s=>s.done).length;return `<div class="task-card ${pclass(x.priority)} ${st==='已完成'?'task-done':''}" data-task-id="${x.id}"><div class="between row"><div class="task-title">${esc(x.title)}</div><a class="action task-edit" data-task-id="${x.id}">编辑</a></div><div>${x.clientId?`<span class="tag">${esc(cn(x.clientId))}</span>`:'<span class="tag">一般任务</span>'}<span class="tag">${esc(x.category||autoCategory(x))}</span>${x.repeat?`<span class="tag">${repeatLabel(x.repeat)}</span>`:''}</div><div class="task-meta">优先级：${esc(x.priority)}${x.due?' · '+dueBadge(x):''}</div>${x.details?`<p style="font-size:12px">${esc(x.details).slice(0,110)}</p>`:''}${subs.length?`<div style="margin-top:8px">${subs.map((s,si)=>`<label style="display:flex;gap:7px;align-items:center;font-size:12px;margin:3px 0;color:var(--ink)"><input type="checkbox" style="width:auto" ${s.done?'checked':''} onchange="toggleSubtask('${x.id}',${si},this.checked)" onclick="event.stopPropagation()"><span ${s.done?'style="text-decoration:line-through;color:var(--muted)"':''}>${esc(s.title)}</span></label>`).join('')}<div class="sub-progress"><i style="width:${Math.round(doneN/subs.length*100)}%"></i></div><div class="muted" style="font-size:10px;margin-top:3px">子任务 ${doneN}/${subs.length}</div></div>`:''}${(x.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<div style="margin-top:9px"><select class="task-status-select" data-task-id="${x.id}" aria-label="修改任务状态">${sts.map(o=>`<option ${o===x.status?'selected':''}>${o}</option>`).join('')}</select></div><div class="row" style="margin-top:8px;gap:12px"><a class="action task-done-toggle" data-task-id="${x.id}">${st==='已完成'?'↩ 重新打开':'✓ 标记完成'}</a><a class="action task-archive" data-task-id="${x.id}">归档</a><a class="action task-delete" style="color:var(--danger)" data-task-id="${x.id}">删除</a></div></div>`}).join('')}${col.length?'':'<div class="muted" style="padding:8px 2px">暂无任务</div>'}</div>`}).join('');bindTaskBoard()}
 let taskQuick='all';
 function setTaskQuick(q){taskQuick=q;document.querySelectorAll('#taskQuickToggle button').forEach(b=>b.classList.toggle('active',b.dataset.tq===q));renderTasks()}
 function bindTaskBoard(){kanban.querySelectorAll('.task-card').forEach(card=>{card.addEventListener('dragstart',e=>taskDragStart(e,card.dataset.taskId));card.addEventListener('dragend',()=>card.classList.remove('dragging'));card.addEventListener('pointerdown',e=>{draggingTaskId=card.dataset.taskId;taskPressX326=e.clientX||0;taskPressY326=e.clientY||0;taskPressUI326=!!(e.target&&e.target.closest&&e.target.closest('a,select,input,button,label,textarea'))})});kanban.querySelectorAll('.kanban-col').forEach(col=>{col.addEventListener('dragenter',taskDragOver);col.addEventListener('dragover',taskDragOver);col.addEventListener('dragleave',()=>col.classList.remove('dragover'));col.addEventListener('drop',e=>taskDrop(e,col.dataset.taskStatus));col.addEventListener('pointerup',e=>{const id=draggingTaskId;draggingTaskId='';if(!id||taskPressUI326)return;const mv=Math.hypot((e.clientX||0)-taskPressX326,(e.clientY||0)-taskPressY326);if(mv<7)return;const tk=db.tasks.find(x=>x.id===id);if(tk&&tk.status!==col.dataset.taskStatus)changeTaskStatus(id,col.dataset.taskStatus)})});kanban.querySelectorAll('.task-status-select').forEach(sel=>{sel.addEventListener('click',e=>e.stopPropagation());sel.addEventListener('change',()=>changeTaskStatus(sel.dataset.taskId,sel.value))});kanban.querySelectorAll('.task-edit').forEach(a=>a.addEventListener('click',()=>openTask(a.dataset.taskId)));kanban.querySelectorAll('.task-delete').forEach(a=>a.addEventListener('click',()=>deleteTask(a.dataset.taskId)));kanban.querySelectorAll('.task-done-toggle').forEach(a=>a.addEventListener('click',()=>changeTaskStatus(a.dataset.taskId,a.closest('.kanban-col')?.dataset.taskStatus==='已完成'?'待处理':'已完成')));kanban.querySelectorAll('.task-archive').forEach(a=>a.addEventListener('click',()=>archiveTask(a.dataset.taskId)))}
@@ -2252,7 +2252,7 @@ initAuth();
 </script>
 <script>
 // ===== V3.9 效率包 =====
-function toastAction(msg,label,fn){const box=document.getElementById('toastBox');if(!box)return toast(msg);window.__toastAct=fn;box.innerHTML=esc(msg)+' <button class="secondary small" style="margin-left:10px" onclick="if(window.__toastAct)window.__toastAct();document.getElementById(\'toastBox\').style.display=\'none\'">'+esc(label)+'</button>';box.style.display='block';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>{box.style.display='none'},6000)}
+function toastAction(msg,label,fn){const box=document.getElementById('toastBox');if(!box)return toast(msg);const el=document.createElement('div');el.className='toast350';el.appendChild(document.createTextNode(String(msg)+' '));const b=document.createElement('button');b.className='secondary small';b.style.marginLeft='10px';b.textContent=label;b.onclick=()=>{try{if(fn)fn()}catch(e){}if(el.parentElement)el.remove();if(!box.children.length)box.classList.remove('on350')};el.appendChild(b);box.appendChild(el);box.classList.add('on350');while(box.children.length>3)box.removeChild(box.firstChild);setTimeout(()=>{if(el.parentElement)el.remove();if(!box.children.length)box.classList.remove('on350')},6000)}
 const TRASH_COLL={clients:'来访者',sessions:'咨询记录',events:'日程',tasks:'任务',finance:'收费记录',goals:'治疗目标',quickNotes:'随手记',templates:'记录模板',referrals:'转介资源',assessments:'量表评估',waitlist:'候补名单',riskAssessments:'风险评估',groups:'团体咨询',forms:'表单模板',formRecords:'表单记录',services:'服务项目',supervisions:'受督记录',clientFiles:'档案文件'};
 function trashLabel(k,it){if(!it)return '条目';const base=it.name||it.title||((it.date||'')+' '+(TRASH_COLL[k]||'条目'));return (TRASH_COLL[k]||'条目')+'：'+String(base).slice(0,40)}
 function moveToTrash(k,it){if(!it)return null;db.trash=db.trash||[];const e={id:uid(),collection:k,item:it,deletedAt:new Date().toISOString(),label:trashLabel(k,it)};db.trash.unshift(e);return e}
@@ -6332,6 +6332,289 @@ enableNavDnd343=enableNavDnd344;
 <script>
 // ===== V3.34.5 ICS 重复导入提示的英文模式 =====
 try{ I18N_PATTERNS.push([/^已导入 (\d+) 条日程，跳过 (\d+) 条已导入过的重复日程$/, function(m,n,k){return 'Imported '+n+' events, skipped '+k+' already-imported duplicates'}],[/^文件中的 (\d+) 条日程已导入过，已跳过$/, function(m,n){return 'All '+n+' events in the file were already imported and were skipped'}]); }catch(_){}
+</script>
+<style>
+/* V3.35.0: toast stack (queue, length-scaled duration, warning variant) */
+#toastBox{background:transparent;box-shadow:none;padding:0}
+#toastBox.on350{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast350{background:#24414e;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 16px 40px rgba(10,25,35,.28);font-size:12px;max-width:min(430px,88vw);animation:v39toast .18s ease}
+.toast350.warn{background:#9a3412}
+.toast350.out350{opacity:0;transition:opacity .2s ease}
+@media (prefers-reduced-motion:reduce){.toast350{animation:none}}
+/* V3.35.0: task-board pointer drag (same pattern as the V3.34.4 sidebar) */
+.task-card.task-dnd350-lift{margin:0;opacity:1;box-shadow:0 14px 30px rgba(0,0,0,.30),0 3px 8px rgba(0,0,0,.22);cursor:grabbing;will-change:transform;z-index:60;pointer-events:none}
+.task-dnd350-ph{border-radius:12px;background:var(--accent2);box-shadow:inset 0 0 0 2px var(--accent);opacity:.85;margin:9px 0}
+.kanban.dnd350-host-on{cursor:grabbing}
+.kanban.dnd350-host-on *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.task-status-select{font-size:11px;padding:4px 6px;opacity:.85}
+</style>
+<script>
+/* ================= V3.35.0 ================= */
+/* UI polish batch 1 (owner-approved items 1, 2, 4, 5, 8):
+   1) settings apply instantly with a visible saved mark;
+   2) draft protection for the assessment / client / event dialogs;
+   4) task-board drag upgraded to the V3.34.4 pointer pattern;
+   5) toast queue (in toast()/toastAction above);
+   8) the two dashboard backup cards merged into one. */
+function el350(id){return document.getElementById(id)}
+
+/* ---- 1) settings: one save model — instant apply + 「已保存」 mark ----
+   Storage keys and saveSettings()' field set are untouched; only the
+   trigger timing and the feedback change. The V3.15.2 autosave already
+   persisted select changes after 600ms; V3.35.0 adds text-input 'input'
+   events, wires the practice-settings cards (reminder / notes /
+   telehealth) to the same debounced instant apply, removes every
+   manual save button on the settings page, and replaces the toast
+   with a quiet inline 已保存 ✓ HH:MM mark for saves that originate
+   from a settings control (programmatic saveSettings() calls keep
+   their toast). The late-fee card keeps its own save button and copy:
+   its amounts are a deliberate deferred-save form, unchanged. */
+window.__lastSettingsTouch350=0;
+function markSettingsSaved350(){var s=el350('settingsSaved350');if(!s)return;var t=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});s.textContent=window.__T333?__T333('已保存 ✓ '+t,'Saved ✓ '+t):('已保存 ✓ '+t)}
+['theme','fontSize','density','headerStyle','homePage','docHeaderStyle','toolName','toolSubtitle','practiceName','counselorName','pdfFooter','docContact','docShowContact','customThemeColor'].forEach(function(id){var e=el350(id);if(!e)return;e.addEventListener('change',function(){window.__lastSettingsTouch350=Date.now()});if(e.tagName==='INPUT'&&e.type!=='checkbox')e.addEventListener('input',function(){window.__lastSettingsTouch350=Date.now();autoSaveSettingsV3152()})});
+document.querySelectorAll('.theme-swatch').forEach(function(b){b.addEventListener('click',function(){window.__lastSettingsTouch350=Date.now()})});
+document.querySelectorAll('#homeModuleChoices input').forEach(function(x){x.addEventListener('change',function(){window.__lastSettingsTouch350=Date.now()})});
+const _ss350=saveSettings;
+saveSettings=function(){var quiet=Date.now()-(window.__lastSettingsTouch350||0)<1500;if(quiet)window.__toastSuppress350=true;try{_ss350()}finally{if(quiet)window.__toastSuppress350=false}markSettingsSaved350()};
+var __psT350=null;
+function autoSavePractice350(){window.__lastSettingsTouch350=Date.now();clearTimeout(__psT350);__psT350=setTimeout(function(){try{savePracticeSettingsV310()}catch(e){}},800)}
+['stRemindOn','stRemindTemplate','stUnlockOn','stUnlockHours','stTeleUrl','stTeleText'].forEach(function(id){var e=el350(id);if(!e)return;e.addEventListener('change',autoSavePractice350);e.addEventListener('input',autoSavePractice350)});
+
+/* ---- 2) dialog drafts: assessment / new client / new event ----
+   Same draftSet/draftGet/draftClear store and the same status wording
+   as the session / plan / quick-note dialogs. Drafts are written on
+   input (1.2s debounce via draftSet), flushed synchronously when the
+   dialog closes (so Esc / 取消 never loses work), restored on reopen
+   with the 已恢复自动保存的草稿 note, and cleared on a successful
+   save. Drafts never create records and never auto-submit. Editing an
+   existing record is not drafted — the record itself is the source. */
+var __d350={assessment:false,client:false,event:false};
+function draftWriteNow350(kind,id,data){try{window.desktopDB.setPref(draftKey(kind,id),JSON.stringify(Object.assign({},data,{_savedAt:new Date().toISOString()})))}catch(e){}}
+/* assessment (new only, key 'new') */
+function collectAssessment350(){var ans=null;try{ans=currentAnswers()}catch(e){}return{clientId:aClient.value,scale:aScale.value,date:aDate.value,answers:ans}}
+function scheduleAssessmentDraft350(){if(!assessmentDialog.open||aId.value)return;__d350.assessment=true;draftSet('assessment','new',collectAssessment350(),'aDraftStatus')}
+function flushAssessmentDraft350(){if(!__d350.assessment||aId.value)return;draftWriteNow350('assessment','new',collectAssessment350())}
+assessmentDialog.addEventListener('input',scheduleAssessmentDraft350);
+assessmentDialog.addEventListener('change',scheduleAssessmentDraft350);
+assessmentDialog.addEventListener('close',flushAssessmentDraft350);
+const _oa350=openAssessment;
+openAssessment=function(aid,cid){_oa350(aid,cid);__d350.assessment=false;var st=el350('aDraftStatus');
+ if(!aid){var d=draftGet('assessment','new');
+  if(d&&(!cid||!d.clientId||d.clientId===cid)){
+   if(d.clientId)aClient.value=d.clientId;
+   if(d.scale&&[].some.call(aScale.options,function(o){return o.value===d.scale}))aScale.value=d.scale;
+   if(d.date)aDate.value=d.date;
+   assessmentDialog.dataset.answers=JSON.stringify(d.answers||[]);
+   renderAssessmentItems();
+   if(st)st.textContent='已恢复自动保存的草稿';
+  }else if(st)st.textContent='尚未自动保存';
+ }};
+const _sa350=saveAssessment;
+saveAssessment=async function(){await _sa350();if(!assessmentDialog.open){draftClear('assessment','new');__d350.assessment=false}};
+/* client (new only, key 'new') */
+var CLIENT_FIELDS350=['cName','cStatus','cDob','cGender','cContact','cFee','cStart','cTags','cGoals','cContext','cCaseType','cInvoiceTitle','cInvoiceTaxId','cInvoiceNote','ckNotes','cServiceKind','cInsPayer328','cInsPolicy328','cInsGroup328'];
+var CLIENT_CHECKS350=['ckConsent','ckConfidentiality','ckPayment','ckContact','ckEmergency','ckPolicy','ckOnlineSafety','ckMinor','ckReferral','ckPrivacy','ckSensitive'];
+function collectClient350(){var d={f:{},c:{}};CLIENT_FIELDS350.forEach(function(id){var e=el350(id);if(e)d.f[id]=e.value});CLIENT_CHECKS350.forEach(function(id){var e=el350(id);if(e)d.c[id]=!!e.checked});return d}
+function applyClient350(d){if(!d)return;Object.keys(d.f||{}).forEach(function(id){var e=el350(id);if(e)e.value=d.f[id]});Object.keys(d.c||{}).forEach(function(id){var e=el350(id);if(e)e.checked=!!d.c[id]})}
+function scheduleClientDraft350(){if(!clientDialog.open||cId.value)return;__d350.client=true;draftSet('client','new',collectClient350(),'cDraftStatus')}
+function flushClientDraft350(){if(!__d350.client||cId.value)return;draftWriteNow350('client','new',collectClient350())}
+clientDialog.addEventListener('input',scheduleClientDraft350);
+clientDialog.addEventListener('change',scheduleClientDraft350);
+clientDialog.addEventListener('close',flushClientDraft350);
+const _oc350=openClient;
+openClient=function(cid){_oc350(cid);__d350.client=false;var st=el350('cDraftStatus');
+ if(!cid){var d=draftGet('client','new');if(d){applyClient350(d);if(st)st.textContent='已恢复自动保存的草稿'}else if(st)st.textContent='尚未自动保存'}};
+const _sc350=saveClient;
+saveClient=function(){_sc350();if(!clientDialog.open){draftClear('client','new');__d350.client=false}};
+/* event (new only, keyed by the event date so a draft never leaks
+   into a different day's form) */
+var EVENT_FIELDS350=['eTime','eEndTime','eType','eClient','eMode','eTimezone','eTitle','eNotes','eStatus','eVideo','eKind','eColor'];
+function collectEvent350(){var d={f:{}};EVENT_FIELDS350.forEach(function(id){var e=el350(id);if(e)d.f[id]=e.value});var fc=el350('eFreeConsult331'),cb=el350('eLateFee331');d.freeConsult=fc?!!fc.checked:false;d.lateFeeOk=cb?!!cb.checked:false;return d}
+function applyEvent350(d){if(!d)return;Object.keys(d.f||{}).forEach(function(id){var e=el350(id);if(e)e.value=d.f[id]});var fc=el350('eFreeConsult331'),cb=el350('eLateFee331');if(fc){fc.checked=!!d.freeConsult;if(typeof freeConsultToggle331==='function')freeConsultToggle331()}if(cb&&!d.freeConsult)cb.checked=!!d.lateFeeOk}
+function scheduleEventDraft350(){if(!eventDialog.open||eId.value)return;__d350.event=true;draftSet('event',eDate.value||'new',collectEvent350(),'eDraftStatus')}
+function flushEventDraft350(){if(!__d350.event||eId.value)return;if(window.__eventDraftSkip350){window.__eventDraftSkip350=false;return}draftWriteNow350('event',eDate.value||'new',collectEvent350())}
+eventDialog.addEventListener('input',scheduleEventDraft350);
+eventDialog.addEventListener('change',scheduleEventDraft350);
+eventDialog.addEventListener('close',flushEventDraft350);
+const _oe350=openEvent;
+openEvent=function(eid,cid,date){_oe350(eid,cid,date);__d350.event=false;var st=el350('eDraftStatus');
+ if(!eid){var d=draftGet('event',eDate.value||'new');if(d){applyEvent350(d);if(st)st.textContent='已恢复自动保存的草稿'}else if(st)st.textContent='尚未自动保存'}};
+const _se350=saveEvent;
+saveEvent=function(){var dk=eDate.value||'new';_se350();if(!eventDialog.open){draftClear('event',dk);__d350.event=false}};
+const _defd350=deleteEventFromDialog;
+deleteEventFromDialog=function(){window.__eventDraftSkip350=true;_defd350()};
+
+/* ---- 4) task-board drag: the V3.34.4 pointer pattern ----
+   Press-and-move past 6px lifts the card (position:fixed, glued to the
+   pointer by transform, rAF loop), a same-height placeholder marks the
+   drop slot and travels between columns, siblings FLIP aside, the
+   board auto-scrolls horizontally near its edges, and on release the
+   card glides into the placeholder before changeTaskStatus persists —
+   the exact status/persistence path the old HTML5 drag and the V3.26
+   pointer fallback used. Presses on interactive children (links, the
+   status select, subtask checkboxes) are not claimed, so those keep
+   working and the V3.26 fallback still guards them. A press released
+   at a different column without tracked movement (no pointermove
+   events) applies synchronously from the release point, matching the
+   old fallback's semantics. prefers-reduced-motion drops instantly. */
+var __taskDnd350={active:false};
+function taskDnd350Reduced(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}}
+function upgradeTaskDnd350(){
+ var kb=document.getElementById('kanban');if(!kb)return;
+ kb.querySelectorAll('.task-card').forEach(function(c){c.draggable=false});
+ if(kb.getAttribute('data-dnd350'))return;kb.setAttribute('data-dnd350','1');
+ kb.addEventListener('pointerdown',function(e){
+  if(e.button!==0||__taskDnd350.active)return;
+  var card=e.target&&e.target.closest?e.target.closest('.task-card'):null;
+  if(!card||!kb.contains(card))return;
+  if(e.target.closest('a,select,input,button,label,textarea'))return;
+  e.stopPropagation();
+  taskDnd350Press(kb,card,e.clientX,e.clientY);
+ },true);
+ kb.addEventListener('click',function(e){
+  if(window.__suppressTaskClick350&&Date.now()-window.__suppressTaskClick350<400){e.stopPropagation();e.preventDefault();window.__suppressTaskClick350=0}
+ },true);
+}
+function taskDnd350Press(kb,card,startX,startY){
+ var id=card.dataset.taskId;
+ var dragging=false,finished=false,lastX=startX,lastY=startY,lastTarget=null,rafId=0,S=null,flipRecs=[];
+ function clearFlips(){flipRecs.forEach(function(r){clearTimeout(r.t);r.s.style.transition='';r.s.style.transform=''});flipRecs=[]}
+ function colAt(x,y){
+  if(lastTarget&&lastTarget.closest){var c=lastTarget.closest('.kanban-col');if(c&&kb.contains(c))return c}
+  var cs=kb.querySelectorAll('.kanban-col');
+  for(var i=0;i<cs.length;i++){var r=cs[i].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return cs[i]}
+  return null;
+ }
+ function movePlaceholder(){
+  var col=colAt(lastX,lastY);if(!col||!S)return;
+  var ph=S.ph;
+  var cards=[].slice.call(col.querySelectorAll('.task-card')).filter(function(c){return c!==card});
+  var target=null;
+  for(var i=0;i<cards.length;i++){var r=cards[i].getBoundingClientRect();if(lastY<r.top+r.height/2){target=cards[i];break}}
+  var placed=target?(ph.parentElement===col&&ph.nextSibling===target):(ph.parentElement===col&&!ph.nextSibling);
+  if(placed)return;
+  if(S.reduced){if(target)col.insertBefore(ph,target);else col.appendChild(ph);return}
+  clearFlips();
+  var tops=new Map();
+  kb.querySelectorAll('.task-card').forEach(function(c){if(c!==card)tops.set(c,c.getBoundingClientRect().top)});
+  if(target)col.insertBefore(ph,target);else col.appendChild(ph);
+  tops.forEach(function(top,c){
+   var dy=top-c.getBoundingClientRect().top;if(!dy)return;
+   c.style.transition='none';c.style.transform='translateY('+dy+'px)';void c.offsetWidth;
+   c.style.transition='transform 180ms ease-out';c.style.transform='';
+   var rec={s:c,t:0};rec.t=setTimeout(function(){c.style.transition='';c.style.transform=''},215);flipRecs.push(rec);
+  });
+ }
+ function applyTransform(){card.style.transform='translate('+(lastX-startX)+'px,'+(lastY-startY)+'px) scale(1.02)'}
+ function tick(){
+  rafId=0;if(!dragging||finished)return;
+  try{
+   var kr=kb.getBoundingClientRect(),sp=0;
+   if(lastX<kr.left+40)sp=-Math.min(12,Math.max(2,Math.ceil((kr.left+40-lastX)/4)));
+   else if(lastX>kr.right-40)sp=Math.min(12,Math.max(2,Math.ceil((lastX-(kr.right-40))/4)));
+   if(sp)kb.scrollLeft+=sp;
+   applyTransform();movePlaceholder();
+  }catch(e){}
+  rafId=requestAnimationFrame(tick);
+ }
+ function lift(){
+  dragging=true;__taskDnd350.active=true;
+  var r=card.getBoundingClientRect();
+  var ph=document.createElement('div');ph.className='task-dnd350-ph';ph.setAttribute('aria-hidden','true');ph.style.height=r.height+'px';
+  S={reduced:taskDnd350Reduced(),ph:ph,left0:r.left,top0:r.top};
+  card.parentElement.insertBefore(ph,card);
+  card.classList.add('task-dnd350-lift');
+  card.style.transition='none';
+  card.style.position='fixed';card.style.left=r.left+'px';card.style.top=r.top+'px';card.style.width=r.width+'px';card.style.margin='0';
+  kb.classList.add('dnd350-host-on');
+  applyTransform();
+  rafId=requestAnimationFrame(tick);
+ }
+ function finish(targetStatus){
+  if(finished)return;finished=true;
+  if(rafId)cancelAnimationFrame(rafId);rafId=0;
+  if(S&&S.ph&&S.ph.parentElement)S.ph.parentElement.removeChild(S.ph);
+  clearFlips();
+  card.classList.remove('task-dnd350-lift');
+  card.style.position='';card.style.left='';card.style.top='';card.style.width='';card.style.margin='';card.style.transform='';card.style.transition='';
+  kb.classList.remove('dnd350-host-on');
+  __taskDnd350.active=false;S=null;
+  var tk=(db.tasks||[]).find(function(x){return x.id===id});
+  if(tk&&targetStatus&&tk.status!==targetStatus)changeTaskStatus(id,targetStatus);
+ }
+ function onMove(ev){
+  lastX=ev.clientX;lastY=ev.clientY;if(ev.target)lastTarget=ev.target;
+  if(!dragging){if(Math.hypot(lastX-startX,lastY-startY)>6)lift();return}
+  if(ev.buttons===0){onUp(ev);return}
+  ev.preventDefault();
+ }
+ function onUp(ev){
+  window.removeEventListener('pointermove',onMove);
+  window.removeEventListener('pointerup',onUp);
+  window.removeEventListener('pointercancel',onUp);
+  if(finished)return;
+  if(ev&&typeof ev.clientX==='number'){lastX=ev.clientX;lastY=ev.clientY;if(ev.target)lastTarget=ev.target}
+  if(!dragging){
+   var dist=Math.hypot(lastX-startX,lastY-startY);
+   if(dist>=7){var c0=colAt(lastX,lastY);finish(c0?c0.dataset.taskStatus:null)}
+   else finish(null);
+   return;
+  }
+  window.__suppressTaskClick350=Date.now();
+  if(rafId)cancelAnimationFrame(rafId);rafId=0;
+  movePlaceholder();
+  var col=colAt(lastX,lastY);
+  var targetStatus=col?col.dataset.taskStatus:null;
+  if(S.reduced){finish(targetStatus);return}
+  var pr=S.ph.getBoundingClientRect();
+  var fx=pr.left-S.left0,fy=pr.top-S.top0;
+  if(Math.abs(fx-(lastX-startX))<1&&Math.abs(fy-(lastY-startY))<1){finish(targetStatus);return}
+  card.style.transition='transform 180ms ease-out';
+  card.style.transform='translate('+fx+'px,'+fy+'px) scale(1)';
+  var done=false;
+  var to=setTimeout(function(){if(!done){done=true;finish(targetStatus)}},235);
+  card.addEventListener('transitionend',function h(ev2){
+   if(ev2.propertyName!=='transform')return;
+   card.removeEventListener('transitionend',h);
+   if(!done){done=true;clearTimeout(to);finish(targetStatus)}
+  });
+ }
+ window.addEventListener('pointermove',onMove);
+ window.addEventListener('pointerup',onUp);
+ window.addEventListener('pointercancel',onUp);
+}
+if(typeof bindTaskBoard==='function'){const _btb350=bindTaskBoard;bindTaskBoard=function(){_btb350();try{upgradeTaskDnd350()}catch(e){}}}
+try{upgradeTaskDnd350()}catch(e){}
+
+/* ---- 8) dashboard backup cards merged into one ----
+   One card carries both pieces of information: the health status
+   (dot + one line, strings unchanged) and, when a backup is due, the
+   reminder's call to action — behind the single 立即备份 button
+   (backupNowV39, the health card's action). Visibility follows the
+   reminder's interval rule: no card while the last backup is within
+   the configured interval or reminders are off. Rendered in the
+   current UI language at render time (__T333), like the V3.33
+   dynamic-string pattern. renderBackupStatus (data center) and the
+   backup-interval preference are untouched. */
+function renderBackupMerged350(){
+ var host=document.getElementById('backupReminder');
+ var old=document.getElementById('backupHealth');
+ if(old)old.innerHTML='';
+ if(!host)return;
+ if(!hasBusinessData()){host.innerHTML='';return}
+ var n=Number(db.settings.backupInterval??14),d=db.settings.lastBackup?daysSince(db.settings.lastBackup):Infinity;
+ if(!n||d<n){host.innerHTML='';return}
+ var T=window.__T333||function(z){return z};
+ var color='#b8860b',txt;
+ if(!isFinite(d)){color='#c0392b';txt=T('尚未备份，建议立即导出一份完整备份','No backup yet — export a full backup now')}
+ else if(d<n*2){txt=T('上次备份在 '+d+' 天前，建议近期备份','Last backup was '+d+' day(s) ago — consider backing up soon')}
+ else{color='#c0392b';txt=T('上次备份在 '+d+' 天前，请尽快备份','Last backup was '+d+' day(s) ago — please back up soon')}
+ host.innerHTML='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span><span class="badge-dot" style="background:'+color+'"></span><b>'+T('备份健康','Backup health')+'</b><span class="muted"> · '+txt+'</span></span><button class="secondary" onclick="backupNowV39()">'+T('立即备份','Back up now')+'</button></div>';
+}
+renderBackupReminder=renderBackupMerged350;
+renderBackupHealth=renderBackupMerged350;
+try{V39_RENDER_MAP['备份提醒']=function(){renderBackupMerged350()};V39_RENDER_MAP['备份健康']=function(){renderBackupMerged350()}}catch(e){}
+try{renderBackupMerged350()}catch(e){}
 </script>
 </body>
 </html>
