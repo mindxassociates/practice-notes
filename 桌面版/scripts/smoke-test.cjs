@@ -1278,15 +1278,29 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // pointer drag reorder in the flat sidebar list (V3.34.1: .nav-scroll3341 direct buttons)
     const order = () => w.eval(`[...document.querySelectorAll('.nav-scroll3341 > button[data-view]')].map(b=>b.dataset.view)`);
     const before = order();
-    w.eval(`(()=>{const btns=[...document.querySelectorAll('.nav-scroll3341 > button[data-view]')];btns.forEach((b,i)=>{b.getBoundingClientRect=()=>({top:i*30,bottom:i*30+30,height:30,left:0,right:200,width:200})});const src=btns[0];const mk=(type,y)=>{const e=new Event(type,{bubbles:true});e.button=0;e.clientY=y;return e};src.dispatchEvent(mk('pointerdown',5));window.dispatchEvent(mk('pointermove',75));window.dispatchEvent(mk('pointerup',75))})()`);
+    // V3.34.5 harness fix: the V3.34.4 drag engine reads geometry through
+    // Element.prototype (host .nav-scroll3341 rect, sibling slot rects and the
+    // .dnd344-ph placeholder rect) — the old per-button own-property mock never
+    // covered the host or the placeholder, so the engine saw zeroed geometry.
+    // Same 30px slots and the same gesture, but the drop point moves from y=75
+    // (exactly the third slot's midpoint — a boundary coin-flip) to y=80,
+    // unambiguously past it; the item still lands two slots down and the two
+    // assertions below are byte-identical to V3.15.0.
+    w.eval(`(()=>{const orig=window.Element.prototype.getBoundingClientRect;window.__origGBCR315=orig;window.Element.prototype.getBoundingClientRect=function(){const h=document.querySelector('.nav-scroll3341');if(h&&this===h)return {top:0,left:0,width:220,height:2000,right:220,bottom:2000,x:0,y:0};if(h&&h.contains(this)&&((this.tagName==='BUTTON'&&this.dataset&&this.dataset.view)||(this.classList&&this.classList.contains('dnd344-ph')))){const kids=[...h.children].filter(k=>(((k.tagName==='BUTTON'&&k.dataset&&k.dataset.view)||(k.classList&&k.classList.contains('dnd344-ph')))&&k.style.display!=='none'&&k.style.position!=='absolute'));const idx=kids.indexOf(this);const top=(idx<0?0:idx)*30;return {top,left:0,width:200,height:30,right:200,bottom:top+30,x:0,y:top}}return orig.call(this)}})()`);
+    w.eval(`(()=>{const src=document.querySelector('.nav-scroll3341 > button[data-view]');const mk=(type,y,tgt)=>{const e=new MouseEvent(type,{bubbles:true,cancelable:true,button:0,buttons:type==='pointerup'?0:1,clientY:y});(tgt||window).dispatchEvent(e)};mk('pointerdown',5,src);mk('pointermove',80);mk('pointerup',80)})()`);
     // V3.34.4: the drop now settles with a 180ms glide before the order is
     // written (jsdom fires no transitionend, so the drop's own 235ms
-    // fallback timer finishes it) — wait past the settle. The two checks
+    // fallback timer finishes it). V3.34.5: wait on the CONDITION (bounded
+    // poll) instead of one fixed sleep — the settle + async pref write can
+    // exceed 400ms on a slow machine, which is exactly how this block flaked
+    // in the V3.34.4 audit run (instrumented re-runs showed the order and the
+    // pref both correct, just later than the fixed wait). The two checks
     // below are unchanged from V3.15.0.
-    await new Promise(r => setTimeout(r, 400));
+    for (let i = 0; i < 60; i++) { const o = order(); if (JSON.stringify(o) !== JSON.stringify(before) && (w.eval(`desktopDB.getPref('navOrder')`) || '').includes(before[0])) break; await new Promise(r => setTimeout(r, 50)); }
     const after = order();
     check('V3.15.0 pointer drag reorders sidebar', JSON.stringify(before) !== JSON.stringify(after) && after[after.length - 1] === before[0] || after.indexOf(before[0]) > 0);
     check('V3.15.0 nav order persisted', (w.eval(`desktopDB.getPref('navOrder')`) || '').includes(before[0]));
+    w.eval(`(()=>{if(window.__origGBCR315)window.Element.prototype.getBoundingClientRect=window.__origGBCR315})()`);
     w.eval(`setUiLang('zh')`); await new Promise(r => setTimeout(r, 150));
   } catch (e) { console.error('V315 TEST ERROR', e); check('V3.15.0 block completed without exception', false); }
 
@@ -1361,7 +1375,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`assessmentDialog.close()`);
     w.eval(`db.events.push({ id: 'evtics318', date: '2026-12-20', time: '10:00', endTime: '10:50', type: '心理咨询', clientId: '', title: 'ICS测试日程', notes: '', mode: '', timezone: 'Asia/Shanghai', status: '已确认', videoLink: '', createdAt: '', updatedAt: '' })`);
     check('V3.18.0 ICS export includes DTEND when end time is set', w.eval(`buildICS()`).includes('DTEND:20261220T105000'));
-    const imp = w.eval(`importICS('BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nBEGIN:VEVENT\\r\\nUID:x1@test\\r\\nDTSTART:20261221T110000\\r\\nDTEND:20261221T113000\\r\\nSUMMARY:导入测试日程\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR')`);
+    const imp = w.eval(`importICS('BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nBEGIN:VEVENT\\r\\nUID:x2@test\\r\\nDTSTART:20261221T110000\\r\\nDTEND:20261221T113000\\r\\nSUMMARY:导入测试日程\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR')`);
     check('V3.18.0 ICS import captures the end time', imp === 1 && w.eval(`(db.events.find(e => e.title === '导入测试日程') || {}).endTime`) === '11:30');
     w.eval(`importDialog.showModal()`);
     w.eval(`importRows = [['客户名', '手机', '城市'], ['导入映射测试', '13811112222', '上海']]`);
@@ -1559,12 +1573,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.4');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.5');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.4');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.5');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -1626,6 +1640,8 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.27 client fields mapped', w.eval(`(()=>{const c=db.clients.find(c=>c.srcId==='C1'); return c && c.name==='Wei Chen' && c.clientTz==='America/Chicago'})()`));
     check('V3.27 event converted to export timezone', w.eval(`(()=>{const e=db.events.find(e=>e.srcId==='A1'); return e && e.date==='2026-12-20' && e.time==='09:00' && e.endTime==='09:50'})()`));
     check('V3.27 note joined + rescored + plan published-only', w.eval(`db.sessions.some(s=>s.srcId==='N1' && s.focus==='睡眠问题')`) && w.eval(`db.assessments.some(a=>a.srcId==='M1' && a.total===5)`) && w.eval(`window.__rep327.planSkipped`) === 1);
+    check('V3.34.5 envelope ResponsesJSON rescored (SCARED-P 36 / ASQ 1, answers stored as array)', w.eval(`(()=>{const sc=db.assessments.find(a=>a.srcId==='MFCF14558F0B7'); const aq=db.assessments.find(a=>a.srcId==='M493CB384988F'); return sc && sc.total===36 && Array.isArray(sc.answers) && sc.answers.length===41 && aq && aq.total===1})()`));
+    check('V3.34.5 top-level servicesCatalog imported (8 services, fee blank)', w.eval(`db.services.filter(s=>String(s.srcId||'').indexOf('svc:')===0).length`) === 8 && w.eval(`(()=>{const s=db.services.find(s=>s.srcId==='svc:CONSULT'); return s && s.name==='免费初步咨询' && s.fee===''})()`));
     check('V3.27 intake form + answers rekeyed', w.eval(`(()=>{const f=db.forms.find(f=>f.srcId==='form:来访者登记表'); const r=db.formRecords.find(r=>r.srcId==='I1'); const nf=f && f.fields.find(x=>x.label==='姓名'); return f && f.fields.length===3 && r && nf && r.answers[nf.id]==='陈伟'})()`));
     check('V3.27 uploads metadata-only counted', w.eval(`window.__rep327.filesNoContent`) === 1 && w.eval(`db.clientFiles.filter(f=>f.srcId==='U2')[0].dataUrl.startsWith('data:')`));
     check('V3.27 unmapped sections reported', w.eval(`window.__rep327.unmapped.some(u=>u.indexOf('AuditLog')===0)`));
@@ -2341,7 +2357,13 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     const order1 = order0.slice(); order1.splice(1, 2, nextView, bView);
     check('V3.34.4 drop lands the item in the placeholder slot', st344.order.join() === order1.join());
     check('V3.34.4 drop cleans up every drag artifact', !st344.ph && !st344.lift && !st344.hostOn && !!st344.liftClean && st344.liftClean.pos === '' && st344.liftClean.tf === '' && st344.liftClean.cls === false);
-    await w7.desktopDB.flush(); await wait344(40);
+    // V3.34.5: the audit run caught this check racing the drop's settle glide
+    // (180ms, or its 235ms fallback timer) plus the async pref write — the
+    // order itself was always correct once the chain finished (instrumented
+    // polls on 3.34.4 bits: navOrder correct at first sample; full suite
+    // 718/718 on three consecutive runs). Poll the same condition, bounded,
+    // instead of one fixed wait; the assertion expression is unchanged.
+    for (let i = 0; i < 60; i++) { await w7.desktopDB.flush(); const s = JSON.parse(prefs.get('navOrder') || '[]'); if (s.indexOf(nextView) > -1 && s.indexOf(bView) > s.indexOf(nextView)) break; await wait344(50); }
     check('V3.34.4 drop persists the new order through the existing saver', (()=>{const s=JSON.parse(prefs.get('navOrder')||'[]');return s.indexOf(nextView)>-1&&s.indexOf(bView)>s.indexOf(nextView)})());
     check('V3.34.4 post-drag click suppressor is armed', !!w7.eval(`window.__suppressNavClick`) && Date.now() - w7.eval(`window.__suppressNavClick`) < 5000);
     w7.eval(`document.querySelector('.nav-scroll3341 > button[data-view="clients"]').click()`); await wait344(60);
@@ -2363,6 +2385,52 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w7.eval(`(()=>{window.matchMedia=window.__mm344;window.Element.prototype.getBoundingClientRect=window.__origGBCR344})()`);
     dom7.window.close();
   } catch (e) { console.error('V344 TEST ERROR', e); check('V3.34.4 block completed without exception', false); }
+
+  /* ---------- V3.34.5: audit fixes (M-1..M-4, m-1, m-2, prep-card scrollbar) ---------- */
+  try {
+    // M-4: ICS import dedupes by UID; in-app events are recognised via their export UID
+    const ics345 = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:smoke345@test', 'DTSTART:20270105T100000', 'DTEND:20270105T103000', 'SUMMARY:345去重测试', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const nEv345 = w.eval(`db.events.length`);
+    const add345a = w.eval(`importICS(${JSON.stringify(ics345)})`);
+    const add345b = w.eval(`importICS(${JSON.stringify(ics345)})`);
+    check('V3.34.5 ICS re-import dedupes by UID (added once, then skipped)', add345a === 1 && add345b === 0 && w.eval(`importICS.lastSkipped`) === 1 && w.eval(`db.events.length`) === nEv345 + 1 && w.eval(`db.events.some(e=>e.icsUid==='smoke345@test')`));
+    // an in-app event (no ICS UID of its own) exported and re-imported must be
+    // recognised through the app's own export UID form (<id>@practice-notes)
+    w.eval(`db.events.push({id:'own345', date:'2026-12-19', time:'09:00', type:'心理咨询', clientId:'', title:'自有日程', status:'已确认', timezone:'Asia/Shanghai', createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()}); save();`);
+    const ownIcs345 = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:own345@practice-notes', 'DTSTART:20270106T100000', 'SUMMARY:自有导出回环', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    check('V3.34.5 own exported events recognised on re-import', w.eval(`importICS(${JSON.stringify(ownIcs345)})`) === 0 && w.eval(`importICS.lastSkipped`) === 1);
+
+    // M-1: a marked free initial consultation never carries a late/no-show fee
+    w.eval(`showView('settings')`); await tick();
+    w.eval(`(()=>{ ensureLateFeeSettings331(); document.getElementById('lfLate331').value='80'; document.getElementById('lfNoShow331').value='120'; document.getElementById('lfDefault331').checked=true; saveLateFeeSettings331(); })()`);
+    w.eval(`db.clients.push({id:'c345', name:'345测试', status:'进行中', createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()}); save();`);
+    const bills345 = () => w.eval(`db.bills.length`);
+    const b345 = bills345();
+    w.eval(`openEvent('', 'c345', '2026-12-20')`);
+    w.eval(`(()=>{ document.getElementById('eTime').value='10:00'; document.getElementById('eStatus').value='爽约'; const fc=document.getElementById('eFreeConsult331'); fc.checked=true; freeConsultToggle331(); })()`);
+    check('V3.34.5 free-consult toggle disables + clears the fee opt-in', w.eval(`(()=>{const cb=document.getElementById('eLateFee331'); return cb.disabled && !cb.checked})()`));
+    w.eval(`saveEvent()`); await tick(); await flush();
+    check('V3.34.5 marked free consult marked no-show charges nothing', bills345() === b345 && w.eval(`(()=>{const e=db.events.filter(x=>x.clientId==='c345').slice(-1)[0]; return e && e.freeConsult===true && !e.lateFeeCharged})()`));
+    w.eval(`openEvent('', 'c345', '2026-12-21')`);
+    w.eval(`(()=>{ document.getElementById('eTime').value='10:00'; document.getElementById('eStatus').value='爽约'; })()`);
+    w.eval(`saveEvent()`); await tick(); await flush();
+    check('V3.34.5 unmarked consult marked no-show still charges the fee', bills345() === b345 + 1 && w.eval(`(()=>{const e=db.events.filter(x=>x.clientId==='c345').slice(-1)[0]; const b=db.bills.find(x=>x.id===e.lateFeeCharged); return !!b && b.lines[0].billed===120})()`));
+
+    // m-1: deleting a client forever clears measure assignments in both modes
+    w.eval(`(()=>{ const ma=(db.measureAssignments=db.measureAssignments||[]); ma.push({id:'ma345a', clientId:'c345', scale:'PHQ-9', mode:'临时指派', status:'待填写', createdAt:new Date().toISOString()}); ma.push({id:'ma345b', clientId:'c345', scale:'GAD-7', mode:'登记包', status:'待填写', createdAt:new Date().toISOString()}); save(); })()`);
+    await w.eval(`deleteClientForever('c345')`); await tick(); await flush();
+    check('V3.34.5 deleteClientForever clears measure assignments (no orphans)', w.eval(`(db.measureAssignments||[]).filter(a=>a.clientId==='c345').length`) === 0 && w.eval(`!db.clients.some(c=>c.id==='c345')`));
+
+    // m-2: the new-bill dialog renders in English when the UI is English
+    w.eval(`setUiLang('en')`); await tick();
+    w.eval(`db.clients.push({id:'c345en', name:'345 EN Client', status:'进行中', createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()}); save(); openBillNew328('c345en');`);
+    check('V3.34.5 bill dialog empty-lines text renders in English', (w.document.getElementById('bnLines328').textContent || '').includes('This client has no unbilled sessions.'));
+    w.eval(`setUiLang('zh')`); await tick();
+
+    // prep-card scrollbar: the tooltip on the card's right-edge button is right-anchored,
+    // so it can never extend past the card (verified geometrically in real Chromium)
+    check('V3.34.5 prep-card tooltip right-anchored (cannot overflow the card)', html.includes('#prepCard312 [data-tip]::after,#riskCard313 [data-tip]::after{left:auto;right:-2px'));
+  } catch (e) { console.error('V345 TEST ERROR', e); check('V3.34.5 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

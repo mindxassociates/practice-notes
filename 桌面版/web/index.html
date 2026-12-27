@@ -295,6 +295,8 @@ nav [data-tip]:hover::after,nav [data-tip]:focus-visible::after{transform:transl
 body.nav-collapsed nav [data-tip]::after{display:none}
 #clientInfoPanel [data-tip]::after,.chart-rail [data-tip]::after{left:auto;right:-2px;transform:translateY(3px)}
 #clientInfoPanel [data-tip]:hover::after,.chart-rail [data-tip]:hover::after{transform:translateY(0)}
+#prepCard312 [data-tip]::after,#riskCard313 [data-tip]::after{left:auto;right:-2px;transform:translateY(3px)}
+#prepCard312 [data-tip]:hover::after,#prepCard312 [data-tip]:focus-visible::after,#riskCard313 [data-tip]:hover::after,#riskCard313 [data-tip]:focus-visible::after{transform:translateY(0)}
 </style>
 <style id="v3132css">
 .lock-screen{background:#4a778b;padding:24px}
@@ -407,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.4</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.5</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -1052,7 +1054,7 @@ function completeEnding(){endDate.value=normalizeDateValue(endDate.value);if(end
 function archiveClient(cid){const c=db.clients.find(x=>x.id===cid);if(c&&confirm('将该来访者移入归档？')){c.status='已归档';save()}}
 function renderArchive(){const a=db.clients.filter(c=>['已归档','已结束'].includes(c.status));archiveList.innerHTML=a.length?a.map(c=>`<p class="between row"><span><b>${esc(c.name)}</b> · ${esc(c.status)}</span><span><a class="action" onclick="viewClient('${c.id}')">查看</a> · <a class="action" onclick="restoreClient('${c.id}')">恢复</a></span></p>`).join(''):'<div class="empty">归档为空</div>';const at=(db.tasks||[]).filter(x=>x.archived);if(typeof archivedTasksList!=='undefined')archivedTasksList.innerHTML=at.length?at.map(x=>`<p class="between row"><span><b>${esc(x.title)}</b> · ${esc(x.status)}${x.archivedAt?' · 归档于 '+esc(String(x.archivedAt).slice(0,10)):''}</span><span><a class="action" onclick="restoreTask('${x.id}')">恢复</a> · <a class="action" onclick="deleteTask('${x.id}');renderArchive()">删除</a></span></p>`).join(''):'<div class="empty">暂无归档任务</div>'}
 async function exportClientData(cid){const c=db.clients.find(x=>x.id===cid);if(!c)return;if(!confirm('导出文件是明文 JSON，不受数据库加密保护，仅可保存在安全位置、使用后及时删除。继续导出？'))return;await window.desktopDB.auditEvent({action:'导出',objectType:'来访者档案',objectId:cid,detail:'单个来访者数据导出（响应查阅/复制请求）'});const data={exportedAt:new Date().toISOString(),client:c,sessions:db.sessions.filter(s=>s.clientId===cid),events:db.events.filter(e=>e.clientId===cid),goals:db.goals.filter(g=>g.clientId===cid),tasks:db.tasks.filter(x=>x.clientId===cid),quickNotes:db.quickNotes.filter(q=>q.clientId===cid),finance:db.finance.filter(f=>f.clientId===cid),formRecords:(db.formRecords||[]).filter(f=>f.clientId===cid)};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='来访者档案-'+c.name+'-'+todayLocal()+'.json';a.click();URL.revokeObjectURL(a.href);toast('档案数据已导出')}
-async function deleteClientForever(cid){const c=db.clients.find(x=>x.id===cid);if(!c)return;const counts={咨询记录:db.sessions.filter(s=>s.clientId===cid).length,日程:db.events.filter(e=>e.clientId===cid).length,目标:db.goals.filter(g=>g.clientId===cid).length,任务:db.tasks.filter(x=>x.clientId===cid).length,随手记:db.quickNotes.filter(q=>q.clientId===cid).length,收费:db.finance.filter(f=>f.clientId===cid).length};const summary=Object.entries(counts).map(([k,v])=>k+' '+v+' 条').join('、');if(!confirm('将彻底删除来访者「'+c.name+'」及其全部关联数据（'+summary+'）。此操作不可撤销。\n\n如该请求来自来访者本人，请确认你已核实其身份，且专业伦理与相关规范不要求继续保存这些记录。'))return;if(!confirm('再次确认：彻底删除「'+c.name+'」的全部数据？'))return;await window.desktopDB.auditEvent({action:'删除',objectType:'来访者档案',objectId:cid,detail:'彻底删除及级联数据：'+summary});db.clients=db.clients.filter(x=>x.id!==cid);db.sessions=db.sessions.filter(s=>s.clientId!==cid);db.events=db.events.filter(e=>e.clientId!==cid);db.goals=db.goals.filter(g=>g.clientId!==cid);db.tasks=db.tasks.filter(x=>x.clientId!==cid);db.quickNotes=db.quickNotes.filter(q=>q.clientId!==cid);db.finance=db.finance.filter(f=>f.clientId!==cid);db.assessments=(db.assessments||[]).filter(a=>a.clientId!==cid);db.waitlist=(db.waitlist||[]).filter(w=>w.clientId!==cid);db.riskAssessments=(db.riskAssessments||[]).filter(a=>a.clientId!==cid);db.formRecords=(db.formRecords||[]).filter(r=>r.clientId!==cid);db.clients.forEach(c=>{if(Array.isArray(c.memberIds))c.memberIds=c.memberIds.filter(m=>m!==cid)});(db.groups||[]).forEach(g=>{g.memberIds=(g.memberIds||[]).filter(m=>m!==cid);(g.logs||[]).forEach(l=>{l.attendeeIds=(l.attendeeIds||[]).filter(m=>m!==cid)})});db.recent=db.recent.filter(r=>r.id!==cid);await persistWorkspace('彻底删除来访者');showView('clients');toast('已彻底删除该来访者及其关联数据')}
+async function deleteClientForever(cid){const c=db.clients.find(x=>x.id===cid);if(!c)return;const counts={咨询记录:db.sessions.filter(s=>s.clientId===cid).length,日程:db.events.filter(e=>e.clientId===cid).length,目标:db.goals.filter(g=>g.clientId===cid).length,任务:db.tasks.filter(x=>x.clientId===cid).length,随手记:db.quickNotes.filter(q=>q.clientId===cid).length,收费:db.finance.filter(f=>f.clientId===cid).length,量表指派:(db.measureAssignments||[]).filter(a=>a.clientId===cid).length};const summary=Object.entries(counts).map(([k,v])=>k+' '+v+' 条').join('、');if(!confirm('将彻底删除来访者「'+c.name+'」及其全部关联数据（'+summary+'）。此操作不可撤销。\n\n如该请求来自来访者本人，请确认你已核实其身份，且专业伦理与相关规范不要求继续保存这些记录。'))return;if(!confirm('再次确认：彻底删除「'+c.name+'」的全部数据？'))return;await window.desktopDB.auditEvent({action:'删除',objectType:'来访者档案',objectId:cid,detail:'彻底删除及级联数据：'+summary});db.clients=db.clients.filter(x=>x.id!==cid);db.sessions=db.sessions.filter(s=>s.clientId!==cid);db.events=db.events.filter(e=>e.clientId!==cid);db.goals=db.goals.filter(g=>g.clientId!==cid);db.tasks=db.tasks.filter(x=>x.clientId!==cid);db.quickNotes=db.quickNotes.filter(q=>q.clientId!==cid);db.finance=db.finance.filter(f=>f.clientId!==cid);db.assessments=(db.assessments||[]).filter(a=>a.clientId!==cid);db.waitlist=(db.waitlist||[]).filter(w=>w.clientId!==cid);db.riskAssessments=(db.riskAssessments||[]).filter(a=>a.clientId!==cid);db.formRecords=(db.formRecords||[]).filter(r=>r.clientId!==cid);db.measureAssignments=(db.measureAssignments||[]).filter(a=>a.clientId!==cid);db.clients.forEach(c=>{if(Array.isArray(c.memberIds))c.memberIds=c.memberIds.filter(m=>m!==cid)});(db.groups||[]).forEach(g=>{g.memberIds=(g.memberIds||[]).filter(m=>m!==cid);(g.logs||[]).forEach(l=>{l.attendeeIds=(l.attendeeIds||[]).filter(m=>m!==cid)})});db.recent=db.recent.filter(r=>r.id!==cid);await persistWorkspace('彻底删除来访者');showView('clients');toast('已彻底删除该来访者及其关联数据')}
 function restoreClient(cid){const c=db.clients.find(x=>x.id===cid);if(c){c.status='进行中';save()}}
 
 function createExampleTemplate(){const name='常规咨询（示例）';if(db.templates.some(t=>t.name===name)){alert('已经有这个示例模板了。你可以直接编辑现有模板。');return}const t={id:uid(),name,focus:'本次主要关注：\n来访者希望讨论：',updates:'自上次咨询以来的重要变化：\n本次主要讨论：',work:'本次使用的干预：\n咨询师回应：',response:'来访者的反应：\n新的觉察或理解：',plan:'目标进展：\n本次约定或练习：',next:'下次继续关注：',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};db.templates.push(t);save();openTemplate(t.id);toast('已创建示例模板，可按你的记录习惯修改')}
@@ -2217,25 +2219,32 @@ function importICS(text) {
   const unfolded = String(text || '').replace(/\r?\n[ \t]/g, '');
   const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
   let added = 0;
+  let skipped = 0;
+  const seenIcsUid = new Set();
+  db.events.forEach(e => { if (e.icsUid) seenIcsUid.add(e.icsUid); seenIcsUid.add(e.id + '@therapist-workstation'); seenIcsUid.add(e.id + '@practice-notes'); });
   blocks.forEach(b => {
     const end = b.indexOf('END:VEVENT'); if (end >= 0) b = b.slice(0, end);
     const get = k => { const m = b.match(new RegExp('^' + k + '(?:;[^:]*)?:(.*)$', 'm')); return m ? m[1].trim() : '' };
     const dm = get('DTSTART').match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
     if (!dm) return;
+    const icsUid = get('UID');
+    if (icsUid && seenIcsUid.has(icsUid)) { skipped++; return; }
+    if (icsUid) seenIcsUid.add(icsUid);
     const date = dm[1] + '-' + dm[2] + '-' + dm[3];
     const time = dm[4] ? dm[4] + ':' + dm[5] : '';
     const summary = icsUnescape(get('SUMMARY')) || '导入日程';
     const desc = icsUnescape(get('DESCRIPTION'));
     const client = db.clients.find(c => c.name && summary.includes(c.name));
-    db.events.push({ id: uid(), date, time, type: summary.includes('督导') ? '督导' : (client ? '心理咨询' : '其他'), clientId: client ? client.id : '', title: summary, notes: desc, mode: '', timezone: 'Asia/Shanghai', status: '已确认', videoLink: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    db.events.push({ id: uid(), date, time, type: summary.includes('督导') ? '督导' : (client ? '心理咨询' : '其他'), clientId: client ? client.id : '', title: summary, notes: desc, mode: '', timezone: 'Asia/Shanghai', status: '已确认', videoLink: '', icsUid: icsUid || '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
     added++;
   });
+  importICS.lastSkipped = skipped;
   return added;
 }
 function handleIcsFile(input) {
   const f = input.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { const n = importICS(r.result); input.value = ''; if (n) { save(); renderCalendar(); toast('已导入 ' + n + ' 条日程') } else alert('没有在文件中找到可导入的日程。') };
+  r.onload = () => { const n = importICS(r.result); const sk = importICS.lastSkipped || 0; input.value = ''; if (n) { save(); renderCalendar(); toast('已导入 ' + n + ' 条日程' + (sk ? '，跳过 ' + sk + ' 条已导入过的重复日程' : '')) } else if (sk) { toast('文件中的 ' + sk + ' 条日程已导入过，已跳过') } else alert('没有在文件中找到可导入的日程。') };
   r.readAsText(f);
 }
 
@@ -2950,11 +2959,17 @@ function importICS(text) {
   const unfolded = String(text || '').replace(/\r?\n[ \t]/g, '');
   const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
   let added = 0;
+  let skipped = 0;
+  const seenIcsUid = new Set();
+  db.events.forEach(e => { if (e.icsUid) seenIcsUid.add(e.icsUid); seenIcsUid.add(e.id + '@therapist-workstation'); seenIcsUid.add(e.id + '@practice-notes'); });
   blocks.forEach(b => {
     const end = b.indexOf('END:VEVENT'); if (end >= 0) b = b.slice(0, end);
     const get = k => { const m = b.match(new RegExp('^' + k + '(?:;[^:]*)?:(.*)$', 'm')); return m ? m[1].trim() : '' };
     const dm = get('DTSTART').match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
     if (!dm) return;
+    const icsUid = get('UID');
+    if (icsUid && seenIcsUid.has(icsUid)) { skipped++; return; }
+    if (icsUid) seenIcsUid.add(icsUid);
     const date = dm[1] + '-' + dm[2] + '-' + dm[3];
     const time = dm[4] ? dm[4] + ':' + dm[5] : '';
     const em = get('DTEND').match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
@@ -2962,9 +2977,10 @@ function importICS(text) {
     const summary = icsUnescape(get('SUMMARY')) || '导入日程';
     const desc = icsUnescape(get('DESCRIPTION'));
     const client = db.clients.find(c => c.name && summary.includes(c.name));
-    db.events.push({ id: uid(), date, time, endTime, type: summary.includes('督导') ? '督导' : (client ? '心理咨询' : '其他'), clientId: client ? client.id : '', title: summary, notes: desc, mode: '', timezone: 'Asia/Shanghai', status: '已确认', videoLink: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    db.events.push({ id: uid(), date, time, endTime, type: summary.includes('督导') ? '督导' : (client ? '心理咨询' : '其他'), clientId: client ? client.id : '', title: summary, notes: desc, mode: '', timezone: 'Asia/Shanghai', status: '已确认', videoLink: '', icsUid: icsUid || '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
     added++;
   });
+  importICS.lastSkipped = skipped;
   return added;
 }
 // ---- CSV 导入：列对应（自动识别 + 手动指定）----
@@ -3978,7 +3994,7 @@ function runImport327(doc,pid){
   });
   /* ---- Services catalog ---- */
   var catItems=[];
-  var sc=S.servicesCatalog;
+  var sc=(doc.servicesCatalog!=null?doc.servicesCatalog:S.servicesCatalog);
   if(Array.isArray(sc)){sc.forEach(function(x){catItems.push({x:x,prod:false})})}
   else if(sc&&(sc.services||sc.products)){(sc.services||[]).forEach(function(x){catItems.push({x:x,prod:false})});(sc.products||[]).forEach(function(x){catItems.push({x:x,prod:true})})}
   else{var sj=parseJ(settingsObj['ServicesJSON']);if(sj){(sj.services||[]).forEach(function(x){catItems.push({x:x,prod:false})});(sj.products||[]).forEach(function(x){catItems.push({x:x,prod:true})})}}
@@ -3986,6 +4002,7 @@ function runImport327(doc,pid){
     var x=it.x||{};var nm=x.labelZh||x.label||'';if(!nm)return;
     put('services','svc:'+(x.code||nm),x,{id:uid(),name:nm,code:x.code||'',kind:it.prod?'产品':'服务',duration:Number(x.minutes||0)||'',fee:'',note:(x.labelZh&&x.label&&x.label!==nm)?x.label:'',createdAt:nowIso,updatedAt:nowIso},nm);
   });
+  if(sc!=null&&!catItems.length)rep.unmapped.push('servicesCatalog'+L327('（服务目录存在但未能解析，未导入）',' (services catalog present but could not be parsed; not imported)'));
   /* ---- Intake form definitions + shell forms ---- */
   var intakeText=['IntakeFieldsJSON','IntakeFieldsJSON#2','IntakeFieldsJSON#3'].map(function(k){return settingsObj[k]||''}).join('');
   var intakeParsed=parseJ(intakeText);
@@ -4058,6 +4075,7 @@ function runImport327(doc,pid){
     var cid=clientMap[String(r.ClientID)];if(!cid){rep.skippedOther++;return}
     var ans=parseJ(r.ResponsesJSON);var answers=[];
     if(Array.isArray(ans))answers=ans;
+    else if(ans&&typeof ans==='object'&&Array.isArray(ans.a))answers=ans.a;
     else if(ans&&typeof ans==='object'){var ks=Object.keys(ans).sort(function(a,b){return (parseInt(a.replace(/\D/g,''),10)||0)-(parseInt(b.replace(/\D/g,''),10)||0)});answers=ks.map(function(k){return ans[k]})}
     var sc={total:Number(r.Score||0)||0,severity:'',detail:'',flag:false};
     try{if(answers.length&&typeof scoreAssessment==='function'){var s2=scoreAssessment(String(r.Instrument),answers);if(s2)sc=s2}}catch(e){}
@@ -4255,8 +4273,8 @@ function renderBilling328(){var card=el328('billingCard328');if(!card)return;var
 function openBillNew328(cid){bills328();var sel=el328('bnClient328');sel.innerHTML=db.clients.filter(function(c){return c.status!=='已归档'}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');if(cid)sel.value=cid;var c=db.clients.find(function(x){return x.id===sel.value});var resp=(c&&(c.insPayer))?'保险':'自费';document.querySelectorAll('input[name="bnResp328"]').forEach(function(r){r.checked=(r.value===resp)});el328('bnComments328').value='';renderBillLines328();el328('billNewDialog328').showModal()}
 function billResp328(){var r=document.querySelector('input[name="bnResp328"]:checked');return r?r.value:'自费'}
 function renderBillLines328(){var cid=el328('bnClient328').value;var c=db.clients.find(function(x){return x.id===cid});var ss=c?unbilled328(cid):[];var first=firstSessId328(cid);var host=el328('bnLines328');
- if(!ss.length){host.innerHTML='<p class="muted">这位来访者没有未出账的会谈记录。</p>';el328('bnTotals328').textContent='';return}
- host.innerHTML='<table><tr><th></th><th>日期</th><th>项目</th><th>收费（'+curSym()+'）</th><th>来访者承担（'+curSym()+'）</th></tr>'+ss.map(function(s){var p=sessPrice328(s,c);return '<tr><td><input type="checkbox" class="bn-check" data-sid="'+s.id+'" checked style="width:auto"></td><td>'+esc(s.date||'')+'</td><td>'+esc(sessDesc328(s,c,s.id===first))+'</td><td><input type="number" class="bn-billed" data-sid="'+s.id+'" value="'+(p||'')+'" min="0" step="0.01" oninput="deriveBillDue328();billTotalsLive328()"></td><td><input type="number" class="bn-due" data-sid="'+s.id+'" value="'+(billResp328()==='自费'?(p||''):'0')+'" min="0" step="0.01" oninput="billTotalsLive328()"></td></tr>'}).join('')+'</table>';billTotalsLive328()}
+ if(!ss.length){host.innerHTML='<p class="muted">'+__T333('这位来访者没有未出账的会谈记录。','This client has no unbilled sessions.')+'</p>';el328('bnTotals328').textContent='';return}
+ host.innerHTML='<table><tr><th></th><th>'+__T333('日期','Date')+'</th><th>'+__T333('项目','Item')+'</th><th>'+__T333('收费（'+curSym()+'）','Billed ('+curSym()+')')+'</th><th>'+__T333('来访者承担（'+curSym()+'）','Client share ('+curSym()+')')+'</th></tr>'+ss.map(function(s){var p=sessPrice328(s,c);return '<tr><td><input type="checkbox" class="bn-check" data-sid="'+s.id+'" checked style="width:auto"></td><td>'+esc(s.date||'')+'</td><td>'+esc(sessDesc328(s,c,s.id===first))+'</td><td><input type="number" class="bn-billed" data-sid="'+s.id+'" value="'+(p||'')+'" min="0" step="0.01" oninput="deriveBillDue328();billTotalsLive328()"></td><td><input type="number" class="bn-due" data-sid="'+s.id+'" value="'+(billResp328()==='自费'?(p||''):'0')+'" min="0" step="0.01" oninput="billTotalsLive328()"></td></tr>'}).join('')+'</table>';billTotalsLive328()}
 function deriveBillDue328(){var resp=billResp328();document.querySelectorAll('#bnLines328 .bn-billed').forEach(function(inp){var due=document.querySelector('#bnLines328 .bn-due[data-sid="'+inp.dataset.sid+'"]');if(due)due.value=resp==='自费'?inp.value:'0'});billTotalsLive328()}
 function billTotalsLive328(){var t=0,d=0;document.querySelectorAll('#bnLines328 .bn-check').forEach(function(chk){if(!chk.checked)return;var b=document.querySelector('#bnLines328 .bn-billed[data-sid="'+chk.dataset.sid+'"]');var u=document.querySelector('#bnLines328 .bn-due[data-sid="'+chk.dataset.sid+'"]');t+=Number(b&&b.value)||0;d+=Number(u&&u.value)||0});var el=el328('bnTotals328');if(el)el.textContent=__T333('已选合计 ','Selected total ')+money(t)+__T333(' · 来访者承担 ',' · Client share ')+money(d)}
 function createBill328(){var cid=el328('bnClient328').value;var c=db.clients.find(function(x){return x.id===cid});if(!c)return;var first=firstSessId328(cid);var lines=[];var bad=false;
@@ -4493,17 +4511,20 @@ function icsText331(ev){function escI(s){return String(s||'').replace(/\\/g,'\\\
 function downloadIcs331(){var ev=db.events.find(function(x){return x.id===el331('eId').value});if(!ev)return;var blob=new Blob([icsText331(ev)],{type:'text/calendar'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='appointment-'+ev.date+'.ics';document.body.appendChild(a);a.click();a.remove();toast('日历文件已导出')}
 /* ---- 4) 迟到取消 / 爽约收费设置卡 ---- */
 function ensureLateFeeSettings331(){var sec=el331('settings');if(!sec||el331('lateFeeCard331'))return;var card=document.createElement('div');card.className='card';card.id='lateFeeCard331';card.setAttribute('data-stab','general');
- card.innerHTML='<h3 style="margin-top:0">迟到取消与爽约收费</h3><div class="two"><div><label>迟到取消收费（'+curSym()+'）</label><input id="lfLate331" type="number" min="0" step="0.01"></div><div><label>爽约收费（'+curSym()+'）</label><input id="lfNoShow331" type="number" min="0" step="0.01"></div></div><label style="display:block;margin-top:8px"><input type="checkbox" id="lfDefault331"> 新日程默认适用收费（初步咨询永不收费）</label><p class="muted">金额留空或 0 表示不收费。日程状态改为「迟到取消」（距开始不足 24 小时）或「爽约」且该日程勾选了适用收费时，自动生成一张自费账单；同一日程只收一次。</p><div class="row" style="margin-top:8px"><button class="primary" onclick="saveLateFeeSettings331()">保存收费设置</button></div>';
+ card.innerHTML='<h3 style="margin-top:0">迟到取消与爽约收费</h3><div class="two"><div><label>迟到取消收费（'+curSym()+'）</label><input id="lfLate331" type="number" min="0" step="0.01"></div><div><label>爽约收费（'+curSym()+'）</label><input id="lfNoShow331" type="number" min="0" step="0.01"></div></div><label style="display:block;margin-top:8px"><input type="checkbox" id="lfDefault331"> 新日程默认适用收费（初步咨询永不收费）</label><p class="muted">金额留空或 0 表示不收费。日程状态改为「迟到取消」（距开始不足 24 小时）或「爽约」且该日程勾选了适用收费时，自动生成一张自费账单；同一日程只收一次。在日程里勾选「免费初步咨询」的日程永不收费。</p><div class="row" style="margin-top:8px"><button class="primary" onclick="saveLateFeeSettings331()">保存收费设置</button></div>';
  var hub=el331('adminHub325');if(hub&&hub.parentElement)hub.parentElement.insertBefore(card,hub.nextSibling);else sec.appendChild(card);
  var st=settings331();el331('lfLate331').value=st.lateFeeAmt331||'';el331('lfNoShow331').value=st.noShowFeeAmt331||'';el331('lfDefault331').checked=!!st.lateFeeDefault331}
 function saveLateFeeSettings331(){var st=settings331();st.lateFeeAmt331=Number(el331('lfLate331').value)||0;st.noShowFeeAmt331=Number(el331('lfNoShow331').value)||0;st.lateFeeDefault331=el331('lfDefault331').checked;save();toast('收费设置已保存')}
 /* ---- 日程对话框注入：收费勾选 + 反馈 + .ics ---- */
 function ensureEventExtras331(){var dlg=el331('eventDialog');if(!dlg||el331('evExtra331'))return;var inner=dlg.querySelector('.inner');if(!inner)return;var box=document.createElement('div');box.id='evExtra331';
- box.innerHTML='<label style="display:block;margin-top:10px"><input type="checkbox" id="eLateFee331"> 适用迟到取消 / 爽约收费</label>'
+ box.innerHTML='<label style="display:block;margin-top:10px"><input type="checkbox" id="eFreeConsult331" onchange="freeConsultToggle331()"> 免费初步咨询（不收迟到取消 / 爽约费）</label>'
+ +'<label style="display:block;margin-top:10px"><input type="checkbox" id="eLateFee331"> 适用迟到取消 / 爽约收费</label>'
  +'<div id="evFeedback331" style="margin-top:10px"><label style="display:block"><input type="checkbox" id="eFbReq331"> 已邀请来访者反馈</label><div class="two"><div><label>反馈评分（1–5）</label><select id="eFbRating331"><option value="">未填写</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div><label>反馈内容</label><input id="eFbText331" placeholder="来访者对本次会谈的反馈"></div></div></div>'
  +'<div class="row" style="margin-top:10px"><button class="secondary" id="evIcsBtn331" onclick="downloadIcs331()">导出日历文件（.ics）</button></div>';
  var anchor=inner.querySelector('.row');if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(box,anchor.nextSibling);else inner.appendChild(box)}
-function fillEventExtras331(e){ensureEventExtras331();var st=settings331();var consult=/初步|免费/.test(e.type||'');var cb=el331('eLateFee331');if(cb){cb.checked=consult?false:(e.id?!!e.lateFeeOk:!!st.lateFeeDefault331);cb.disabled=consult}
+function isFreeConsult331(e){return !!(e&&e.freeConsult)||/初步|免费/.test((e&&e.type)||'')}
+function freeConsultToggle331(){var fc=el331('eFreeConsult331');var cb=el331('eLateFee331');if(!cb)return;if(fc&&fc.checked){cb.checked=false;cb.disabled=true;return}cb.disabled=false;var eid=el331('eId')?el331('eId').value:'';var e=db.events.find(function(x){return x.id===eid});cb.checked=e?!!e.lateFeeOk:!!settings331().lateFeeDefault331}
+function fillEventExtras331(e){ensureEventExtras331();var st=settings331();var consult=isFreeConsult331(e);var fc=el331('eFreeConsult331');if(fc)fc.checked=consult;var cb=el331('eLateFee331');if(cb){cb.checked=consult?false:(e.id?!!e.lateFeeOk:!!st.lateFeeDefault331);cb.disabled=consult}
  var fb=el331('evFeedback331');if(fb)fb.style.display=e.id?'':'none';
  if(el331('eFbReq331'))el331('eFbReq331').checked=!!e.feedbackReq;
  if(el331('eFbRating331'))el331('eFbRating331').value=(e.feedback&&e.feedback.rating)||'';
@@ -4512,6 +4533,7 @@ function fillEventExtras331(e){ensureEventExtras331();var st=settings331();var c
 (function(){var _oe=openEvent;openEvent=function(eid,cid,date){_oe(eid,cid,date);var e=db.events.find(function(x){return x.id===(eid||'')})||{id:'',type:el331('eType')?el331('eType').value:''};fillEventExtras331(e)}})();
 (function(){var _sev=saveEvent;saveEvent=function(){var prevId=el331('eId')?el331('eId').value:'';var prev=prevId?db.events.find(function(x){return x.id===prevId}):null;var prevStatus=prev?prev.status:'';
  _sev();if(el331('eventDialog')&&el331('eventDialog').open)return;var ev=prevId?db.events.find(function(x){return x.id===prevId}):db.events[db.events.length-1];if(!ev)return;var changed=false;
+ if(el331('eFreeConsult331')){var fv=el331('eFreeConsult331').checked;if(!!ev.freeConsult!==fv){ev.freeConsult=fv;changed=true}}
  if(el331('eLateFee331')){var v=el331('eLateFee331').checked&&el331('eLateFee331').disabled!==true;if(!!ev.lateFeeOk!==v){ev.lateFeeOk=v;changed=true}}
  if(el331('eFbReq331')){if(!!ev.feedbackReq!==el331('eFbReq331').checked){ev.feedbackReq=el331('eFbReq331').checked;changed=true}
   var rt=el331('eFbRating331').value,tx=el331('eFbText331').value.trim();var nfb=(rt||tx)?{rating:rt?Number(rt):0,text:tx,at:new Date().toISOString()}:null;if(JSON.stringify(ev.feedback||null)!==JSON.stringify(nfb)){ev.feedback=nfb;changed=true}}
@@ -4519,7 +4541,7 @@ function fillEventExtras331(e){ensureEventExtras331();var st=settings331();var c
  var st=settings331();var fee=0,kind='';
  if(ev.status==='迟到取消'&&prevStatus!=='迟到取消'){fee=Number(st.lateFeeAmt331)||0;kind='迟到取消收费';var start=new Date(ev.date+'T'+(ev.time||'23:59')+':00');if(start-Date.now()>24*3600*1000)fee=0}
  if(ev.status==='爽约'&&prevStatus!=='爽约'){fee=Number(st.noShowFeeAmt331)||0;kind='爽约收费'}
- if(fee>0&&ev.clientId&&ev.lateFeeOk&&!ev.lateFeeCharged&&!/初步|免费/.test(ev.type||'')){var already=(db.bills||[]).some(function(b){return (b.lines||[]).some(function(l){return l.eventId===ev.id})});
+ if(fee>0&&ev.clientId&&ev.lateFeeOk&&!ev.lateFeeCharged&&!isFreeConsult331(ev)){var already=(db.bills||[]).some(function(b){return (b.lines||[]).some(function(l){return l.eventId===ev.id})});
   if(!already){if(!Array.isArray(db.bills))db.bills=[];var nb={id:uid(),no:billNextNo328(),clientId:ev.clientId,responsibility:'自费',status:'未结清',comments:'',dueDate:addDaysStr(todayLocal(),30),createdAt:new Date().toISOString(),lines:[{id:uid(),kind:'产品',eventId:ev.id,date:ev.date,description:kind+' · '+ev.date+(ev.time?' '+ev.time:''),billed:fee,clientDue:fee}],payments:[]};if(typeof billSync329==='function')billSync329(nb);else if(typeof billSync328==='function')billSync328(nb);db.bills.push(nb);ev.lateFeeCharged=nb.id;changed=true;toast(kind+'已生成账单 #'+nb.no)}}
  if(changed)save()}})();
 /* ---- 2) 来访者默认服务 ---- */
@@ -4581,7 +4603,7 @@ function ensureGuardianCard331(){var cid=typeof __chartCid!=='undefined'?__chart
 /* ---- 设置页注入收费设置卡 ---- */
 (function(){var _sv=showView;showView=function(v){_sv(v);if(v==='settings')setTimeout(ensureLateFeeSettings331,60)}})();
 Object.assign(window.__I18N_EN__, {
- "导出日历文件（.ics）": "Export calendar file (.ics)", "日历文件已导出": "Calendar file exported", "迟到取消与爽约收费": "Late-cancel & no-show fees", "迟到取消收费（¥）": "Late-cancel fee (¥)", "爽约收费（¥）": "No-show fee (¥)", "新日程默认适用收费（初步咨询永不收费）": "Apply the fee to new appointments by default (initial consultations are never charged)", "金额留空或 0 表示不收费。日程状态改为「迟到取消」（距开始不足 24 小时）或「爽约」且该日程勾选了适用收费时，自动生成一张自费账单；同一日程只收一次。": "Leave blank or 0 for no fee. When an appointment's status changes to Late Cancel (within 24 hours of the start) or No-show and the fee applies to it, a self-pay bill is created automatically; each appointment is charged at most once.", "保存收费设置": "Save fee settings", "收费设置已保存": "Fee settings saved", "适用迟到取消 / 爽约收费": "Late-cancel / no-show fee applies", "已邀请来访者反馈": "Feedback invited", "反馈评分（1–5）": "Feedback rating (1–5)", "反馈内容": "Feedback", "来访者对本次会谈的反馈": "What the client thought about this session", "未填写": "Not recorded", "默认服务（出账时预填，可改）": "Default service (pre-filled on bills, editable)", "未设置": "Not set", "对账单": "Statement", "期间": "Period", "本月": "This month", "上月": "Last month", "近 90 天": "Last 90 days", "全部": "All time", "生成对账单": "Generate statement", "选择期间后点「生成对账单」。": "Pick a period, then choose Generate statement.", "对账单已生成并记录": "Statement generated and recorded", "生成记录": "Generation log", "该期间没有账单活动。": "No billing activity in this period.", "当前待付总额": "Current total due", "记录补充": "Note addendums", "（原文已签署，补充只追加、不修改原文）": "(the original is signed; addendums append only and never change it)", "暂无补充。": "No addendums yet.", "写一条补充说明": "Write an addendum", "添加补充": "Add addendum", "补充已追加": "Addendum appended", "请先填写补充内容。": "Write the addendum first.", "监护人信息": "Guardian", "未成年来访者": "Minor client", "监护人姓名": "Guardian name", "与来访者关系": "Relationship to the client", "监护人联系方式": "Guardian contact", "由监护人填写": "Completed by the guardian", "请先生成对账单。": "Generate the statement first.",
+ "导出日历文件（.ics）": "Export calendar file (.ics)", "日历文件已导出": "Calendar file exported", "迟到取消与爽约收费": "Late-cancel & no-show fees", "迟到取消收费（¥）": "Late-cancel fee (¥)", "爽约收费（¥）": "No-show fee (¥)", "新日程默认适用收费（初步咨询永不收费）": "Apply the fee to new appointments by default (initial consultations are never charged)", "金额留空或 0 表示不收费。日程状态改为「迟到取消」（距开始不足 24 小时）或「爽约」且该日程勾选了适用收费时，自动生成一张自费账单；同一日程只收一次。在日程里勾选「免费初步咨询」的日程永不收费。": "Leave blank or 0 for no fee. When an appointment's status changes to Late Cancel (within 24 hours of the start) or No-show and the fee applies to it, a self-pay bill is created automatically; each appointment is charged at most once. Appointments marked as a free initial consultation are never charged.", "保存收费设置": "Save fee settings", "收费设置已保存": "Fee settings saved", "适用迟到取消 / 爽约收费": "Late-cancel / no-show fee applies", "免费初步咨询（不收迟到取消 / 爽约费）": "Free initial consultation (no late-cancel / no-show fee)", "已邀请来访者反馈": "Feedback invited", "反馈评分（1–5）": "Feedback rating (1–5)", "反馈内容": "Feedback", "来访者对本次会谈的反馈": "What the client thought about this session", "未填写": "Not recorded", "默认服务（出账时预填，可改）": "Default service (pre-filled on bills, editable)", "未设置": "Not set", "对账单": "Statement", "期间": "Period", "本月": "This month", "上月": "Last month", "近 90 天": "Last 90 days", "全部": "All time", "生成对账单": "Generate statement", "选择期间后点「生成对账单」。": "Pick a period, then choose Generate statement.", "对账单已生成并记录": "Statement generated and recorded", "生成记录": "Generation log", "该期间没有账单活动。": "No billing activity in this period.", "当前待付总额": "Current total due", "记录补充": "Note addendums", "（原文已签署，补充只追加、不修改原文）": "(the original is signed; addendums append only and never change it)", "暂无补充。": "No addendums yet.", "写一条补充说明": "Write an addendum", "添加补充": "Add addendum", "补充已追加": "Addendum appended", "请先填写补充内容。": "Write the addendum first.", "监护人信息": "Guardian", "未成年来访者": "Minor client", "监护人姓名": "Guardian name", "与来访者关系": "Relationship to the client", "监护人联系方式": "Guardian contact", "由监护人填写": "Completed by the guardian", "请先生成对账单。": "Generate the statement first.",
  "指派量表": "Assign a measure", "指派": "Assign", "临时指派量表": "Assign a measure ad hoc", "取消指派": "Cancel assignment", "已指派": "Assigned", "临时指派": "Ad hoc assignment",
  "保存登记包设置": "Save intake packet settings", "暂无指派记录。": "No assignments yet.", "登记包量表": "Intake packet measures", "量表指派与登记包": "Measure assignments & intake packet", "随登记包指派的量表（来访者自行完成）": "Measures assigned with the intake packet (completed by the client)", "建档时可勾选随登记包一起指派给来访者完成的量表；之后也可在来访者档案的量表区修改。": "At intake you can tick the measures to assign with the intake packet; you can also change them later in the measures section of the client's chart.", "登记包与临时指派都是本地指派记录：指派后由咨询师在来访者交回后录入完成结果，状态随之更新为已完成。C-SSRS 与 SUD 只能由临床工作者当面记录，不可指派。": "Intake-packet and ad hoc assignments are local records: once the client returns the measure, the clinician records the result and the status updates to completed. C-SSRS and SUD can only be recorded in session by the clinician and cannot be assigned."
 });
@@ -6306,6 +6328,10 @@ function dnd344Press(host,b,startY){
  window.addEventListener('pointercancel',onUp);
 }
 enableNavDnd343=enableNavDnd344;
+</script>
+<script>
+// ===== V3.34.5 ICS 重复导入提示的英文模式 =====
+try{ I18N_PATTERNS.push([/^已导入 (\d+) 条日程，跳过 (\d+) 条已导入过的重复日程$/, function(m,n,k){return 'Imported '+n+' events, skipped '+k+' already-imported duplicates'}],[/^文件中的 (\d+) 条日程已导入过，已跳过$/, function(m,n){return 'All '+n+' events in the file were already imported and were skipped'}]); }catch(_){}
 </script>
 </body>
 </html>
