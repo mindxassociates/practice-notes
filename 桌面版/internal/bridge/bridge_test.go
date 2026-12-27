@@ -212,3 +212,53 @@ func TestLegacyMigration(t *testing.T) {
 		t.Fatalf("new database should be a SQLite file")
 	}
 }
+
+// V3.34.2: the dev_*_pref commands are the login screen's only pref
+// channel. They must work before any user exists or signs in (the
+// db_*_pref commands refuse, because the store is sealed), and a fresh
+// Bridge+Runtime over the same data folder — a process restart — must
+// read back what a previous run wrote.
+func TestDevicePrefsBridgePreLoginAndRestart(t *testing.T) {
+	base := t.TempDir()
+	b, _ := newTestBridge(t, base)
+
+	// No setup, no login: workspace prefs refuse, device prefs work.
+	if _, err := b.Dispatch("db_list_prefs", "{}"); err == nil {
+		t.Fatal("db_list_prefs must refuse before login")
+	}
+	out, err := b.Dispatch("dev_set_pref", `{"key":"uiLang","val":"en"}`)
+	if err != nil || out != "true" {
+		t.Fatalf("dev_set_pref pre-login: %v %q", err, out)
+	}
+	if _, err := b.Dispatch("dev_set_pref", `{"key":"rememberedUsername","val":"restart-user"}`); err != nil {
+		t.Fatal(err)
+	}
+	got := call(t, b, "dev_list_prefs", "{}")
+	if got["uiLang"] != "en" || got["rememberedUsername"] != "restart-user" {
+		t.Fatalf("dev_list_prefs: %v", got)
+	}
+
+	// Restart: new Runtime + Bridge, same data folder.
+	b2, _ := newTestBridge(t, base)
+	got = call(t, b2, "dev_list_prefs", "{}")
+	if got["uiLang"] != "en" || got["rememberedUsername"] != "restart-user" {
+		t.Fatalf("device prefs lost across restart: %v", got)
+	}
+	// dev_get_pref returns a bare JSON string (or null), so use Dispatch
+	// directly rather than the map-shaped call() helper.
+	raw, err := b2.Dispatch("dev_get_pref", `{"key":"uiLang"}`)
+	if err != nil || raw != `"en"` {
+		t.Fatalf("dev_get_pref after restart: %v %q", err, raw)
+	}
+	raw, err = b2.Dispatch("dev_get_pref", `{"key":"no-such-key"}`)
+	if err != nil || raw != "null" {
+		t.Fatalf("dev_get_pref missing key: %v %q", err, raw)
+	}
+	if _, err := b2.Dispatch("dev_remove_pref", `{"key":"uiLang"}`); err != nil {
+		t.Fatal(err)
+	}
+	raw, err = b2.Dispatch("dev_get_pref", `{"key":"uiLang"}`)
+	if err != nil || raw != "null" {
+		t.Fatalf("dev_get_pref after remove: %v %q", err, raw)
+	}
+}

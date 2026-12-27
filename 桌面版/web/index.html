@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.1</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.2</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -467,7 +467,7 @@ tbody tr{transition:background .12s ease}
 <select id="taskClientFilter" style="width:auto" onchange="renderTasks()"><option value="">全部来访者</option></select>
 <select id="taskCategoryFilter" style="width:auto" onchange="renderTasks()"><option value="">全部分类</option><option>咨询记录</option><option>来访者跟进</option><option>行政事务</option><option>财务收费</option><option>督导学习</option><option>其他</option></select>
 <input id="taskSearch" placeholder="搜索任务…" style="width:180px" oninput="renderTasks()"></div>
-<div class="muted" style="margin-top:8px">已完成的任务保留 14 天后自动归档，可在「归档」中恢复。带重复设置的任务完成后会自动生成下一次。</div></div>
+<div class="muted" style="margin-top:8px">已完成的任务保留 14 天后自动归档，可在本页底部的「已归档任务」中恢复。带重复设置的任务完成后会自动生成下一次。</div></div>
 <div class="kanban" id="kanban"></div></section>
 
 <section id="finance" class="view">
@@ -829,6 +829,25 @@ tbody tr{transition:background .12s ease}
     }
   };
 
+  // V3.34.2: device-level prefs (dev_*_pref) live in a plaintext file
+  // beside the database and are readable/writable BEFORE login — the
+  // encrypted workspace store is sealed until sign-in, which is why
+  // the login screen could never read 'uiLang' / 'rememberUsername'
+  // back at cold start. Non-sensitive values only (never a password).
+  const devicePrefCache = new Map();
+  let deviceHydratePromise = null;
+  const hydrateDevice = () => {
+    if (!deviceHydratePromise) {
+      deviceHydratePromise = (async () => {
+        try {
+          const all = await invoke('dev_list_prefs');
+          if (all && typeof all === 'object') Object.entries(all).forEach(([k, v]) => devicePrefCache.set(k, v));
+        } catch (_) {}
+      })();
+    }
+    return deviceHydratePromise;
+  };
+
   window.desktopDB = {
     async startupStatus() { return invoke('startup_status'); },
     async authStatus() { return invoke('auth_status'); },
@@ -864,6 +883,17 @@ tbody tr{transition:background .12s ease}
       prefCache.delete(key);
       return queueWrite(() => invoke('db_remove_pref', { key })).catch(reportWriteError);
     },
+    getDevicePref(key) { return devicePrefCache.has(key) ? devicePrefCache.get(key) : null; },
+    setDevicePref(key, val) {
+      const value = String(val);
+      devicePrefCache.set(key, value);
+      return queueWrite(() => invoke('dev_set_pref', { key, val: value })).catch(reportWriteError);
+    },
+    removeDevicePref(key) {
+      devicePrefCache.delete(key);
+      return queueWrite(() => invoke('dev_remove_pref', { key })).catch(reportWriteError);
+    },
+    async _hydrateDevice() { return hydrateDevice(); },
     async info() { await writeQueue; return invoke('db_info'); },
     async backup() { await writeQueue; return invoke('db_backup'); },
     async auditList(limit) { await writeQueue; return invoke('audit_list', { limit }); },
@@ -880,6 +910,10 @@ tbody tr{transition:background .12s ease}
     async flush() { await writeQueue; return true; },
     async _hydrate() { await hydrate(); }
   };
+  // Warm the device-pref cache immediately: the login screen reads the
+  // stored UI language / remembered username from it (see the V3.34.2
+  // tail block, bootDevicePrefs342).
+  hydrateDevice();
 })();
 
 
@@ -1240,7 +1274,7 @@ function taskDragOver(e){e.preventDefault();e.currentTarget.classList.add('drago
 function changeTaskStatus(id,status){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.status=status;tk.updatedAt=new Date().toISOString();if(status==='已完成'){tk.completedAt=new Date().toISOString();spawnRecurrence(tk)}else{tk.completedAt='';tk.repeatSpawned=false}renderTasks();save();renderTasks();toast('任务状态已更新')}
 function taskDrop(e,status){e.preventDefault();e.currentTarget.classList.remove('dragover');const id=(e.dataTransfer&&e.dataTransfer.getData('text/plain'))||draggingTaskId;if(id)changeTaskStatus(id,status);draggingTaskId=''}
 function deleteTask(id){if(confirm('确认删除这个任务？')){db.tasks=db.tasks.filter(x=>x.id!==id);save()}}
-function archiveTask(id){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.archived=true;tk.archivedAt=new Date().toISOString();tk.updatedAt=new Date().toISOString();renderTasks();save();renderTasks();toast('任务已归档，可在「归档」中恢复')}
+function archiveTask(id){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.archived=true;tk.archivedAt=new Date().toISOString();tk.updatedAt=new Date().toISOString();renderTasks();save();renderTasks();toast('任务已归档，可在本页底部的「已归档任务」中恢复')}
 function restoreTask(id){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.archived=false;tk.archivedAt='';tk.updatedAt=new Date().toISOString();renderArchive();save();renderArchive();toast('任务已恢复')}
 function curSym(){try{return (typeof db!=='undefined'&&db&&db.settings&&db.settings.currencySym==='$')?'$':'¥'}catch(e){return '¥'}}
 function money(n){return curSym()+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -1512,7 +1546,7 @@ async function openBackupFolder(){if(window.desktopDB)await window.desktopDB.ope
 async function initAuth(){unlockError.textContent='';if(!window.desktopDB){unlockError.textContent='桌面后端连接失败，请重新安装最新版本。';unlockError.style.color='#b42318';lockScreen.classList.add('show');return}let st;try{st=await window.desktopDB.startupStatus()}catch(e){console.error(e);unlockError.textContent='桌面后端启动失败：'+(e?.message||String(e));unlockError.style.color='#b42318';lockScreen.classList.add('show');return}if(st.authenticated&&st.user){currentAuthUser=st.user;return afterLogin()}if(st.needsSetup){lockTitle.textContent='首次使用：创建管理员账户';lockHelp.textContent='创建本工作台的第一个用户。登录密码至少 10 位。';setupFields.style.display='block';loginFields.style.display='none'}else{setupFields.style.display='none';loginFields.style.display='block';lockTitle.textContent='用户登录';lockHelp.textContent='请输入用户账户登录。'}lockScreen.classList.add('show');setupPasswordCapsHints()}
 async function setupFirstUser(){const btn=document.getElementById('setupAdminButton');unlockError.textContent='';unlockError.style.color='';if(!window.desktopDB){unlockError.textContent='桌面后端连接失败，无法创建账户。';return}const u=setupUsername.value.trim(),d=setupDisplayName.value.trim(),a=setupPassword.value,b=setupPassword2.value;if(a!==b){unlockError.textContent='两次输入的密码不一致。';unlockError.style.color='#b42318';return}if(!u){unlockError.textContent='请输入用户名。';unlockError.style.color='#b42318';return}if(a.length<10){unlockError.textContent='密码至少 10 位。';unlockError.style.color='#b42318';return}try{if(btn){btn.disabled=true;btn.textContent='正在创建…'}const r=await window.desktopDB.authSetup({username:u,displayName:d,password:a});if(!r||!r.ok){unlockError.textContent=(r&&r.error)||'创建账户失败。';return}currentAuthUser=r.user;await afterLogin()}catch(e){console.error(e);unlockError.textContent='创建账户失败：'+(e?.message||String(e))}finally{if(btn){btn.disabled=false;btn.textContent='创建管理员账户'}}}
 async function unlockWorkspace(){unlockError.textContent='';unlockError.style.color='';try{const r=await window.desktopDB.authLogin({username:loginUsername.value.trim(),password:unlockPassword.value});if(r.ok){currentAuthUser=r.user;await afterLogin()}else{unlockError.textContent=r.error||'登录失败。';unlockError.style.color='#b42318';unlockPassword.select()}}catch(e){console.error(e);unlockError.textContent='登录失败：'+(e?.message||String(e));unlockError.style.color='#b42318';unlockPassword.select()}}
-function applyStoredUiLang3341(){try{var s=(typeof db!=='undefined'&&db&&db.settings)||{};var want=s.uiLang;if((want==='zh'||want==='en')&&typeof i18nState!=='undefined'&&i18nState.lang!==want){try{if(window.desktopDB)desktopDB.setPref('uiLang',want)}catch(e){}setUiLang(want,true)}}catch(e){}}
+function applyStoredUiLang3341(){try{var s=(typeof db!=='undefined'&&db&&db.settings)||{};var want=s.uiLang;if(want==='zh'||want==='en'){try{if(window.desktopDB&&desktopDB.setDevicePref)desktopDB.setDevicePref('uiLang',want)}catch(e){}}if((want==='zh'||want==='en')&&typeof i18nState!=='undefined'&&i18nState.lang!==want){try{if(window.desktopDB)desktopDB.setPref('uiLang',want)}catch(e){}setUiLang(want,true)}}catch(e){}}
 async function afterLogin(){lockScreen.classList.remove('show');setupDateInputs();unlockPassword.value='';unlockError.textContent='';db=load();applyStoredUiLang3341();sweepTaskArchive();seedBuiltinTemplates();renderAll();applyAppearance();let hp=db.settings.homePage;if(hp&&hp!=='dashboard')showView(hp);setupAutosave();lastActivity=Date.now();startAutoLock();if(currentUserInfo)currentUserInfo.textContent=`${currentAuthUser.displayName}（${currentAuthUser.username}） · ${currentAuthUser.role}`;renderUsers()}
 async function lockWorkspace(){if(!currentAuthUser)return initAuth();await window.desktopDB.authLock();currentAuthUser=null;db=blank();renderAll();lockTitle.textContent='工作台已锁定';lockHelp.textContent='为保护来访者资料，请重新登录。';setupFields.style.display='none';loginFields.style.display='block';unlockPassword.value='';unlockError.textContent='';lockScreen.classList.add('show');setTimeout(()=>loginUsername.focus(),50)}
 function saveAutoLockSetting(){const n=Number(autoLockMinutes.value||15);window.desktopDB.setPref('autoLockMinutes',String(n));startAutoLock();renderSecuritySummary();toast('自动锁定设置已保存')}
@@ -1760,11 +1794,13 @@ function applyUiLang() {
 }
 function setUiLang(lang, skipSave) {
   i18nState.lang = lang;
-  if (!skipSave) { try { if (window.desktopDB) desktopDB.setPref('uiLang', lang); } catch (e) {} }
+  if (!skipSave) { try { if (window.desktopDB) { desktopDB.setPref('uiLang', lang); if (desktopDB.setDevicePref) desktopDB.setDevicePref('uiLang', lang); } } catch (e) {} }
   if (!skipSave) { try { if (typeof currentAuthUser !== 'undefined' && currentAuthUser && typeof db !== 'undefined' && db && db.settings && db.settings.uiLang !== lang) { db.settings.uiLang = lang; if (typeof persistWorkspace === 'function') persistWorkspace('界面语言'); } } catch (e) {} }
   applyUiLang();
 }
 function detectUiLang() {
+  // V3.34.2: the device pref is the only store readable before login.
+  try { const d = window.desktopDB && desktopDB.getDevicePref && desktopDB.getDevicePref('uiLang'); if (d === 'zh' || d === 'en') return d; } catch (e) {}
   try { const p = window.desktopDB && desktopDB.getPref('uiLang'); if (p === 'zh' || p === 'en') return p; } catch (e) {}
   return String(navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 }
@@ -5692,8 +5728,8 @@ nav .nav-section.has-active>.nav-parent,nav .nav-section.open>.nav-parent{color:
 /* V3.34.1 item 9: sticky sidebar top block (wide layout) */
 @media(min-width:901px){
  nav{display:flex;flex-direction:column;overflow:hidden!important}
- .nav-top3341{flex:none;position:relative;z-index:5;background:var(--nav);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 6px 12px -8px rgba(0,0,0,.45);padding-bottom:2px}
- .nav-scroll3341{flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column}
+ .nav-top3341{flex:none;position:relative;z-index:5;background:var(--nav);border-bottom:1px solid rgba(255,255,255,.16);box-shadow:0 6px 12px -8px rgba(0,0,0,.45);padding-bottom:2px;overflow-x:hidden}
+ .nav-scroll3341{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;display:flex;flex-direction:column}
  .nav-developer{flex:none}
 }
 /* V3.34.1 item 10: chart "+ Add" menu must not be clipped */
@@ -5755,9 +5791,9 @@ function wrapNavSticky3341(){try{var nav=document.querySelector('nav');if(!nav)r
 if(typeof moveChip3321==='function'){var _mc3341=moveChip3321;moveChip3321=function(){_mc3341();adoptChip3341()}}
 /* ---- item 3: remember username (never the password) ---- */
 function setRememberSw3341(on){var b=el3341('rememberUserSw3341');if(b)b.setAttribute('aria-checked',on?'true':'false')}
-function toggleRememberUser3341(){var b=el3341('rememberUserSw3341');if(!b)return;var on=b.getAttribute('aria-checked')!=='true';setRememberSw3341(on);if(!on){try{desktopDB.removePref('rememberedUsername');desktopDB.removePref('rememberUsername')}catch(e){}}}
-async function initRemember3341(){try{if(!window.desktopDB)return;if(desktopDB._hydrate)await desktopDB._hydrate();var on=desktopDB.getPref('rememberUsername')==='1';var name=desktopDB.getPref('rememberedUsername')||'';setRememberSw3341(on&&!!name);if(on&&name){var lu=el3341('loginUsername');if(lu&&!lu.value){lu.value=name;var pw=el3341('unlockPassword');if(pw)setTimeout(function(){try{pw.focus()}catch(e){}},60)}}}catch(e){}}
-async function applyRememberLogin3341(){try{if(!window.desktopDB)return;var b=el3341('rememberUserSw3341');var on=b&&b.getAttribute('aria-checked')==='true';var lu=el3341('loginUsername');var name=lu?String(lu.value||'').trim():'';if(on&&name){await desktopDB.setPref('rememberedUsername',name);await desktopDB.setPref('rememberUsername','1')}else if(!on){await desktopDB.removePref('rememberedUsername');await desktopDB.removePref('rememberUsername')}}catch(e){}}
+function toggleRememberUser3341(){var b=el3341('rememberUserSw3341');if(!b)return;var on=b.getAttribute('aria-checked')!=='true';setRememberSw3341(on);if(!on){try{if(desktopDB.removeDevicePref){desktopDB.removeDevicePref('rememberedUsername');desktopDB.removeDevicePref('rememberUsername')}desktopDB.removePref('rememberedUsername');desktopDB.removePref('rememberUsername')}catch(e){}}}
+async function initRemember3341(){try{if(!window.desktopDB)return;if(desktopDB._hydrateDevice)await desktopDB._hydrateDevice();var on=desktopDB.getDevicePref&&desktopDB.getDevicePref('rememberUsername')==='1';var name=(desktopDB.getDevicePref&&desktopDB.getDevicePref('rememberedUsername'))||'';setRememberSw3341(on&&!!name);if(on&&name){var lu=el3341('loginUsername');if(lu&&!lu.value){lu.value=name;var pw=el3341('unlockPassword');if(pw)setTimeout(function(){try{pw.focus()}catch(e){}},60)}}}catch(e){}}
+async function applyRememberLogin3341(){try{if(!window.desktopDB)return;var b=el3341('rememberUserSw3341');var on=b&&b.getAttribute('aria-checked')==='true';var lu=el3341('loginUsername');var name=lu?String(lu.value||'').trim():'';if(on&&name){if(desktopDB.setDevicePref){await desktopDB.setDevicePref('rememberedUsername',name);await desktopDB.setDevicePref('rememberUsername','1')}await desktopDB.setPref('rememberedUsername',name);await desktopDB.setPref('rememberUsername','1')}else if(!on){if(desktopDB.removeDevicePref){await desktopDB.removeDevicePref('rememberedUsername');await desktopDB.removeDevicePref('rememberUsername')}await desktopDB.removePref('rememberedUsername');await desktopDB.removePref('rememberUsername')}}catch(e){}}
 if(typeof unlockWorkspace==='function'){var _uw3341=unlockWorkspace;unlockWorkspace=async function(){await _uw3341();try{if(typeof currentAuthUser!=='undefined'&&currentAuthUser)await applyRememberLogin3341()}catch(e){}}}
 if(typeof lockWorkspace==='function'){var _lw3341=lockWorkspace;lockWorkspace=async function(){await _lw3341();initRemember3341()}}
 initRemember3341();
@@ -5820,5 +5856,54 @@ ensureClientStatusFilter3341();
 setTimeout(function(){wrapNavSticky3341();alignSettingsChecks3341();applyDialogFrames3341();renderArchivedTasks3341();ensureClientStatusFilter3341()},700);
 </script>
 
+<script>
+/* ================= V3.34.2 ================= */
+function el342(id){return document.getElementById(id)}
+Object.assign(window.__I18N_EN__,{
+ '已完成的任务保留 14 天后自动归档，可在本页底部的「已归档任务」中恢复。带重复设置的任务完成后会自动生成下一次。':'Completed tasks are kept for 14 days and then auto-archived; restore them from the "Archived tasks" card at the bottom of this page. A task with a repeat setting spawns its next occurrence when completed.',
+ '任务已归档，可在本页底部的「已归档任务」中恢复':'Task archived — restore it from the "Archived tasks" card at the bottom of this page'
+});
+/* ---- defects 2+3: labels baked once at build time must follow the UI language ---- */
+var STATUS_FILTER_OPTS342=[['','全部状态','All statuses'],['进行中','进行中','Active'],['暂停','暂停','Paused'],['已结束','已结束','Ended'],['已归档','已归档','Archived']];
+function relabelLang342(){
+ try{
+  var en=(typeof i18nState!=='undefined'&&i18nState.lang==='en');
+  var sel=el342('clientStatusFilter3341');
+  if(sel){var cur=sel.value;sel.innerHTML=STATUS_FILTER_OPTS342.map(function(o){return '<option value="'+o[0]+'">'+(en?o[2]:o[1])+'</option>'}).join('');sel.value=cur;sel.setAttribute('aria-label',en?'Filter by status':'状态筛选')}
+  var card=el342('archivedTasksCard3341');
+  if(card){var h=card.querySelector('h3');if(h)h.textContent=en?'Archived tasks':'已归档任务'}
+ }catch(e){}
+}
+if(typeof setUiLang==='function'){var _sul342=setUiLang;setUiLang=function(lang,skipSave){_sul342(lang,skipSave);relabelLang342()}}
+/* ---- defect 1: device prefs — one-time migration from the sealed workspace prefs ---- */
+function migrateDevicePrefs342(){
+ try{
+  if(!window.desktopDB||!desktopDB.getDevicePref)return;
+  if(!desktopDB.getDevicePref('uiLang')){
+   var w='';try{w=desktopDB.getPref('uiLang')||''}catch(e){}
+   if(w!=='zh'&&w!=='en'){try{var s=(typeof db!=='undefined'&&db&&db.settings)||{};w=s.uiLang||''}catch(e){}}
+   if(w==='zh'||w==='en')desktopDB.setDevicePref('uiLang',w);
+  }
+  if(!desktopDB.getDevicePref('rememberUsername')){
+   var on='',nm='';try{on=desktopDB.getPref('rememberUsername')||'';nm=desktopDB.getPref('rememberedUsername')||''}catch(e){}
+   if(on==='1'&&nm){desktopDB.setDevicePref('rememberUsername','1');desktopDB.setDevicePref('rememberedUsername',nm);if(typeof initRemember3341==='function')initRemember3341()}
+  }
+ }catch(e){}
+}
+if(typeof afterLogin==='function'){var _al342=afterLogin;afterLogin=async function(){await _al342();migrateDevicePrefs342()}}
+/* ---- defect 1: cold-start boot — apply the stored language and the
+        remembered username from the device store, before sign-in ---- */
+async function bootDevicePrefs342(){
+ try{
+  if(!window.desktopDB||!desktopDB._hydrateDevice)return;
+  await desktopDB._hydrateDevice();
+  var lang=desktopDB.getDevicePref('uiLang');
+  if((lang==='zh'||lang==='en')&&typeof i18nState!=='undefined'&&i18nState.lang!==lang)setUiLang(lang,true);
+  relabelLang342();
+  if(typeof initRemember3341==='function')await initRemember3341();
+ }catch(e){}
+}
+var __boot342Promise=bootDevicePrefs342();
+</script>
 </body>
 </html>

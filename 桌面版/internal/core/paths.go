@@ -21,6 +21,10 @@ type Paths struct {
 	Backups string
 	DB      string
 	Access  string
+	// DevicePrefs is a small plaintext JSON file holding the few values
+	// the login screen needs before any user signs in (UI language,
+	// remembered username). See deviceprefs.go.
+	DevicePrefs string
 }
 
 func portableBase(exe string) (string, bool) {
@@ -81,6 +85,7 @@ func makePaths(base string) (*Paths, error) {
 	}
 	p.DB = filepath.Join(p.Data, "workspace.db")
 	p.Access = filepath.Join(p.Data, "access.json")
+	p.DevicePrefs = filepath.Join(p.Data, "device-prefs.json")
 	if err := os.MkdirAll(p.Data, 0o755); err != nil {
 		return nil, err
 	}

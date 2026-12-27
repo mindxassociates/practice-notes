@@ -10,9 +10,19 @@ const { JSDOM } = require('jsdom');
 const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
 
 // ---- Fake Tauri backend (mirrors src-tauri/src/lib.rs command semantics) ----
+// V3.34.2: the fake now models the Go runtime's access rules honestly —
+// the workspace store (state + db_*_pref) is SEALED until login
+// (requireUser throws), because the DB key is wrapped per user in
+// access.json. Device prefs (dev_*_pref, a plaintext file beside the
+// DB) are the only pref channel that answers before sign-in. Earlier
+// versions of this fake left db_*_pref ungated, which is exactly why
+// the remember-username / cold-start-language defects passed smoke
+// while failing on device.
 let workspaceJson = null;
 const prefs = new Map();
+const devicePrefs = new Map();
 let user = null;
+const requireFakeUser = () => { if (!user) throw new Error('工作台已锁定，请重新登录。'); };
 const fakeInvoke = async (cmd, args = {}) => {
   switch (cmd) {
     case 'startup_status': return { needsSetup: workspaceJson === null, authenticated: false, user: null };
@@ -20,12 +30,16 @@ const fakeInvoke = async (cmd, args = {}) => {
     case 'startup_login': return { ok: true, user };
     case 'auth_status': return { needsSetup: false, authenticated: !!user, user };
     case 'auth_lock': user = null; return { ok: true };
-    case 'db_get_state': return workspaceJson;
-    case 'db_set_state': workspaceJson = args.json; return true;
-    case 'db_list_prefs': return Object.fromEntries(prefs);
-    case 'db_get_pref': return prefs.has(args.key) ? prefs.get(args.key) : null;
-    case 'db_set_pref': prefs.set(args.key, args.val); return true;
-    case 'db_remove_pref': prefs.delete(args.key); return true;
+    case 'db_get_state': requireFakeUser(); return workspaceJson;
+    case 'db_set_state': requireFakeUser(); workspaceJson = args.json; return true;
+    case 'db_list_prefs': requireFakeUser(); return Object.fromEntries(prefs);
+    case 'db_get_pref': requireFakeUser(); return prefs.has(args.key) ? prefs.get(args.key) : null;
+    case 'db_set_pref': requireFakeUser(); prefs.set(args.key, args.val); return true;
+    case 'db_remove_pref': requireFakeUser(); prefs.delete(args.key); return true;
+    case 'dev_list_prefs': return Object.fromEntries(devicePrefs);
+    case 'dev_get_pref': return devicePrefs.has(args.key) ? devicePrefs.get(args.key) : null;
+    case 'dev_set_pref': devicePrefs.set(args.key, args.val); return true;
+    case 'dev_remove_pref': devicePrefs.delete(args.key); return true;
     case 'db_info': return { dbPath: '/fake/Data/workspace.db', backupDir: '/fake/Backups', dataDir: '/fake/Data', portableMode: false, size: 1024, encrypted: true, integrity: 'ok' };
     case 'db_backup': return { ok: true, file: '/fake/Backups/workspace_manual.db', verified: true };
     case 'audit_list': return [];
@@ -1541,12 +1555,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.1');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.2');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.1');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.2');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2026,10 +2040,10 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.34.1 stored uiLang is applied by applyStoredUiLang3341', w.eval(`(()=>{db.settings.uiLang='en';applyStoredUiLang3341();const v=i18nState.lang==='en';db.settings.uiLang='zh';applyStoredUiLang3341();return v&&i18nState.lang==='zh'})()`));
     // 3) remember username
     check('V3.34.1 remember-username switch exists on the login card', !!w.document.getElementById('rememberUserSw3341') && w.document.getElementById('rememberUserSw3341').getAttribute('role') === 'switch');
-    await w.eval(`(async()=>{await window.desktopDB.setPref('rememberUsername','1');await window.desktopDB.setPref('rememberedUsername','remembered-user');await initRemember3341()})()`); await flush();
+    await w.eval(`(async()=>{await window.desktopDB.setDevicePref('rememberUsername','1');await window.desktopDB.setDevicePref('rememberedUsername','remembered-user');await initRemember3341()})()`); await flush();
     check('V3.34.1 remembered username prefills the login field', w.eval(`document.getElementById('loginUsername').value`) === 'remembered-user' && w.eval(`document.getElementById('rememberUserSw3341').getAttribute('aria-checked')`) === 'true');
     await w.eval(`(async()=>{document.getElementById('rememberUserSw3341').click();await applyRememberLogin3341()})()`); await flush();
-    check('V3.34.1 switching remember off clears the stored username', w.eval(`window.desktopDB.getPref('rememberedUsername')`) == null && w.eval(`window.desktopDB.getPref('rememberUsername')`) == null);
+    check('V3.34.2 switching remember off clears the stored username (device + workspace)', w.eval(`window.desktopDB.getDevicePref('rememberedUsername')`) == null && w.eval(`window.desktopDB.getDevicePref('rememberUsername')`) == null && w.eval(`window.desktopDB.getPref('rememberedUsername')`) == null && w.eval(`window.desktopDB.getPref('rememberUsername')`) == null);
     w.eval(`document.getElementById('loginUsername').value=''`);
     // 4) settings checkbox rows aligned
     check('V3.34.1 settings checkbox rows use the aligned flex class', w.eval(`(()=>{renderSettings();alignSettingsChecks3341();const ht=document.getElementById('holidayToggle332');const hlab=ht?ht.closest('label'):null;const lf=document.getElementById('lfDefault331');const llab=lf?lf.closest('label'):null;return document.querySelectorAll('#settings label.chkrow3341').length>=3&&!!hlab&&hlab.classList.contains('chkrow3341')&&(!llab||llab.classList.contains('chkrow3341'))})()`));
@@ -2069,6 +2083,67 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.34.1 archived client visible under archived filter and All; unarchive restores', w.eval(`(()=>{__clientStatusFilter3341='已归档';renderClients();const a=document.getElementById('clientsTable').innerHTML.includes('状态乙');__clientStatusFilter3341='';renderClients();const b=document.getElementById('clientsTable').innerHTML.includes('状态乙');unarchiveClient3341('p3341b');const c=db.clients.find(x=>x.id==='p3341b').status==='进行中';return a&&b&&c})()`));
     check('V3.34.1 archive view section is gone', w.eval(`!document.getElementById('archive')`));
   } catch (e) { console.error('V3341 TEST ERROR', e); check('V3.34.1 block completed without exception', false); }
+
+  // ---------- V3.34.2: cold-start prefs (device store) + baked-label language fixes ----------
+  try {
+    w.eval(`setUiLang('zh')`); await flush();
+    // defect 4: sidebar scroll containers hide horizontal overflow (vertical scroll preserved)
+    check('V3.34.2 nav scroll + top block hide horizontal overflow', w.eval(`(()=>{const st=document.getElementById('v3341css');if(!st)return false;const css=st.textContent;const m1=css.match(/\\.nav-scroll3341\\{[^}]*\\}/);const m2=css.match(/\\.nav-top3341\\{[^}]*\\}/);return !!m1&&m1[0].includes('overflow-x:hidden')&&m1[0].includes('overflow-y:auto')&&!!m2&&m2[0].includes('overflow-x:hidden')&&!!document.querySelector('nav .nav-scroll3341')&&!!document.querySelector('nav .nav-top3341')})()`));
+    // defect 2: status filter option labels follow the UI language, values unchanged
+    w.eval(`renderClients()`);
+    const statusOpts342 = (win) => win.eval(`(()=>{const s=document.getElementById('clientStatusFilter3341');if(!s)return null;return JSON.stringify({t:[...s.options].map(o=>o.textContent),v:[...s.options].map(o=>o.value),cur:s.value})})()`);
+    check('V3.34.2 status filter options are Chinese in ZH mode', statusOpts342(w) === JSON.stringify({ t: ['全部状态', '进行中', '暂停', '已结束', '已归档'], v: ['', '进行中', '暂停', '已结束', '已归档'], cur: '' }));
+    w.eval(`(()=>{const s=document.getElementById('clientStatusFilter3341');s.value='暂停';__clientStatusFilter3341='暂停'})()`);
+    w.eval(`setUiLang('en')`); await tick();
+    check('V3.34.2 status filter options switch to English, selected value preserved', statusOpts342(w) === JSON.stringify({ t: ['All statuses', 'Active', 'Paused', 'Ended', 'Archived'], v: ['', '进行中', '暂停', '已结束', '已归档'], cur: '暂停' }));
+    w.eval(`setUiLang('zh')`); await tick();
+    check('V3.34.2 status filter options switch back to Chinese', statusOpts342(w) === JSON.stringify({ t: ['全部状态', '进行中', '暂停', '已结束', '已归档'], v: ['', '进行中', '暂停', '已结束', '已归档'], cur: '暂停' }));
+    w.eval(`(()=>{__clientStatusFilter3341='';const s=document.getElementById('clientStatusFilter3341');if(s)s.value='';renderClients()})()`);
+    // defect 3: archived-tasks card title follows the language; help copy points at the card
+    check('V3.34.2 archived tasks card title is Chinese in ZH mode', w.eval(`(()=>{const c=document.getElementById('archivedTasksCard3341');return !!c&&c.querySelector('h3').textContent==='已归档任务'})()`));
+    w.eval(`setUiLang('en')`); await tick();
+    check('V3.34.2 archived tasks card title switches to English', w.eval(`(()=>{const c=document.getElementById('archivedTasksCard3341');return !!c&&c.querySelector('h3').textContent==='Archived tasks'})()`));
+    w.eval(`setUiLang('zh')`); await tick();
+    check('V3.34.2 tasks help line points at the archived-tasks card, not the removed archive page', w.eval(`(()=>{const t=document.getElementById('tasks').textContent;return t.includes('在本页底部的「已归档任务」中恢复')&&!t.includes('可在「归档」中恢复')})()`));
+    w.eval(`db.tasks.unshift({id:'t342x',title:'冷启动归档测试',status:'待处理',clientId:'',priority:'中',due:'',tags:[],details:'',category:'其他',repeat:'',subtasks:[],archived:false,createdAt:'2026-12-27T00:00:00.000Z',updatedAt:'2026-12-27T00:00:00.000Z'});archiveTask('t342x')`); await flush();
+    check('V3.34.2 archive toast points at the archived-tasks card', w.eval(`document.getElementById('toastBox').textContent`) === '任务已归档，可在本页底部的「已归档任务」中恢复');
+    // defect 1a: language + remember writes land in the device store
+    w.eval(`setUiLang('en')`); await flush();
+    check('V3.34.2 setUiLang writes the device uiLang pref', w.eval(`window.desktopDB.getDevicePref('uiLang')`) === 'en');
+    await w.eval(`(async()=>{document.getElementById('loginUsername').value='cold-user';const b=document.getElementById('rememberUserSw3341');if(b.getAttribute('aria-checked')!=='true')b.click();await applyRememberLogin3341()})()`); await flush();
+    check('V3.34.2 remember-me writes land in the device store', w.eval(`window.desktopDB.getDevicePref('rememberUsername')==='1'&&window.desktopDB.getDevicePref('rememberedUsername')==='cold-user'`));
+    // defect 1b: one-time migration of pre-3.34.2 workspace-only values
+    await w.eval(`(async()=>{await window.desktopDB.removeDevicePref('rememberedUsername');await window.desktopDB.removeDevicePref('rememberUsername');await window.desktopDB.setPref('rememberUsername','1');await window.desktopDB.setPref('rememberedUsername','legacy-user');migrateDevicePrefs342()})()`); await flush();
+    check('V3.34.2 migration copies legacy workspace remember prefs to the device store', w.eval(`window.desktopDB.getDevicePref('rememberedUsername')==='legacy-user'&&window.desktopDB.getDevicePref('rememberUsername')==='1'`));
+    await w.eval(`(async()=>{await window.desktopDB.setDevicePref('rememberedUsername','cold-user')})()`); await flush();
+    // defect 1c: RESTART — a fresh window (empty in-memory caches) over the same backend.
+    // The fake seals workspace prefs while logged out (Go requireUser), so only the
+    // device store can answer the login screen: exactly the on-device cold start.
+    // Decisive setup: the two stores DISAGREE — workspace pref uiLang='zh' (sealed
+    // away pre-login), device pref uiLang='en', OS language zh-CN. The login screen
+    // must come up in 'en', which only the device store can explain.
+    await w.eval(`(async()=>{await window.desktopDB.setPref('uiLang','zh');await window.desktopDB.setDevicePref('uiLang','en')})()`); await flush();
+    user = null; // process exit: no session survives a restart
+    const dom4 = new JSDOM(html, {
+      url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true,
+      beforeParse(window) {
+        window.__TAURI__ = { core: { invoke: fakeInvoke } };
+        try { Object.defineProperty(window.navigator, 'language', { value: 'zh-CN', configurable: true }); } catch (e) {}
+        window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+        window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+        window.alert = () => {}; window.confirm = () => true; window.scrollTo = () => {};
+        window.URL.createObjectURL = () => 'blob:fake'; window.URL.revokeObjectURL = () => {};
+      },
+    });
+    const w2 = dom4.window;
+    await tick(); await tick();
+    await w2.eval(`__boot342Promise`); await tick(); await tick();
+    check('V3.34.2 cold start: sealed workspace store untouched by the login screen', prefs.get('uiLang') === 'zh');
+    check('V3.34.2 cold start: device store answers pre-login', w2.eval(`window.desktopDB.getDevicePref('uiLang')`) === 'en' && w2.eval(`window.desktopDB.getDevicePref('rememberedUsername')`) === 'cold-user');
+    check('V3.34.2 cold start: login screen renders in the stored language, not the OS language', w2.eval(`i18nState.lang`) === 'en' && w2.document.getElementById('lockTitle').textContent === 'User sign-in' && w2.document.documentElement.lang === 'en');
+    check('V3.34.2 cold start: remembered username prefilled and switch on', w2.document.getElementById('loginUsername').value === 'cold-user' && w2.document.getElementById('rememberUserSw3341').getAttribute('aria-checked') === 'true');
+    dom4.window.close();
+  } catch (e) { console.error('V3342 TEST ERROR', e); check('V3.34.2 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

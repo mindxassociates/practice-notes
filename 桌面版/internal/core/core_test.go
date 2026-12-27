@@ -261,3 +261,71 @@ func TestPrefsEncrypted(t *testing.T) {
 		t.Fatalf("pref should be gone")
 	}
 }
+
+// V3.34.2: device prefs must be readable with NO user session (the
+// login screen runs before sign-in, when the workspace store is still
+// sealed) and must survive a full process restart — modeled here as a
+// brand-new Runtime reading the same on-disk file.
+func TestDevicePrefsPersistPreLoginAcrossRestart(t *testing.T) {
+	base := t.TempDir()
+	p, err := MakePaths(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt1 := NewRuntime()
+	rt1.PathsOverride = p
+	if _, err := rt1.DeviceSetPref("uiLang", "zh"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt1.DeviceSetPref("rememberUsername", "1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt1.DeviceSetPref("rememberedUsername", "drtimhuang"); err != nil {
+		t.Fatal(err)
+	}
+	// The file itself is on disk and holds the values.
+	raw, err := os.ReadFile(p.DevicePrefs)
+	if err != nil {
+		t.Fatalf("device prefs file missing: %v", err)
+	}
+	for _, want := range []string{"uiLang", "rememberedUsername", "drtimhuang"} {
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("device prefs file missing %q: %s", want, raw)
+		}
+	}
+	// Simulated restart: fresh Runtime, nobody logged in.
+	rt2 := NewRuntime()
+	rt2.PathsOverride = p
+	if rt2.user != nil {
+		t.Fatal("fresh runtime must have no user session")
+	}
+	// Workspace prefs stay sealed pre-login (the original defect).
+	if _, err := rt2.ListPrefs(); err == nil {
+		t.Fatal("workspace prefs must refuse pre-login access")
+	}
+	v, err := rt2.DeviceGetPref("uiLang")
+	if err != nil || v == nil || *v != "zh" {
+		t.Fatalf("device uiLang after restart: %v %v", err, v)
+	}
+	all, err := rt2.DeviceListPrefs()
+	if err != nil || all["rememberUsername"] != "1" || all["rememberedUsername"] != "drtimhuang" {
+		t.Fatalf("device prefs after restart: %v %v", err, all)
+	}
+	if _, err := rt2.DeviceRemovePref("rememberedUsername"); err != nil {
+		t.Fatal(err)
+	}
+	rt3 := NewRuntime()
+	rt3.PathsOverride = p
+	v, err = rt3.DeviceGetPref("rememberedUsername")
+	if err != nil || v != nil {
+		t.Fatalf("removed device pref should stay gone: %v %v", err, v)
+	}
+	// A corrupt file degrades to empty prefs, never an error.
+	if err := os.WriteFile(p.DevicePrefs, []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	all, err = rt3.DeviceListPrefs()
+	if err != nil || len(all) != 0 {
+		t.Fatalf("corrupt device prefs should read empty: %v %v", err, all)
+	}
+}

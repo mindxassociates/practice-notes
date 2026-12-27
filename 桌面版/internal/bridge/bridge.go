@@ -128,6 +128,35 @@ func (b *Bridge) Dispatch(cmd string, argsJSON string) (string, error) {
 			return "", err
 		}
 		return marshalResult(b.RT.RemovePref(key))
+	// Device prefs live in a plaintext file beside the database and are
+	// deliberately reachable WITHOUT a user session: the login screen
+	// needs the UI language and the remembered username before sign-in,
+	// when the encrypted store is still sealed. Non-sensitive values
+	// only — see core/deviceprefs.go.
+	case "dev_list_prefs":
+		return marshalResult(b.RT.DeviceListPrefs())
+	case "dev_get_pref":
+		key, err := argStr("key")
+		if err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.DeviceGetPref(key))
+	case "dev_set_pref":
+		key, err := argStr("key")
+		if err != nil {
+			return "", err
+		}
+		val, err := argStr("val")
+		if err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.DeviceSetPref(key, val))
+	case "dev_remove_pref":
+		key, err := argStr("key")
+		if err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.DeviceRemovePref(key))
 	case "db_info":
 		return marshalResult(b.RT.Info())
 	case "db_backup":
