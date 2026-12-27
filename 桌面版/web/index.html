@@ -4683,24 +4683,24 @@ body.dark .greet-blob332{opacity:.22}
 dialog.f332-dialog{width:min(600px,94vw)}
 dialog.f332-dialog.wide{width:min(780px,96vw)}
 .ff-header332{font-size:16.5px;font-weight:700;margin:14px 0 8px}
-/* ===== V3.32.1 顶栏收起（Tim 2026-12-26）：侧边栏通顶、账户移入侧边栏底部、锁定改悬浮图标 ===== */
+/* ===== V3.32.1 顶栏收起（Tim 2026-12-26）：侧边栏通顶；V3.33.2 账户行重构（Tim 2026-12-27）：账户行移至侧边栏顶部品牌名下方，锁定并入账户行右端图标按钮，原右上角悬浮锁已移除 ===== */
+.acct-lock3322{flex:none;margin-left:auto;width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:#BFE0EE;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;opacity:.8;transition:opacity .15s ease,background .15s ease,color .15s ease}
+.acct-lock3322:hover,.acct-lock3322:focus-visible{opacity:1;background:rgba(255,255,255,.13);color:#fff}
+.acct-lock3322 svg{width:17px;height:17px}
+@media (max-width:900px){.acct-lock3322{display:none}}
 @media (min-width:901px){
  nav{top:0}
  header{display:none}
  .shell{min-height:100vh}
  .client-sticky{top:14px}
  .chart-rail{top:22px;max-height:calc(100dvh - 38px)}
- nav .user-chip332{padding:12px 10px 2px;margin-right:0}
- body.nav-collapsed nav .user-chip332{justify-content:center;padding:10px 0 2px}
+ nav .user-chip332{padding:2px 4px 12px;margin:0 0 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+ nav .user-chip332 #userChipName332{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.nav-collapsed nav .user-chip332{justify-content:center;padding:2px 0 12px}
  body.nav-collapsed nav .user-chip332 #userChipName332{display:none}
+ body.nav-collapsed nav .acct-lock3322{display:none}
 }
-#lockFab3321{display:none}
-@media (min-width:901px){
- #lockFab3321{position:fixed;top:14px;right:16px;z-index:900;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(38,58,69,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.45;transition:opacity .18s ease,background .18s ease;padding:0}
- #lockFab3321:hover,#lockFab3321:focus-visible{opacity:1;background:rgba(38,58,69,.88)}
- #lockFab3321 svg{width:19px;height:19px}
-}
-@media print{#lockFab3321{display:none!important}}
+@media print{.acct-lock3322{display:none!important}}
 </style>
 <script>
 // ===== V3.32.0 界面改版 / 模块精简 / 模板英文版 / 快捷方式 / 头像 / 问候与节日 / 表单重排 =====
@@ -5187,12 +5187,12 @@ Object.assign(window.__I18N_EN__, {
 
 
 <script>
-/* ===== V3.32.1 顶栏收起配套：账户移入侧边栏 + 右上角悬浮锁定图标 ===== */
+/* ===== V3.32.1 顶栏收起配套 + V3.33.2 账户行重构：宽屏账户行移至侧边栏顶部品牌名下方，锁定为账户行内图标按钮（原悬浮锁 #lockFab3321 不再创建、已有则移除）；窄屏 chip 回 header 原位，行内锁由 CSS 隐藏（header 自带锁定钮） ===== */
 Object.assign(window.__I18N_EN__, {'图片太大了（超过 20 MB），请先压缩或换一张小一点的图片。': 'That image is too large (over 20 MB). Please compress it or choose a smaller image first.'});
 function el3321(id){return document.getElementById(id)}
-function moveChip3321(){try{if(window.innerWidth<901)return;var chip=el3321('userChip332');var nav=document.querySelector('nav');if(!chip||!nav)return;if(chip.parentElement!==nav){var dev=nav.querySelector('.nav-developer');if(dev)nav.insertBefore(chip,dev);else nav.appendChild(chip)}}catch(e){}}
-function ensureLockFab3321(){if(el3321('lockFab3321'))return;var b=document.createElement('button');b.id='lockFab3321';b.type='button';var t='锁定';try{if(typeof L332==='function')t=L332('锁定','Lock')}catch(e){}b.title=t;b.setAttribute('aria-label',t);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';b.addEventListener('click',function(){if(typeof lockWorkspace==='function')lockWorkspace()});document.body.appendChild(b)}
-ensureLockFab3321();moveChip3321();
+function ensureAcctLockBtn3322(chip){var b=el3321('acctLockBtn3322');if(!b){b=document.createElement('button');b.id='acctLockBtn3322';b.type='button';b.className='acct-lock3322';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';b.addEventListener('click',function(){if(typeof lockWorkspace==='function')lockWorkspace()})}if(b.parentElement!==chip)chip.appendChild(b);var t='锁定';try{if(typeof L332==='function')t=L332('锁定','Lock')}catch(e){}b.title=t;b.setAttribute('aria-label',t);return b}
+function moveChip3321(){try{var fab=el3321('lockFab3321');if(fab)fab.remove();var chip=el3321('userChip332');if(!chip)return;if(window.innerWidth>=901){var nav=document.querySelector('nav');if(!nav)return;var brand=el3321('brandRow');if(brand&&brand.parentElement===nav){if(chip.parentElement!==nav||chip.previousElementSibling!==brand)nav.insertBefore(chip,brand.nextSibling)}else if(chip.parentElement!==nav)nav.insertBefore(chip,nav.firstChild);ensureAcctLockBtn3322(chip)}else{var hdr=document.querySelector('header .row:last-child');if(hdr&&chip.parentElement!==hdr)hdr.insertBefore(chip,hdr.firstChild);ensureAcctLockBtn3322(chip)}}catch(e){}}
+moveChip3321();
 if(typeof refreshAvatarSurfaces332==='function'){var _rafs332=refreshAvatarSurfaces332;refreshAvatarSurfaces332=function(){_rafs332();moveChip3321()}}
 window.addEventListener('resize',moveChip3321);
 </script>

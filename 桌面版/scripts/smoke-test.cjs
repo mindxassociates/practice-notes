@@ -1988,6 +1988,16 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.33.2 switching back to ¥ restores amounts and persists in settings', w.eval(`(()=>{setUiLang('zh');setCurrencySym3332('¥');const s=document.getElementById('curSymSel3332');return curSym()==='¥'&&money(300)==='¥300.00'&&db.settings.currencySym==='¥'&&!!s&&s.value==='¥'})()`));
   } catch (e) { console.error('V3332 TEST ERROR', e); check('V3.33.2 currency block completed without exception', false); }
 
+  // ---------- V3.33.2: sidebar account row moves to the top; lock becomes an in-row icon button (floating lock removed) ----------
+  try {
+    check('V3.33.2 account chip sits in nav right after the brand row, before search', w.eval(`(()=>{const chip=document.getElementById('userChip332');const nav=document.querySelector('nav');if(!chip||!nav)return false;if(chip.parentElement!==nav)return false;if(!chip.previousElementSibling||chip.previousElementSibling.id!=='brandRow')return false;const nx=chip.nextElementSibling;return !!nx&&!!nx.querySelector('#navSearch')})()`));
+    check('V3.33.2 lock button lives inside the account row and no floating lock exists', w.eval(`(()=>{const chip=document.getElementById('userChip332');const b=document.getElementById('acctLockBtn3322');return !!b&&!!chip&&chip.contains(b)&&(b.title==='锁定'||b.title==='Lock')&&!document.getElementById('lockFab3321')})()`));
+    check('V3.33.2 account-row lock button invokes lockWorkspace', w.eval(`(()=>{const b=document.getElementById('acctLockBtn3322');if(!b)return false;let hit=0;const orig=lockWorkspace;lockWorkspace=()=>{hit++};b.click();lockWorkspace=orig;return hit===1})()`));
+    check('V3.33.2 repeated refresh keeps exactly one account row and one lock button', w.eval(`(()=>{refreshAvatarSurfaces332();refreshAvatarSurfaces332();moveChip3321();moveChip3321();return document.querySelectorAll('#userChip332').length===1&&document.querySelectorAll('#acctLockBtn3322').length===1&&!document.getElementById('lockFab3321')})()`));
+    check('V3.33.2 narrow width returns the chip to the header; wide width restores the top account row', w.eval(`(()=>{const chip=document.getElementById('userChip332');if(!chip)return false;Object.defineProperty(window,'innerWidth',{value:800,configurable:true});moveChip3321();const inHeader=!!chip.closest('header');Object.defineProperty(window,'innerWidth',{value:1200,configurable:true});moveChip3321();const backInNav=chip.parentElement===document.querySelector('nav')&&!!chip.previousElementSibling&&chip.previousElementSibling.id==='brandRow';return inHeader&&backInNav})()`));
+    check('V3.33.2 header keeps its own lock button for narrow layouts', w.eval(`!!document.querySelector('header button[onclick*="lockWorkspace"]')`));
+  } catch (e) { console.error('V3332 ACCT TEST ERROR', e); check('V3.33.2 account-row block completed without exception', false); }
+
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
   process.exit(failed.length ? 1 : 0);

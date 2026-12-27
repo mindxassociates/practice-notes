@@ -7,9 +7,10 @@
 - 【修复】繁体「來」残留：来访者对话框 331 注入串的监护人勾选标签「未成年來访者」改简体「未成年来访者」，词典键同步改名；grep 全文件繁体「來」= 0。
 - 【新增】货币符号设置（分发前并入）：个性化设置「货币符号」下拉（¥ 默认 / $），存 db.settings.currencySym；money() 与全部运行时金额拼接、账单/对账单/费用协议/洞察渲染改走 curSym()，静态 HTML 标签与建一次的对话框（迟到费卡、付款/账单行对话框）由 refreshCurrencyStatic3332 在切换/语言切换/启动时回填，词典与 I18N_PATTERNS 在尾部自动生成 $ 孪生条目保证英文译文跟随符号；冒烟新增 5 条断言（默认 ¥、切换 $ 后金额/账单表头/标签/EN 译文、切回恢复）。
 - 【修复】时间戳 UTC 展示：新增 fmtLocal3332（本地时间 YYYY-MM-DD HH:mm，无法解析时回退原 slice），签名锁定条、附注列表、记录打印块、renderAddendums331、exportSessionBlock、记录包导出共 7 处改用；renderStmtLog331 的对账单生成记录时间一并改用。signedAt 存储（ISO）不变。
+- 【界面】侧边栏账户行重构（分发前并入）：moveChip3321 改锚点——宽屏（≥901px）时账户 chip 移至侧边栏顶部 #brandRow 之后、搜索框之前，与头像、姓名组成账户行；新增 ensureAcctLockBtn3322 在 chip 内右端生成锁形图标按钮 #acctLockBtn3322（feather 锁形 SVG、L332 锁定/Lock、点击 lockWorkspace、姓名 flex 截断不挤压按钮）；原悬浮锁 #lockFab3321 不再创建且 moveChip 时主动移除，其 CSS 规则删除；折叠态隐藏姓名与锁按钮、只留居中头像；窄屏（≤900px）chip 回 header 末行原位、行内锁由 CSS 隐藏，header 自带「锁定」按钮完好不重复；刷新路径（refreshAvatarSurfaces332 包装 + resize）幂等，冒烟新增 6 条断言（DOM 顺序、锁按钮在行内且点击触发 lockWorkspace、无悬浮锁、重复刷新各只有一个、窄/宽回退、header 锁定钮保留）。
 - 美国用户文字支持：① 项目 README 与仓库定位句改为涵盖中国大陆与美国执业；② 「隐私与合规」页第一张卡新增美国框架段（中英双语，英文经词典条目）：本地加密存储、不向服务器上传数据；请按所在州法律与自身 HIPAA 义务使用；不声称 HIPAA 合规；无数据经过软件提供方，提供方与用户之间不存在 BAA 关系；本页告知与同意模板按中国大陆法律措辞，美国用户请替换为执业地措辞；③ 《个人信息处理告知》模板卡加 no-print 屏幕提示（双语）：美国执业用户请替换为执业地告知措辞后再交给来访者，提示不进打印件；④ 支付方式新增「信用卡」「支票」：账单付款对话框 bpMethod328 与收费记录 fMethod 两处下拉，词典补「信用卡」→ Credit card（「支票」→ Check 已有）。
 - 版本号三处 bump 至 3.33.2（wails.json / main.go / README 标题）+ .nav-version「桌面版 V3.33.2」，冒烟 nav-version 断言同步；check-version 通过。
-- 验证：冒烟 620/620；audit-i18n 与 audit-i18n-full 双 CLEAN；check-persistence-map OK；grep localStorage = 0；Go build/vet/test 通过。
+- 验证：冒烟 631/631；audit-i18n 与 audit-i18n-full 双 CLEAN；check-persistence-map OK；grep localStorage = 0；Go build/vet/test 通过。
 
 ## V3.33.1 - 2026-12-26
 
