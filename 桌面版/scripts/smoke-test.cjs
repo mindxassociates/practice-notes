@@ -174,7 +174,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   w.archiveClient(clientId); await flush();
   st = savedState();
   check('client archived in state', st.clients[0].status === '已归档');
-  check('archive list renders immediately', w.document.getElementById('archiveList').innerHTML.includes('测试来访者甲'));
+  check('archived client visible in Clients view under the archived filter (V3.34.1)', w.eval(`(()=>{__clientStatusFilter3341='已归档';const s=document.getElementById('clientStatusFilter3341');if(s)s.value='已归档';renderClients();const hit=document.getElementById('clientsTable').innerHTML.includes('测试来访者甲');__clientStatusFilter3341='';if(s)s.value='';renderClients();return hit})()`));
   w.restoreClient(clientId); await flush();
   check('client restored', savedState().clients[0].status === '进行中');
 
@@ -243,7 +243,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   w.eval('sweepTaskArchive()'); await flush();
   check('task completed >14d auto-archived', savedState().tasks.find((x) => x.id === recTask.id).archived === true);
   w.renderArchive();
-  check('archived task listed in 归档 view', w.document.getElementById('archivedTasksList').innerHTML.includes('每周案例梳理'));
+  check('archived task listed in Tasks view archived card (V3.34.1)', w.document.getElementById('archivedTasksList3341').innerHTML.includes('每周案例梳理'));
   w.restoreTask(recTask.id); await flush();
   check('archived task restorable', savedState().tasks.find((x) => x.id === recTask.id).archived === false);
 
@@ -983,10 +983,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`showView('settings'); openDataExport()`); await flush();
     w.eval(`document.querySelector('input[name="dxScope"][value="single"]').checked = true; dxScopeChange(); dxClient.value = 'v310c'; document.querySelector('input[name="dxContent"][value="demo"]').checked = true; doDataExport()`); await flush();
     check('V3.10 data export single demographics renders doc', w.document.getElementById('exportBody').innerHTML.includes('V310测试来访者'));
-    // 13) nav search jumps to quick jump with query
+    // 13) nav search runs the global search (V3.34.1 item 13: quick jump no longer used here)
     w.eval(`navSearch.value = 'V310'; navSearchGo()`);
-    check('V3.10 nav search feeds quick jump', w.document.getElementById('qjInput').value === 'V310');
-    w.eval(`quickJumpDialog.close()`);
+    check('V3.34.1 nav search runs global search view', w.document.getElementById('globalSearch').value === 'V310' && w.document.getElementById('search').classList.contains('active'));
     // EN spot check
     w.eval(`setUiLang('en')`); await flush();
     w.eval(`showView('calendar')`); await flush();
@@ -1200,18 +1199,18 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`document.querySelector('#lockLang button[data-lang="zh"]').click()`); await new Promise(r => setTimeout(r, 120));
     check('V3.14.0 password eye keeps absolute position marker', w.eval(`(()=>{const e=document.querySelector('#setupFields .password-eye');return e&&(e.getAttribute('data-tip-keep')==='1'||getComputedStyle(e).position==='absolute')})()`));
     check('V3.14.0 nav icons decorated', w.eval(`document.querySelectorAll('nav button[data-view] .nav-ico svg').length`) >= 20 && !!w.eval(`document.querySelector('nav button[data-view="calendar"] .nav-txt')`));
-    check('V3.14.0 nav section renamed to 记录', w.eval(`[...document.querySelectorAll('.nav-parent span')].some(x=>x.textContent.trim()==='记录')`));
-    check('V3.14.0 nav buttons draggable', w.eval(`document.querySelector('nav>button[data-view=clients], nav > button[data-view="clients"]') !== null && [...document.querySelectorAll('[data-pdrag]')].length >= 10`));
-    check('V3.14.0 module manager built', !!w.eval(`document.getElementById('moduleMgr')`) && w.eval(`document.querySelectorAll('#modRows .mod-row').length`) === 19); // 19 since V3.24/V3.25 nav simplification (goals merged; datacenter/security/privacy moved into Settings)
-    // hide a module
-    w.eval(`(()=>{const c=document.querySelector('[data-mod-vis="waitlist"]');c.checked=false;c.onchange()})()`);
-    check('V3.14.0 hiding module hides nav button', w.eval(`document.querySelector('nav>button[data-view="waitlist"], .nav-children button[data-view="waitlist"]').style.display`) === 'none');
-    w.eval(`(()=>{const c=document.querySelector('[data-mod-vis="waitlist"]');c.checked=true;c.onchange()})()`);
-    check('V3.14.0 unhiding restores nav button', w.eval(`document.querySelector('.nav-children button[data-view="waitlist"]').style.display`) === '');
-    // wechat toggle
-    w.eval(`(()=>{const c=document.getElementById('wxToggle');c.checked=false;c.onchange()})()`);
+    check('V3.34.1 sidebar flattened: no collapsible section parents remain', w.eval(`document.querySelectorAll('.nav-parent').length === 0 && !!document.querySelector('nav button[data-view="sessions"]')`));
+    check('V3.14.0 nav buttons draggable', w.eval(`document.querySelector('nav button[data-view="clients"]') !== null && [...document.querySelectorAll('[data-pdrag]')].length >= 10`));
+    check('V3.14.0 module manager built', !!w.eval(`document.getElementById('moduleMgr')`) && w.eval(`document.querySelectorAll('#modRows .mod-row').length`) === 17); // 17 since V3.34.1 (search + archive modules removed)
+    // hide a module (V3.34.1: switches, not checkboxes)
+    w.eval(`(()=>{const c=document.querySelector('[data-mod-vis="waitlist"]');if(c.getAttribute('aria-checked')==='true')c.click()})()`);
+    check('V3.14.0 hiding module hides nav button', w.eval(`document.querySelector('nav button[data-view="waitlist"]').style.display`) === 'none');
+    w.eval(`(()=>{const c=document.querySelector('[data-mod-vis="waitlist"]');if(c.getAttribute('aria-checked')!=='true')c.click()})()`);
+    check('V3.14.0 unhiding restores nav button', w.eval(`document.querySelector('nav button[data-view="waitlist"]').style.display`) === '');
+    // wechat toggle (V3.34.1: switch)
+    w.eval(`(()=>{const c=document.getElementById('wxToggle');if(c.getAttribute('aria-checked')==='true')c.click()})()`);
     check('V3.14.0 wx toggle hides wx buttons', w.eval(`document.body.classList.contains('wx-off')`) && w.eval(`document.querySelectorAll('[data-wx]').length`) >= 1);
-    w.eval(`(()=>{const c=document.getElementById('wxToggle');c.checked=true;c.onchange()})()`);
+    w.eval(`(()=>{const c=document.getElementById('wxToggle');if(c.getAttribute('aria-checked')!=='true')c.click()})()`);
     // ics accept + note
     check('V3.14.0 ics accept includes .ical', (w.eval(`document.getElementById('icsFile').getAttribute('accept')`) || '').includes('.ical'));
     // sample client string translated in EN
@@ -1248,7 +1247,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // font size xlarge translated
     w.eval(`setUiLang('en')`); await new Promise(r => setTimeout(r, 200));
     check('V3.15.0 font size 特大 translated', [...w.eval(`[...document.querySelectorAll('#fontSize option')].map(o=>o.textContent)`)].includes('Extra large'));
-    check('V3.15.0 nav search placeholder EN', w.eval(`document.getElementById('navSearch').placeholder`) === 'Search clients…');
+    check('V3.15.0 nav search placeholder EN', w.eval(`document.getElementById('navSearch').placeholder`) === 'Global search…');
     // favorites relabel: force a rebuild while in EN, then switch to ZH
     w.eval(`toggleFav('sessions', true)`); await new Promise(r => setTimeout(r, 80));
     w.eval(`setUiLang('zh')`); await new Promise(r => setTimeout(r, 220));
@@ -1262,10 +1261,10 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // backup health text in EN
     w.eval(`renderBackupHealth()`); await new Promise(r => setTimeout(r, 60));
     check('V3.15.0 backup health text EN', (w.eval(`document.getElementById('backupHealth').textContent`) || '').includes('No backup yet') || (w.eval(`document.getElementById('backupHealth').textContent`) || '').includes('Backed up'));
-    // pointer drag reorder in .nav-children (sessions vs templates)
-    const order = () => w.eval(`[...document.querySelectorAll('.nav-children button[data-view]')].map(b=>b.dataset.view)`);
+    // pointer drag reorder in the flat sidebar list (V3.34.1: .nav-scroll3341 direct buttons)
+    const order = () => w.eval(`[...document.querySelectorAll('.nav-scroll3341 > button[data-view]')].map(b=>b.dataset.view)`);
     const before = order();
-    w.eval(`(()=>{const btns=[...document.querySelectorAll('.nav-children button[data-view]')];btns.forEach((b,i)=>{b.getBoundingClientRect=()=>({top:i*30,bottom:i*30+30,height:30,left:0,right:200,width:200})});const src=btns[0];const mk=(type,y)=>{const e=new Event(type,{bubbles:true});e.button=0;e.clientY=y;return e};src.dispatchEvent(mk('pointerdown',5));window.dispatchEvent(mk('pointermove',75));window.dispatchEvent(mk('pointerup',75))})()`);
+    w.eval(`(()=>{const btns=[...document.querySelectorAll('.nav-scroll3341 > button[data-view]')];btns.forEach((b,i)=>{b.getBoundingClientRect=()=>({top:i*30,bottom:i*30+30,height:30,left:0,right:200,width:200})});const src=btns[0];const mk=(type,y)=>{const e=new Event(type,{bubbles:true});e.button=0;e.clientY=y;return e};src.dispatchEvent(mk('pointerdown',5));window.dispatchEvent(mk('pointermove',75));window.dispatchEvent(mk('pointerup',75))})()`);
     await new Promise(r => setTimeout(r, 60));
     const after = order();
     check('V3.15.0 pointer drag reorders sidebar', JSON.stringify(before) !== JSON.stringify(after) && after[after.length - 1] === before[0] || after.indexOf(before[0]) > 0);
@@ -1358,7 +1357,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
 
   // ===== V3.19.0 brand-row sidebar =====
   try {
-    check('V3.19.0 brand row is the first element in the sidebar', w.eval(`document.querySelector('nav').firstElementChild.id`) === 'brandRow');
+    check('V3.19.0 brand row is the first element in the sidebar', w.eval(`(()=>{const nav=document.querySelector('nav');const top=nav&&nav.firstElementChild;return !!top&&top.classList.contains('nav-top3341')&&top.firstElementChild&&top.firstElementChild.id==='brandRow'})()`));
     check('V3.19.0 brand name shows the product name', w.eval(`document.querySelector('.brand-name').textContent`) === '执业笔记');
     check('V3.19.0 fold toggle lives in the brand row', w.eval(`document.getElementById('brandToggleSlot').contains(document.getElementById('navToggleBtn'))`));
     check('V3.19.0 nav rows keep icon + label', w.eval(`!!document.querySelector('nav button[data-view] .nav-ico') && !!document.querySelector('nav button[data-view] .nav-txt')`));
@@ -1471,7 +1470,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.22 client dialog tz select holds client value', w.eval(`(() => { openClient('tz1'); const v = document.getElementById('cTz322').value; clientDialog.close(); return v === 'America/New_York'; })()`));
     w.eval(`renderAll()`);
     check('V3.22 English SOAP/DAP/BIRP templates seeded', w.eval(`['SOAP Note (English)', 'DAP Note (English)', 'BIRP Note (English)'].every(n => db.templates.some(t => t.name === n))`));
-    check('V3.22 US safety plan form seeded', w.eval(`db.forms.some(f => f.name === '安全计划（美国版 Safety Plan）' && f.richText.includes('988'))`));
+    check('V3.22 US safety plan form seeded (renamed 安全计划 in V3.34.1)', w.eval(`db.forms.some(f => f.name === '安全计划' && f.richText.includes('988'))`));
     w.eval(`showView('assessments')`);
     check('V3.22 US crisis card on assessments view', w.eval(`(() => { const b = document.getElementById('usCrisis322'); return !!b && b.textContent.includes('988'); })()`));
     w.eval(`showView('datacenter')`);
@@ -1542,12 +1541,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.1');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.1');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -1629,9 +1628,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.27.1 nav parents keep exactly one icon after repeated decorate + toggles', w.eval(`[...document.querySelectorAll('.nav-parent')].every(b=>b.querySelectorAll('.nav-ico').length===1)`));
     check('V3.27.1 nav view buttons keep exactly one icon', w.eval(`[...document.querySelectorAll('nav button[data-view]')].every(b=>b.querySelectorAll('.nav-ico').length===1)`));
     check('V3.27.1 no nav icon carries the label class', w.eval(`![...document.querySelectorAll('nav .nav-ico')].some(x=>x.classList.contains('nav-txt'))`));
-    check('V3.27.1 nav parent labels intact in EN', w.eval(`[...document.querySelectorAll('.nav-parent')].map(b=>b.querySelector('span:not(.nav-chevron):not(.nav-ico)').textContent).join('|')`) === 'Notes|Practice Management');
+    check('V3.34.1 flat nav labels intact in EN (no section parents since V3.34.1)', w.eval(`document.querySelectorAll('.nav-parent').length`) === 0 && w.eval(`(document.querySelector('nav button[data-view="sessions"]')||{textContent:''}).textContent.includes('Session')`));
     w.eval(`setUiLang('zh')`);
-    check('V3.27.1 nav parent labels intact in ZH', w.eval(`[...document.querySelectorAll('.nav-parent')].map(b=>b.querySelector('span:not(.nav-chevron):not(.nav-ico)').textContent).join('|')`) === '记录|执业管理');
+    check('V3.34.1 flat nav labels intact in ZH', w.eval(`(document.querySelector('.nav-scroll3341 > button[data-view="sessions"]')||{textContent:''}).textContent.includes('咨询记录')`));
     w.eval(`setUiLang('en')`);
   } catch (e) { console.error('V3271 TEST ERROR', e); check('V3.27.1 block completed without exception', false); }
 
@@ -1657,7 +1656,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.document.getElementById('gStatus').value = '已完成';
     w.eval(`saveGoal()`); await tick();
     check('V3.27.2 goal status choice in dialog is saved', w.eval(`db.goals[db.goals.length-1].status`) === '已完成');
-    check('V3.27.2 system nav section flattened to a top-level settings button', w.eval(`!document.querySelector('[data-nav-section="system"]') && !!document.querySelector('nav > button[data-view="settings"]') && document.querySelectorAll('.nav-parent').length===2`));
+    check('V3.27.2 system nav section flattened to a top-level settings button', w.eval(`!document.querySelector('[data-nav-section="system"]') && !!document.querySelector('nav button[data-view="settings"]') && !document.querySelector('nav button[data-view="settings"]').closest('.nav-section') && document.querySelectorAll('.nav-parent').length===0`));
     w.eval(`openFormTpl()`);
     check('V3.27.2 rich-text editor is a static full-width block outside the checkbox row', w.eval(`!!document.getElementById('ftRich') && !document.getElementById('ftRich').closest('.row')`));
     check('V3.27.2 rich-text editor is taller', w.eval(`getComputedStyle(document.getElementById('ftRich')).minHeight`) === '200px');
@@ -1990,11 +1989,11 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
 
   // ---------- V3.33.2: sidebar account row moves to the top; lock becomes an in-row icon button (floating lock removed) ----------
   try {
-    check('V3.33.2 account chip sits in nav right after the brand row, before search', w.eval(`(()=>{const chip=document.getElementById('userChip332');const nav=document.querySelector('nav');if(!chip||!nav)return false;if(chip.parentElement!==nav)return false;if(!chip.previousElementSibling||chip.previousElementSibling.id!=='brandRow')return false;const nx=chip.nextElementSibling;return !!nx&&!!nx.querySelector('#navSearch')})()`));
+    check('V3.34.1 account chip sits in the sticky top block right after the brand row, with search in the same block', w.eval(`(()=>{const chip=document.getElementById('userChip332');const top=document.querySelector('nav .nav-top3341');if(!chip||!top)return false;if(chip.parentElement!==top)return false;if(!chip.previousElementSibling||chip.previousElementSibling.id!=='brandRow')return false;return !!top.querySelector('#navSearch')})()`));
     check('V3.33.2 lock button lives inside the account row and no floating lock exists', w.eval(`(()=>{const chip=document.getElementById('userChip332');const b=document.getElementById('acctLockBtn3322');return !!b&&!!chip&&chip.contains(b)&&(b.title==='锁定'||b.title==='Lock')&&!document.getElementById('lockFab3321')})()`));
     check('V3.33.2 account-row lock button invokes lockWorkspace', w.eval(`(()=>{const b=document.getElementById('acctLockBtn3322');if(!b)return false;let hit=0;const orig=lockWorkspace;lockWorkspace=()=>{hit++};b.click();lockWorkspace=orig;return hit===1})()`));
     check('V3.33.2 repeated refresh keeps exactly one account row and one lock button', w.eval(`(()=>{refreshAvatarSurfaces332();refreshAvatarSurfaces332();moveChip3321();moveChip3321();return document.querySelectorAll('#userChip332').length===1&&document.querySelectorAll('#acctLockBtn3322').length===1&&!document.getElementById('lockFab3321')})()`));
-    check('V3.33.2 narrow width returns the chip to the header; wide width restores the top account row', w.eval(`(()=>{const chip=document.getElementById('userChip332');if(!chip)return false;Object.defineProperty(window,'innerWidth',{value:800,configurable:true});moveChip3321();const inHeader=!!chip.closest('header');Object.defineProperty(window,'innerWidth',{value:1200,configurable:true});moveChip3321();const backInNav=chip.parentElement===document.querySelector('nav')&&!!chip.previousElementSibling&&chip.previousElementSibling.id==='brandRow';return inHeader&&backInNav})()`));
+    check('V3.33.2 narrow width returns the chip to the header; wide width restores the top account row', w.eval(`(()=>{const chip=document.getElementById('userChip332');if(!chip)return false;Object.defineProperty(window,'innerWidth',{value:800,configurable:true});moveChip3321();const inHeader=!!chip.closest('header');Object.defineProperty(window,'innerWidth',{value:1200,configurable:true});moveChip3321();const backInNav=!!chip.closest('.nav-top3341')&&!!chip.previousElementSibling&&chip.previousElementSibling.id==='brandRow';return inHeader&&backInNav})()`));
     check('V3.33.2 header keeps its own lock button for narrow layouts', w.eval(`!!document.querySelector('header button[onclick*="lockWorkspace"]')`));
   } catch (e) { console.error('V3332 ACCT TEST ERROR', e); check('V3.33.2 account-row block completed without exception', false); }
 
@@ -2013,6 +2012,63 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.34 jurisdiction and currencyCode survive a persist roundtrip', !!(sv3340 && sv3340.settings && sv3340.settings.jurisdiction === 'US' && sv3340.settings.currencyCode === 'EUR'));
     w.eval(`setJurisdiction3340('CN')`);
   } catch (e) { console.error('V3340 TEST ERROR', e); check('V3.34.0 block completed without exception', false); }
+
+
+  // ---------- V3.34.1: sixteen-fix batch ----------
+  try {
+    w.eval(`setUiLang('zh')`); await flush();
+    // 1) currency select never blank (code state, legacy symbol sync, upgrade state)
+    check('V3.34.1 currency select shows the active code after render', w.eval(`(()=>{db.settings.currencyCode='EUR';db.settings.currencySym='€';renderSettings();const s=document.getElementById('curSymSel3332');return !!s&&s.value==='EUR'})()`));
+    check('V3.34.1 currency select survives the legacy symbol-sync call', w.eval(`(()=>{ensureCurrencyUi3332();const s=document.getElementById('curSymSel3332');return !!s&&s.value==='EUR'})()`));
+    check('V3.34.1 legacy settings without currencyCode resolve to a code', w.eval(`(()=>{delete db.settings.currencyCode;db.settings.currencySym='$';renderSettings();const s=document.getElementById('curSymSel3332');const ok=!!s&&s.value==='USD';db.settings.currencyCode='CNY';db.settings.currencySym='¥';renderSettings();return ok})()`));
+    // 2) uiLang persisted in settings + applied after load
+    check('V3.34.1 setUiLang writes db.settings.uiLang', w.eval(`(()=>{setUiLang('en');const v=db.settings.uiLang==='en';setUiLang('zh');return v&&db.settings.uiLang==='zh'})()`));
+    check('V3.34.1 stored uiLang is applied by applyStoredUiLang3341', w.eval(`(()=>{db.settings.uiLang='en';applyStoredUiLang3341();const v=i18nState.lang==='en';db.settings.uiLang='zh';applyStoredUiLang3341();return v&&i18nState.lang==='zh'})()`));
+    // 3) remember username
+    check('V3.34.1 remember-username switch exists on the login card', !!w.document.getElementById('rememberUserSw3341') && w.document.getElementById('rememberUserSw3341').getAttribute('role') === 'switch');
+    await w.eval(`(async()=>{await window.desktopDB.setPref('rememberUsername','1');await window.desktopDB.setPref('rememberedUsername','remembered-user');await initRemember3341()})()`); await flush();
+    check('V3.34.1 remembered username prefills the login field', w.eval(`document.getElementById('loginUsername').value`) === 'remembered-user' && w.eval(`document.getElementById('rememberUserSw3341').getAttribute('aria-checked')`) === 'true');
+    await w.eval(`(async()=>{document.getElementById('rememberUserSw3341').click();await applyRememberLogin3341()})()`); await flush();
+    check('V3.34.1 switching remember off clears the stored username', w.eval(`window.desktopDB.getPref('rememberedUsername')`) == null && w.eval(`window.desktopDB.getPref('rememberUsername')`) == null);
+    w.eval(`document.getElementById('loginUsername').value=''`);
+    // 4) settings checkbox rows aligned
+    check('V3.34.1 settings checkbox rows use the aligned flex class', w.eval(`(()=>{renderSettings();alignSettingsChecks3341();const ht=document.getElementById('holidayToggle332');const hlab=ht?ht.closest('label'):null;const lf=document.getElementById('lfDefault331');const llab=lf?lf.closest('label'):null;return document.querySelectorAll('#settings label.chkrow3341').length>=3&&!!hlab&&hlab.classList.contains('chkrow3341')&&(!llab||llab.classList.contains('chkrow3341'))})()`));
+    // 5) module manager switches
+    check('V3.34.1 module manager renders switches and no list checkboxes', w.eval(`(()=>{const rows=document.getElementById('modRows');if(!rows)return false;const sw=rows.querySelectorAll('[role="switch"]');const cb=rows.querySelectorAll('input[type="checkbox"]');const head=document.querySelector('.mod-head3341');return sw.length>=20&&cb.length===0&&!!head&&head.textContent.includes('常用')&&head.textContent.includes('显示')})()`));
+    // 6) printer-friendly notice
+    check('V3.34.1 privacy print button uses the standalone print function', w.eval(`[...document.querySelectorAll('button')].some(b=>(b.getAttribute('onclick')||'').includes('printPrivacyNotice3341'))`));
+    const capNotice = await w.eval(`(async()=>{let cap='';const ow=window.open;window.open=()=>({document:{write(s){cap+=s},close(){}},focus(){},print(){}});renderPrivacyNotice();printPrivacyNotice3341();window.open=ow;return cap})()`);
+    check('V3.34.1 notice print doc is a standalone A4 page with signature line and no app chrome', capNotice.includes('@page') && capNotice.includes('A4') && capNotice.includes('签名') && !capNotice.includes('navSearch') && !capNotice.includes('lockScreen'));
+    // 7) rich text editor
+    w.eval(`db.forms.push({id:'rt3341',name:'3341同意书',kind:'知情同意',richText:'<p>你好<b>世界</b></p>',fields:[],createdAt:'2026-12-27',updatedAt:'2026-12-27'});openFormEditor332('rt3341')`); await flush();
+    check('V3.34.1 rich form opens in a contenteditable editor, not a textarea', w.eval(`(()=>{const ed=document.getElementById('feRich332');return !!ed&&ed.tagName==='DIV'&&ed.getAttribute('contenteditable')==='true'&&ed.innerHTML.includes('<b>世界</b>')})()`));
+    check('V3.34.1 rich editor saves innerHTML back to the form', w.eval(`(()=>{const ed=document.getElementById('feRich332');ed.innerHTML='<p>改后</p>';feSaveRich332();return db.forms.find(f=>f.id==='rt3341').richText==='<p>改后</p>'})()`));
+    // 8) safety plan rename migration
+    w.eval(`db.forms.push({id:'spOld3341',name:'安全计划（美国版 Safety Plan）',kind:'其他',richText:'<p>旧名正文</p>',createdAt:'2026-12-27',updatedAt:'2026-12-27'});migrateSafetyPlan3341()`);
+    check('V3.34.1 legacy safety plan renamed in place, no old name left', w.eval(`(()=>{const olds=db.forms.filter(f=>f.name==='安全计划（美国版 Safety Plan）');const sp=db.forms.find(f=>f.id==='spOld3341');return olds.length===0&&!!sp&&sp.name==='安全计划'&&sp.richText.includes('旧名正文')})()`));
+    // 9) sticky sidebar structure
+    check('V3.34.1 sidebar top block wraps brand, account and search; nav list scrolls separately', w.eval(`(()=>{const top=document.querySelector('nav .nav-top3341');const sc=document.querySelector('nav .nav-scroll3341');return !!top&&!!sc&&!!top.querySelector('#brandRow')&&!!top.querySelector('#navSearch')&&!!sc.querySelector('button[data-view="dashboard"]')})()`));
+    // 10) chart add-menu un-clipping stylesheet present
+    check('V3.34.1 chart add menu un-clipped by the 3341 stylesheet', w.eval(`(()=>{const st=document.getElementById('v3341css');return !!st&&st.textContent.includes('.chart-head.card')&&st.textContent.includes('.chart-add-menu')})()`));
+    // 11) dialog frames
+    w.eval(`applyDialogFrames3341()`);
+    check('V3.34.1 session dialog has head/body/foot frame with save in the foot', w.eval(`(()=>{const d=document.getElementById('sessionDialog');if(!d||!d.classList.contains('dlg-frame3341'))return false;const foot=d.querySelector('.dlg-foot3341');const body=d.querySelector('.dlg-body3341');const head=d.querySelector('.dlg-head3341');return !!foot&&!!body&&!!head&&foot.contains(document.getElementById('sSaveBtn'))&&body.contains(document.getElementById('sClient'))&&head.textContent.includes('心理咨询记录')})()`));
+    check('V3.34.1 client/event/assessment/bill dialogs framed too', w.eval(`(()=>{return ['clientDialog','eventDialog','assessmentDialog','billNewDialog328'].every(id=>{const d=document.getElementById(id);return !!d&&d.classList.contains('dlg-frame3341')&&!!d.querySelector('.dlg-body3341')})})()`));
+    // 12+16) flat sidebar
+    check('V3.34.1 sidebar is flat with separators and a readable group-label rule', w.eval(`(()=>{const st=document.getElementById('v3341css');return document.querySelectorAll('.nav-parent').length===0&&document.querySelectorAll('.nav-sep3341').length>=2&&!!st&&st.textContent.includes('nav .group')})()`));
+    check('V3.34.1 default sidebar shows the short list and hides optional modules', w.eval(`(()=>{const vis=id=>{const b=document.querySelector('nav button[data-view="'+id+'"]');return !!b&&b.style.display!=='none'};return vis('dashboard')&&vis('sessions')&&vis('finance')&&vis('insights')&&!vis('templates')&&!vis('groups')&&!vis('recent')})()`));
+    check('V3.34.1 enabling Templates in module manager reveals its sidebar entry', w.eval(`(()=>{const b=document.querySelector('[data-mod-vis="templates"]');if(!b)return false;if(b.getAttribute('aria-checked')!=='true')b.click();const on=document.querySelector('nav button[data-view="templates"]').style.display!=='none';if(b.getAttribute('aria-checked')==='true')b.click();return on})()`));
+    // 13) global search module removed; sidebar search returns grouped results
+    check('V3.34.1 no global-search or archive nav entry or module-manager row', w.eval(`!document.querySelector('nav button[data-view="search"]') && !document.querySelector('[data-mod-vis="search"]') && !document.querySelector('nav button[data-view="archive"]') && !document.querySelector('[data-mod-vis="archive"]')`));
+    w.eval(`db.clients.push({id:'gs3341',name:'搜索甲',status:'进行中',dob:'',gender:'',start:'2026-12-01',tags:['联想词甲'],memberIds:[],checklist:{},plan:{}});db.sessions.push({id:'gs3341s',clientId:'gs3341',date:'2026-12-20',focus:'联想词甲议题',updates:'',work:'',response:'',plan:'',next:''});navSearch.value='联想词甲';navSearchGo()`); await flush();
+    check('V3.34.1 sidebar global search returns client and session-note groups', w.eval(`(()=>{const h=document.getElementById('searchResults').innerHTML;return h.includes('来访者')&&h.includes('咨询记录')&&h.includes('搜索甲')})()`));
+    // 14+15) status pills, filter, archive integration
+    w.eval(`db.clients.push({id:'p3341a',name:'状态甲',status:'暂停',dob:'',gender:'',start:'2026-12-01',tags:[],memberIds:[],checklist:{},plan:{}});db.clients.push({id:'p3341b',name:'状态乙',status:'已归档',dob:'',gender:'',start:'2026-12-01',tags:[],memberIds:[],checklist:{},plan:{}});renderClients()`); await flush();
+    check('V3.34.1 client rows render read-only status pills with per-status classes', w.eval(`(()=>{const h=document.getElementById('clientsTable').innerHTML;return h.includes('st-pill3341')&&h.includes('st-paused3341')&&h.includes('st-arch3341')})()`));
+    check('V3.34.1 status filter shows only paused clients', w.eval(`(()=>{__clientStatusFilter3341='暂停';renderClients();const t=document.getElementById('clientsTable');const hit=t.innerHTML.includes('状态甲')&&!t.innerHTML.includes('状态乙');const pills=t.querySelectorAll('.st-pill3341');const ok=hit&&[...pills].every(p=>p.classList.contains('st-paused3341'));__clientStatusFilter3341='';renderClients();return ok})()`));
+    check('V3.34.1 archived client visible under archived filter and All; unarchive restores', w.eval(`(()=>{__clientStatusFilter3341='已归档';renderClients();const a=document.getElementById('clientsTable').innerHTML.includes('状态乙');__clientStatusFilter3341='';renderClients();const b=document.getElementById('clientsTable').innerHTML.includes('状态乙');unarchiveClient3341('p3341b');const c=db.clients.find(x=>x.id==='p3341b').status==='进行中';return a&&b&&c})()`));
+    check('V3.34.1 archive view section is gone', w.eval(`!document.getElementById('archive')`));
+  } catch (e) { console.error('V3341 TEST ERROR', e); check('V3.34.1 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
