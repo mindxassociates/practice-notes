@@ -27,7 +27,7 @@ const fakeInvoke = async (cmd, args = {}) => {
   switch (cmd) {
     case 'startup_status': return { needsSetup: workspaceJson === null, authenticated: false, user: null };
     case 'startup_setup': user = { id: 'u1', username: args.input.username, displayName: args.input.displayName || args.input.username, role: '管理员' }; workspaceJson = '{}'; return { ok: true, user };
-    case 'startup_login': return { ok: true, user };
+    case 'startup_login': user = { id: 'u1', username: args.input.username, displayName: args.input.username, role: '管理员' }; return { ok: true, user };
     case 'auth_status': return { needsSetup: false, authenticated: !!user, user };
     case 'auth_lock': user = null; return { ok: true };
     case 'db_get_state': requireFakeUser(); return workspaceJson;
@@ -1555,12 +1555,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.2');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.34.3');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.2');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.34.3');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2144,6 +2144,97 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.34.2 cold start: remembered username prefilled and switch on', w2.document.getElementById('loginUsername').value === 'cold-user' && w2.document.getElementById('rememberUserSw3341').getAttribute('aria-checked') === 'true');
     dom4.window.close();
   } catch (e) { console.error('V3342 TEST ERROR', e); check('V3.34.2 block completed without exception', false); }
+
+  // ---------- V3.34.3: remember-username through the REAL login-button path,
+  // sidebar separator dedupe, drag-order persistence ----------
+  // The V3.34.2 block above called applyRememberLogin3341() directly, which
+  // is exactly the blind spot that let the real defect through: the login
+  // BUTTON's click listener captured the original unlockWorkspace before
+  // the tail-block wrapper replaced the global, so the remember-write
+  // never ran on the route users actually take. This block clicks the
+  // real button and the real switch.
+  try {
+    const mkWin343 = () => new JSDOM(html, {
+      url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true,
+      beforeParse(window) {
+        window.__TAURI__ = { core: { invoke: fakeInvoke } };
+        try { Object.defineProperty(window.navigator, 'language', { value: 'zh-CN', configurable: true }); } catch (e) {}
+        window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+        window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+        window.alert = () => {}; window.confirm = () => true; window.scrollTo = () => {};
+        window.URL.createObjectURL = () => 'blob:fake'; window.URL.revokeObjectURL = () => {};
+      },
+    });
+    const wait343 = (ms) => new Promise((r) => setTimeout(r, ms));
+    user = null; // logged out; the stores below model the disk
+    const dom5 = mkWin343();
+    const w5 = dom5.window;
+    await wait343(120);
+    // Clean slate for the remember keys, via the page's own pre-login channel.
+    await w5.eval(`(async()=>{await window.desktopDB.removeDevicePref('rememberedUsername');await window.desktopDB.removeDevicePref('rememberUsername')})()`);
+    check('V3.34.3 remember keys cleared for the write-path test', devicePrefs.get('rememberedUsername') === undefined && devicePrefs.get('rememberUsername') === undefined);
+    // The user's exact sequence: type the username, turn the switch ON by
+    // clicking it, then click the LOGIN BUTTON (not Enter, not a direct
+    // call into the remember functions).
+    w5.document.getElementById('loginUsername').value = 'btn-user';
+    w5.document.getElementById('unlockPassword').value = 'test-password-123';
+    const sw5 = w5.document.getElementById('rememberUserSw3341');
+    if (sw5.getAttribute('aria-checked') !== 'true') sw5.click();
+    check('V3.34.3 remember switch is on before login', w5.document.getElementById('rememberUserSw3341').getAttribute('aria-checked') === 'true');
+    w5.document.getElementById('loginButton').click();
+    await wait343(300);
+    check('V3.34.3 login via the button writes the remembered username to the device store', devicePrefs.get('rememberedUsername') === 'btn-user' && devicePrefs.get('rememberUsername') === '1');
+    check('V3.34.3 no device-pref error recorded during the login write', w5.desktopDB._devicePrefError() === null);
+    check('V3.34.3 login via the button completed (lock screen hidden)', !w5.document.getElementById('lockScreen').classList.contains('show'));
+    // Set the UI language to Chinese through the real setter for the restart check.
+    w5.eval(`setUiLang('zh')`); await wait343(60);
+    check('V3.34.3 device uiLang is zh before the restart', devicePrefs.get('uiLang') === 'zh');
+    // ITEM 2: separators — normalize module visibility to the defaults first.
+    await w5.eval(`(async()=>{await window.desktopDB.removePref('hiddenModules');applyModuleVisibilityV314()})()`); await wait343(60);
+    const sepInfo343 = (win) => win.eval(`(()=>{const host=document.querySelector('.nav-scroll3341');if(!host)return null;const kids=[...host.children];const vis=k=>k.style.display!=='none';const seps=kids.filter(k=>k.classList&&k.classList.contains('nav-sep3341'));const ins=kids.find(k=>k.dataset&&k.dataset.view==='insights');const set=kids.find(k=>k.dataset&&k.dataset.view==='settings');let between=0;if(ins&&set){let seen=false;for(const k of kids){if(k===ins){seen=true;continue}if(k===set)break;if(seen&&k.classList&&k.classList.contains('nav-sep3341')&&vis(k))between++}}return {total:seps.filter(vis).length,between}})()`);
+    let si343 = sepInfo343(w5);
+    check('V3.34.3 exactly one visible separator between 数据洞察 and 个性化设置 (optional group hidden)', !!si343 && si343.between === 1);
+    check('V3.34.3 two visible separators in the default sidebar', !!si343 && si343.total === 2);
+    await w5.eval(`(async()=>{await window.desktopDB.setPref('hiddenModules','[]');applyModuleVisibilityV314()})()`); await wait343(60);
+    si343 = sepInfo343(w5);
+    check('V3.34.3 three visible separators when the optional group is shown', !!si343 && si343.total === 3 && si343.between === 2);
+    await w5.eval(`(async()=>{await window.desktopDB.removePref('hiddenModules');applyModuleVisibilityV314()})()`); await wait343(60);
+    si343 = sepInfo343(w5);
+    check('V3.34.3 separators collapse again when the group is hidden again', !!si343 && si343.total === 2 && si343.between === 1);
+    // ITEM 4 (first-render path): a freshly created archived-tasks card and
+    // status filter take the CURRENT language at creation, in both modes.
+    w5.eval(`(()=>{const c=document.getElementById('archivedTasksCard3341');if(c)c.remove();const s=document.getElementById('clientStatusFilter3341');if(s)s.remove();window.__clientStatusFilter3341=''})()`);
+    w5.eval(`setUiLang('en')`); await wait343(60);
+    w5.eval(`renderClients();renderArchivedTasks3341()`);
+    check('V3.34.3 ITEM4 first render in EN: archived card title + filter options are English', w5.eval(`(()=>{const c=document.getElementById('archivedTasksCard3341');const s=document.getElementById('clientStatusFilter3341');return !!c&&c.querySelector('h3').textContent==='Archived tasks'&&!!s&&s.options[0].textContent==='All statuses'})()`));
+    w5.eval(`setUiLang('zh')`); await wait343(60);
+    w5.eval(`(()=>{const c=document.getElementById('archivedTasksCard3341');if(c)c.remove();const s=document.getElementById('clientStatusFilter3341');if(s)s.remove()})()`);
+    w5.eval(`renderClients();renderArchivedTasks3341()`);
+    check('V3.34.3 ITEM4 first render in ZH: archived card title + filter options are Chinese', w5.eval(`(()=>{const c=document.getElementById('archivedTasksCard3341');const s=document.getElementById('clientStatusFilter3341');return !!c&&c.querySelector('h3').textContent==='已归档任务'&&!!s&&s.options[0].textContent==='全部状态'})()`));
+    // ITEM 3: drag binding present after login; persist a custom order via
+    // the same saver the drop handler calls.
+    check('V3.34.3 nav drag is bound after login', w5.eval(`(()=>{const b=document.querySelector('.nav-scroll3341 > button[data-view="tasks"]');return !!b&&b.getAttribute('data-dnd343')==='1'})()`));
+    w5.eval(`(()=>{const fav=document.getElementById('favNav');if(fav)fav.innerHTML='';const host=document.querySelector('.nav-scroll3341');const t=host.querySelector('button[data-view="tasks"]');const first=host.querySelector('button[data-view]');host.insertBefore(t,first);saveNavOrderV314()})()`);
+    await w5.desktopDB.flush(); await wait343(60);
+    const storedOrder343 = JSON.parse(prefs.get('navOrder') || '[]');
+    check('V3.34.3 custom nav order persisted to the workspace store', storedOrder343.indexOf('tasks') > -1 && storedOrder343.indexOf('tasks') < storedOrder343.indexOf('dashboard'));
+    // RESTART: only the stores survive (device file + workspace disk state).
+    user = null;
+    const dom6 = mkWin343();
+    const w6 = dom6.window;
+    await wait343(200);
+    check('V3.34.3 cold start: remembered username prefilled from the device store', w6.document.getElementById('loginUsername').value === 'btn-user');
+    check('V3.34.3 cold start: remember switch restored on', w6.document.getElementById('rememberUserSw3341').getAttribute('aria-checked') === 'true');
+    check('V3.34.3 cold start: login screen renders in the stored language', w6.eval(`i18nState.lang`) === 'zh');
+    w6.document.getElementById('unlockPassword').value = 'test-password-123';
+    w6.document.getElementById('loginButton').click();
+    await wait343(400);
+    check('V3.34.3 stored nav order applied at startup after the restart', w6.eval(`(()=>{const host=document.querySelector('.nav-scroll3341');const first=host&&host.querySelector(':scope > button[data-view]');return first&&first.dataset.view})()`) === 'tasks');
+    w6.eval(`document.querySelector('.nav-scroll3341 > button[data-view="clients"]').click()`); await wait343(60);
+    check('V3.34.3 nav click still navigates with drag bound', w6.document.getElementById('clients').classList.contains('active'));
+    dom6.window.close();
+    dom5.window.close();
+  } catch (e) { console.error('V343 TEST ERROR', e); check('V3.34.3 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

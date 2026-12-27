@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.2</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.34.3</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -836,13 +836,28 @@ tbody tr{transition:background .12s ease}
   // back at cold start. Non-sensitive values only (never a password).
   const devicePrefCache = new Map();
   let deviceHydratePromise = null;
+  // V3.34.3: device-pref failures used to be swallowed silently, which
+  // made the remember-username chain impossible to diagnose from the
+  // page. The last failure is now recorded on window.__devicePrefError
+  // (and via desktopDB._devicePrefError()) so tests — and support — can
+  // see it. Cleared by the next successful device-pref operation.
+  let devicePrefError = null;
+  const noteDeviceError = (e) => { devicePrefError = String((e && e.message) || e || 'unknown'); try { window.__devicePrefError = devicePrefError; } catch (_) {} };
+  const clearDeviceError = () => { devicePrefError = null; try { window.__devicePrefError = null; } catch (_) {} };
   const hydrateDevice = () => {
     if (!deviceHydratePromise) {
       deviceHydratePromise = (async () => {
         try {
           const all = await invoke('dev_list_prefs');
           if (all && typeof all === 'object') Object.entries(all).forEach(([k, v]) => devicePrefCache.set(k, v));
-        } catch (_) {}
+          clearDeviceError();
+        } catch (e) {
+          // V3.34.3: never cache a failed hydration for the whole
+          // session — the next caller (boot, initAuth, lock screen)
+          // retries the read instead of trusting an empty cache.
+          deviceHydratePromise = null;
+          noteDeviceError(e);
+        }
       })();
     }
     return deviceHydratePromise;
@@ -887,12 +902,13 @@ tbody tr{transition:background .12s ease}
     setDevicePref(key, val) {
       const value = String(val);
       devicePrefCache.set(key, value);
-      return queueWrite(() => invoke('dev_set_pref', { key, val: value })).catch(reportWriteError);
+      return queueWrite(() => invoke('dev_set_pref', { key, val: value })).then((r) => { clearDeviceError(); return r; }).catch((e) => { noteDeviceError(e); reportWriteError(e); });
     },
     removeDevicePref(key) {
       devicePrefCache.delete(key);
-      return queueWrite(() => invoke('dev_remove_pref', { key })).catch(reportWriteError);
+      return queueWrite(() => invoke('dev_remove_pref', { key })).then((r) => { clearDeviceError(); return r; }).catch((e) => { noteDeviceError(e); reportWriteError(e); });
     },
+    _devicePrefError() { return devicePrefError; },
     async _hydrateDevice() { return hydrateDevice(); },
     async info() { await writeQueue; return invoke('db_info'); },
     async backup() { await writeQueue; return invoke('db_backup'); },
@@ -5904,6 +5920,180 @@ async function bootDevicePrefs342(){
  }catch(e){}
 }
 var __boot342Promise=bootDevicePrefs342();
+</script>
+<style>
+.nav-scroll3341>button[data-view]{cursor:grab}
+nav button.dragging{opacity:.45}
+</style>
+<script>
+/* ================= V3.34.3 ================= */
+function el343(id){return document.getElementById(id)}
+
+/* ---- item 1: remember-username — repair the write hook and move the
+        read/apply step into the login-form render path ----
+   Why V3.34.2 still failed on the real machine: the device store itself
+   was fine, but the WRITE never happened on the normal login route.
+   The V3.34.1 block replaced the global unlockWorkspace with a wrapper
+   that calls applyRememberLogin3341 after sign-in — yet the login
+   button's click listener was registered in the main script (line
+   ~1831) BEFORE the tail blocks run, so it captured the ORIGINAL
+   unlockWorkspace function object. Clicking 登录 therefore bypassed
+   the wrapper entirely; only pressing Enter in the password field
+   (an inline handler that resolves the global by name at call time)
+   ever reached it. Tim clicks the button, so nothing was ever written
+   to device-prefs.json and the cold-start prefill had nothing to read.
+   Fixes:
+   1) The remember-write now also hangs off afterLogin, which
+      unlockWorkspace invokes BY NAME — every login route (button,
+      Enter, any future route) passes through it.
+   2) applyRememberLogin343 is a guarded version of the 3341 writer:
+      it never writes or clears anything when the login form was not
+      actually used (empty username field), so a session-restore call
+      of afterLogin cannot wipe the stored username.
+   3) The read side (applyLoginPrefs343) runs inside the login-form
+      render path — initAuth and lockWorkspace — idempotently, not
+      only once at boot: hydrate (with retry, see the shim), apply the
+      stored language, restore the switch, prefill the username. */
+async function applyRememberLogin343(){
+ try{
+  if(!window.desktopDB)return;
+  var lu=el343('loginUsername');
+  var name=lu?String(lu.value||'').trim():'';
+  if(!name)return;
+  var b=el343('rememberUserSw3341');
+  var on=b&&b.getAttribute('aria-checked')==='true';
+  if(on){
+   if(desktopDB.setDevicePref){await desktopDB.setDevicePref('rememberedUsername',name);await desktopDB.setDevicePref('rememberUsername','1')}
+   try{await desktopDB.setPref('rememberedUsername',name);await desktopDB.setPref('rememberUsername','1')}catch(e){}
+  }else{
+   if(desktopDB.removeDevicePref){await desktopDB.removeDevicePref('rememberedUsername');await desktopDB.removeDevicePref('rememberUsername')}
+   try{await desktopDB.removePref('rememberedUsername');await desktopDB.removePref('rememberUsername')}catch(e){}
+  }
+ }catch(e){}
+}
+applyRememberLogin3341=applyRememberLogin343;
+async function applyLoginPrefs343(){
+ try{
+  if(!window.desktopDB||!desktopDB._hydrateDevice)return;
+  await desktopDB._hydrateDevice();
+  var lang=desktopDB.getDevicePref?desktopDB.getDevicePref('uiLang'):null;
+  if((lang==='zh'||lang==='en')&&typeof i18nState!=='undefined'&&i18nState.lang!==lang)setUiLang(lang,true);
+  if(typeof relabelLang342==='function')relabelLang342();
+  if(typeof initRemember3341==='function')await initRemember3341();
+ }catch(e){}
+}
+if(typeof initAuth==='function'){var _ia343=initAuth;initAuth=async function(){await _ia343();applyLoginPrefs343()}}
+if(typeof lockWorkspace==='function'){var _lw343=lockWorkspace;lockWorkspace=async function(){await _lw343();applyLoginPrefs343()}}
+applyLoginPrefs343();
+
+/* ---- item 2: exactly one divider line per sidebar group boundary ----
+   The flat nav has three .nav-sep3341 lines for four groups. When a
+   whole group is hidden by the module manager (the optional group is
+   hidden by default), the two lines around it become neighbours and
+   both render — the CSS sibling rule cannot collapse them because the
+   hidden buttons are still DOM siblings between the lines. Rule: a
+   line is shown only when a visible nav button exists on both sides
+   of it, and only the first line of any run of lines shows. */
+function fixNavSeps343(){
+ try{
+  var host=document.querySelector('.nav-scroll3341')||document.querySelector('nav');
+  if(!host)return;
+  var kids=[].slice.call(host.children);
+  var isSep=function(k){return k.classList&&k.classList.contains('nav-sep3341')};
+  var isVis=function(k){return k.tagName==='BUTTON'&&k.getAttribute('data-view')&&k.style.display!=='none'};
+  var seq=kids.filter(function(k){return isSep(k)||isVis(k)});
+  var show=new Set();
+  var prevSep=true;
+  seq.forEach(function(k,i){
+   if(!isSep(k)){prevSep=false;return}
+   var later=false;
+   for(var j=i+1;j<seq.length;j++){if(!isSep(seq[j])){later=true;break}}
+   if(later&&!prevSep)show.add(k);
+   prevSep=true;
+  });
+  kids.forEach(function(k){if(isSep(k))k.style.display=show.has(k)?'':'none'});
+ }catch(e){}
+}
+if(typeof applyModuleVisibilityV314==='function'){var _amv343=applyModuleVisibilityV314;applyModuleVisibilityV314=function(){_amv343();fixNavSeps343()}}
+
+/* ---- item 3: sidebar drag-and-drop reorder, restored ----
+   The V3.14 implementation bound its pointer drag to
+   'nav>button[data-view]' and applied the saved order once at parse
+   time — before sign-in, when the pref store is still sealed, and
+   before the V3.34.1 sticky wrapper moved the buttons into
+   .nav-scroll3341, so the startup application never matched anything.
+   This version applies the order in the afterLogin chain (store
+   unsealed, sidebar built) and binds the drag against each button's
+   live parent. The order lives in the workspace pref 'navOrder' —
+   the same store as 'hiddenModules': it is only ever read after
+   sign-in, when that store is open, and it is per-workspace like the
+   module visibility it sits next to. Buttons sort among the existing
+   button slots (divider lines keep their places); ids missing from
+   the stored order (modules added by later versions) keep their
+   default relative order after the stored ones. */
+function applyNavOrder343(){
+ try{
+  var host=document.querySelector('.nav-scroll3341')||document.querySelector('nav');
+  if(!host||!window.desktopDB)return;
+  var ord=[];
+  try{ord=JSON.parse(desktopDB.getPref('navOrder')||'[]')}catch(e){}
+  if(!Array.isArray(ord)||!ord.length)return;
+  var kids=[].slice.call(host.children);
+  var isBtn=function(k){return k.tagName==='BUTTON'&&k.getAttribute('data-view')};
+  var btns=kids.filter(isBtn);
+  var defIdx={};
+  btns.forEach(function(b,i){defIdx[b.getAttribute('data-view')]=i});
+  var sorted=btns.slice().sort(function(a,b){
+   var ia=ord.indexOf(a.getAttribute('data-view')),ib=ord.indexOf(b.getAttribute('data-view'));
+   var ka=ia<0?10000+defIdx[a.getAttribute('data-view')]:ia;
+   var kb=ib<0?10000+defIdx[b.getAttribute('data-view')]:ib;
+   return ka-kb;
+  });
+  var bi=0;
+  kids.forEach(function(k){host.appendChild(isBtn(k)?sorted[bi++]:k)});
+ }catch(e){}
+}
+function enableNavDnd343(){
+ try{
+  var host=document.querySelector('.nav-scroll3341')||document.querySelector('nav');
+  if(!host)return;
+  [].slice.call(host.querySelectorAll(':scope > button[data-view]')).forEach(function(b){
+   if(b.getAttribute('data-dnd343'))return;
+   b.setAttribute('data-dnd343','1');
+   b.addEventListener('pointerdown',function(e){
+    if(e.button!==0)return;
+    var parent=b.parentElement;
+    if(!parent)return;
+    var startY=e.clientY,moved=false;
+    var onMove=function(ev){
+     if(!moved&&Math.abs(ev.clientY-startY)>6){moved=true;b.classList.add('dragging');b.style.touchAction='none'}
+     if(!moved)return;
+     var sibs=[].slice.call(parent.querySelectorAll(':scope > button[data-view]')).filter(function(s){return s!==b&&s.style.display!=='none'});
+     for(var i=0;i<sibs.length;i++){
+      var r=sibs[i].getBoundingClientRect();
+      if(ev.clientY<r.top+r.height/2){parent.insertBefore(b,sibs[i]);return}
+      if(i===sibs.length-1)parent.appendChild(b);
+     }
+    };
+    var onUp=function(){
+     window.removeEventListener('pointermove',onMove);
+     window.removeEventListener('pointerup',onUp);
+     if(moved){
+      b.classList.remove('dragging');b.style.touchAction='';
+      try{saveNavOrderV314()}catch(err){}
+      fixNavSeps343();
+      window.__suppressNavClick=Date.now();
+     }
+    };
+    window.addEventListener('pointermove',onMove);
+    window.addEventListener('pointerup',onUp);
+   });
+  });
+ }catch(e){}
+}
+function nav343Init(){applyNavOrder343();enableNavDnd343();fixNavSeps343()}
+if(typeof afterLogin==='function'){var _al343=afterLogin;afterLogin=async function(){await _al343();await applyRememberLogin343();nav343Init();setTimeout(nav343Init,150)}}
+setTimeout(fixNavSeps343,850);
 </script>
 </body>
 </html>
