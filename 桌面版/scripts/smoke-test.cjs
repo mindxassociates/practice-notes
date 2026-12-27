@@ -1979,6 +1979,15 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.33 measure graph card renders an SVG trend', w.eval(`(()=>{const c=db.clients[0];if(!c)return false;(db.assessments=db.assessments||[]).push({id:'ag333a',clientId:c.id,scale:'AUDIT',date:'2026-11-01',total:5,severity:'低风险',answers:[]},{id:'ag333b',clientId:c.id,scale:'AUDIT',date:'2026-12-01',total:12,severity:'危险使用',answers:[]});viewClient(c.id);const card=document.getElementById('measureGraphCard333');return !!card&&!!card.querySelector('svg')&&/AUDIT/.test(card.textContent)})()`));
   } catch (e) { console.error('V333 TEST ERROR', e); check('V3.33.0 block completed without exception', false); }
 
+  // ---------- V3.33.2: currency symbol setting (¥ default / $) ----------
+  try {
+    check('V3.33.2 default currency is ¥ (curSym + money)', w.eval(`curSym()==='¥'&&money(300)==='¥300.00'&&money(0)==='¥0.00'`));
+    check('V3.33.2 currency select appears in Settings set to ¥', w.eval(`(()=>{renderSettings();const s=document.getElementById('curSymSel3332');return !!s&&s.value==='¥'&&[...s.options].map(o=>o.value).join(',')==='¥,$'})()`));
+    check('V3.33.2 switching to $ updates money, bill-new headers, built-once labels and static labels', w.eval(`(()=>{setCurrencySym3332('$');if(!(curSym()==='$'&&money(300)==='$300.00'&&db.settings.currencySym==='$'))return false;openBillNew328('cC29');const bn=document.getElementById('bnLines328');if(!bn||!bn.textContent.includes('收费（$）')||bn.textContent.includes('（¥）'))return false;const lf=document.getElementById('lateFeeCard331');if(!lf||!lf.textContent.includes('迟到取消收费（$）'))return false;const cf=document.getElementById('cFee');if(!cf||!cf.previousElementSibling.textContent.includes('（$）'))return false;const bp=document.getElementById('billPayDialog328');if(!bp||!bp.textContent.includes('金额（$）'))return false;return true})()`));
+    check('V3.33.2 EN translations follow the $ symbol (dictionary + pattern twins)', w.eval(`(()=>{setUiLang('en');return trStr('金额（$）')==='Amount ($)'&&trStr('收费（$）')==='Billed ($)'&&trStr('待收 $300')==='Due $300'&&trStr('货币符号')==='Currency symbol'})()`));
+    check('V3.33.2 switching back to ¥ restores amounts and persists in settings', w.eval(`(()=>{setUiLang('zh');setCurrencySym3332('¥');const s=document.getElementById('curSymSel3332');return curSym()==='¥'&&money(300)==='¥300.00'&&db.settings.currencySym==='¥'&&!!s&&s.value==='¥'})()`));
+  } catch (e) { console.error('V3332 TEST ERROR', e); check('V3.33.2 currency block completed without exception', false); }
+
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
   process.exit(failed.length ? 1 : 0);
