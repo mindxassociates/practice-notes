@@ -1573,12 +1573,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.37.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.38.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.37.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.38.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2623,6 +2623,80 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`(()=>{ db.settings.toolName='执业笔记'; renderAllFull(); })()`);
     check('V3.37.0 renderAllFull() full pass restores the title', w.eval(`document.getElementById('appTitle').textContent`) === '执业笔记');
   } catch (e) { console.error('V337 TEST ERROR', e); check('V3.37.0 block completed without exception', false); }
+
+  /* ---------- V3.38.0: Insights billing reports (db.bills, cloud v126 spec) + onboarding tour ---------- */
+  try {
+    // --- Part A: seed bills through the real bill / payment paths ---
+    w.eval(`db.clients.push({id:'cA38',name:'报表来访者甲',status:'进行中',caseType:'个人咨询',defaultFee:'300',tags:[],memberIds:[],checklist:{},plan:{}});db.clients.push({id:'cB38',name:'报表来访者乙',status:'进行中',caseType:'个人咨询',defaultFee:'200',tags:[],memberIds:[],checklist:{},plan:{}});['2026-12-01','2026-12-08'].forEach((d,i)=>db.sessions.push({id:'sA38_'+i,clientId:'cA38',date:d,duration:'45',mode:'视频',recordMode:'详细',focus:'',updates:'',work:'',response:'',plan:'',next:'',createdAt:d+'T10:00:00'}));db.sessions.push({id:'sB38_0',clientId:'cB38',date:'2026-12-03',duration:'45',mode:'视频',recordMode:'详细',focus:'',updates:'',work:'',response:'',plan:'',next:'',createdAt:'2026-12-03T10:00:00'});db.bills=[];save()`);
+    // Bill A1: 300 self-pay, open, not overdue
+    w.eval(`openBillNew328('cA38')`); await tick();
+    w.eval(`document.querySelectorAll('#bnLines328 .bn-check').forEach(c=>{c.checked=c.dataset.sid==='sA38_0'});createBill328()`); await tick();
+    // Bill A2: 300 billed / 100 client share; insurance pays 150 + write-off 50 (real per-line path)
+    w.eval(`openBillNew328('cA38')`); await tick();
+    w.eval(`document.querySelectorAll('#bnLines328 .bn-check').forEach(c=>{c.checked=c.dataset.sid==='sA38_1'});document.querySelector('#bnLines328 .bn-due[data-sid="sA38_1"]').value='100';createBill328()`); await tick();
+    const billA2 = w.eval(`db.bills[1].id`);
+    w.eval(`openBillDetail328('${billA2}');openBillPay328('保险')`); await tick();
+    w.eval(`(()=>{const lid=db.bills[1].lines[0].id;document.querySelector('.ip-paid[data-lid="'+lid+'"]').value='150';document.querySelector('.ip-wo[data-lid="'+lid+'"]').value='50'})();saveInsPay329()`); await tick();
+    // Fixture adjustment (established seeding style): make A2 overdue
+    w.eval(`(()=>{const b=db.bills.find(x=>x.id==='${billA2}');b.dueDate='2020-01-01';billSync328(b);save()})()`); await tick();
+    // Bill B1: 200 self-pay, fully paid by client through the real payment path -> complete
+    w.eval(`openBillNew328('cB38')`); await tick();
+    w.eval(`document.querySelectorAll('#bnLines328 .bn-check').forEach(c=>{c.checked=c.dataset.sid==='sB38_0'});createBill328()`); await tick();
+    const billB1 = w.eval(`db.bills[2].id`);
+    w.eval(`openBillDetail328('${billB1}');openBillPay328('来访者');bpAmount328.value='200';saveBillPay328()`); await tick();
+    check('V3.38 seed bills in known states (open 300 / open overdue / complete)', w.eval(`db.bills.length===3&&db.bills[0].status==='未结清'&&db.bills[1].status==='未结清'&&db.bills[2].status==='已结清'`));
+    w.eval(`__brPeriod338='all';showView('insights');setInsTab('reports')`); await tick();
+    check('V3.38 billing reports card renders inside Insights > Reports', !!w.document.getElementById('billReports338') && w.document.getElementById('billReports338').textContent.includes('待收来访者余额'));
+    check('V3.38 outstanding groups by client with cloud totals (A: total 600 / client 400 / ins 0 / balance 400 / past due 100)', w.eval(`(()=>{const d=billReports338();const o=d.outstanding[0];return d.outstanding.length===1&&o.clientId==='cA38'&&o.openBills===2&&o.total===600&&o.clientBalance===400&&o.insBalance===0&&o.balance===400&&o.pastDue===100&&o.oldestDue==='2020-01-01'&&d.outTotals.total===600&&d.outTotals.client===400&&d.outTotals.pastDue===100})()`));
+    check('V3.38 payments report rows + totals (client 200 / ins 150 / credit 0 / write-off 50 / total 350)', w.eval(`(()=>{const d=billReports338();return d.payments.length===2&&d.payTotals.client===200&&d.payTotals.ins===150&&d.payTotals.credit===0&&d.payTotals.writeOff===50&&d.payTotals.total===350})()`));
+    check('V3.38 bill status summary counts (open 2 bal 400 / complete 1 total 200)', w.eval(`(()=>{const d=billReports338();return d.billStatus.length===3&&d.statusSummary['未结清'].count===2&&d.statusSummary['未结清'].balance===400&&d.statusSummary['已结清'].count===1&&d.statusSummary['已结清'].total===200})()`));
+    check('V3.38 reports render amounts via money() (workspace currency)', w.document.getElementById('brOutTable338').textContent.includes('¥600.00') && w.document.getElementById('brOutTable338').textContent.includes('¥400.00'));
+    w.eval(`brSetStatus338('已结清')`); await tick();
+    check('V3.38 bill status filter narrows the status table to complete bills', w.eval(`document.querySelectorAll('#brStatusTable338 tr').length===2&&document.getElementById('brStatusTable338').textContent.includes('报表来访者乙')`));
+    w.eval(`brSetStatus338('')`); await tick();
+    // Reports refresh after a payment through the real payment path, via the V3.37 dirty layer
+    w.eval(`showView('finance')`); await tick();
+    check('V3.38 insights clean after the reports rendered', w.eval(`__dirtyProbe337.isViewDirty('insights')`) === false);
+    const billA1 = w.eval(`db.bills[0].id`);
+    w.eval(`openBillDetail328('${billA1}');openBillPay328('来访者');bpAmount328.value='300';saveBillPay328()`); await tick();
+    check('V3.38 paying a bill from Finance marks Insights dirty', w.eval(`__dirtyProbe337.isViewDirty('insights')`) === true);
+    const brCountBefore338 = w.eval(`__renderStats337.counts.renderBillReports338||0`);
+    w.eval(`showView('insights')`); await tick();
+    check('V3.38 reports show the payment on arrival (outstanding now total 300 / balance 100 / past due 100)', w.eval(`(()=>{const d=billReports338();return d.outstanding.length===1&&d.outstanding[0].total===300&&d.outstanding[0].balance===100&&d.outTotals.pastDue===100})()`) && w.document.getElementById('brOutTable338').textContent.includes('¥300.00'));
+    check('V3.38 dirty arrival re-rendered the reports exactly once', w.eval(`__renderStats337.counts.renderBillReports338||0`) === brCountBefore338 + 1);
+    w.eval(`showView('dashboard');showView('insights')`); await tick();
+    check('V3.38 clean revisit does not re-render the reports', w.eval(`__renderStats337.counts.renderBillReports338||0`) === brCountBefore338 + 1);
+    w.eval(`db.bills=[];db.credits=[];db.clients=db.clients.filter(c=>c.id!=='cA38'&&c.id!=='cB38');db.sessions=db.sessions.filter(s=>s.clientId!=='cA38'&&s.clientId!=='cB38');save()`); await tick();
+
+    // --- Part B: onboarding tour ---
+    w.eval(`if(document.getElementById('tour338'))tourEnd338('skipped');if(db.settings.tourSeen338)delete db.settings.tourSeen338.tester;save()`); await flush();
+    check('V3.38 tour does not auto-show on a workspace that already has data', w.eval(`maybeAutoTour338()===false&&!document.getElementById('tour338')`));
+    const snap338 = savedState();
+    w.eval(`db=blank();save()`); await flush();
+    check('V3.38 fresh workspace: tour offers on first entry (step 1 of 8, welcome copy)', w.eval(`maybeAutoTour338()===true&&!!document.getElementById('tour338')&&document.getElementById('tour338').textContent.includes('欢迎使用执业笔记')&&document.getElementById('tour338').textContent.includes('1 / 8')`));
+    w.eval(`[...document.querySelectorAll('#tour338 button')].find(b=>b.textContent.includes('先跳过')).click()`); await flush();
+    check('V3.38 skip at step 1 dismisses and persists per-user seen state via persistWorkspace', !w.document.getElementById('tour338') && !!(savedState().settings.tourSeen338 && savedState().settings.tourSeen338.tester === 'skipped'));
+    check('V3.38 skipped tour does not reappear on the next entry', w.eval(`maybeAutoTour338()===false&&!document.getElementById('tour338')`));
+    w.eval(`showView('settings')`); await tick();
+    check('V3.38 Settings carries the replay-tour card', !!w.document.getElementById('tourCard338'));
+    w.eval(`document.querySelector('#tourCard338 button').click()`);
+    check('V3.38 replay from Settings opens the tour again', !!w.document.getElementById('tour338'));
+    w.eval(`for(let i=0;i<7;i++)tourNext338()`);
+    check('V3.38 tour walks to step 8 of 8', w.eval(`document.getElementById('tour338').textContent.includes('8 / 8')`));
+    w.eval(`tourPrev338()`);
+    check('V3.38 billing step (7/8) states the records-only boundary', w.eval(`document.getElementById('tour338').textContent.includes('7 / 8')&&document.getElementById('tour338').textContent.includes('只记账，不实际收款、不提交理赔')`));
+    w.eval(`tourNext338();[...document.querySelectorAll('#tour338 button')].find(b=>b.textContent.trim()==='完成').click()`); await flush();
+    check('V3.38 finishing the tour dismisses it and records done', !w.document.getElementById('tour338') && savedState().settings.tourSeen338.tester === 'done');
+    check('V3.38 finished tour does not reappear on the next entry', w.eval(`maybeAutoTour338()===false`));
+    w.eval(`setUiLang('en')`); await tick();
+    w.eval(`startTour338()`);
+    check('V3.38 tour renders English in EN mode', w.eval(`document.getElementById('tour338').textContent.includes('Welcome to Practice Notes')`));
+    w.eval(`setUiLang('zh')`); await tick();
+    w.document.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await tick();
+    check('V3.38 Esc dismisses the tour and the underlying view stays usable', !w.document.getElementById('tour338') && (() => { w.eval(`showView('clients')`); return w.eval(`document.getElementById('clients').classList.contains('active')`); })());
+    w.eval(`db=${JSON.stringify(snap338)};save()`); await flush();
+  } catch (e) { console.error('V338 TEST ERROR', e); check('V3.38.0 block completed without exception', false); }
+
 
   /* ---------- V3.36.0: UI polish batch 2 — calendar gestures (6), search convergence (7), scroll memory (9), settings nav (10), forms empty categories (11), emptyState unification (12), table pack (14), calendar overflow CSS (15), keyboard shortcuts ---------- */
   try {

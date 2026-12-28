@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.37.0</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.38.0</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -6910,5 +6910,198 @@ try{if(window.desktopDB&&typeof window.desktopDB.setState==='function'){var _ss3
 /* Probe / debugging surface for the smoke suite. */
 window.__dirtyProbe337={isViewDirty:function(v){var eff=(v==='goals')?'tasks':((v==='quicknotes'||v==='supervision')?'dashboard':v);var fns=VIEW_RENDERERS337[eff]||[];return fns.some(function(fn){return __dirty337.has(fn)})},markAll:markAllDirty337,stats:__renderStats337};
 </script>
+<style>
+.tourHl338{outline:3px solid var(--accent,#4A778B)!important;outline-offset:2px;border-radius:8px;animation:tourPulse338 1.6s ease-in-out infinite}
+@keyframes tourPulse338{0%,100%{outline-color:rgba(74,119,139,.95)}50%{outline-color:rgba(74,119,139,.35)}}
+</style>
+<script>
+/* ================= V3.38.0 =================
+ * Part A: Insights billing reports computed from db.bills, following the
+ * cloud app's Insights > Billing tab (getBillingReports / insRenderBilling,
+ * cloud v126): Outstanding Client Balances is a CURRENT snapshot of open
+ * bills (the period does not scope it); Payments and Bill Status are
+ * period-bound (payment date / bill creation date). All figures come from
+ * billTotals328 — the same live math as the billing views; db.finance is
+ * never read here (the two ledgers stay separate). The desktop is
+ * single-provider, so the cloud's Provider column is omitted.
+ * Part B: onboarding bubble tour per onboarding-tour-proposal-2026-12-26
+ * (8 steps; the billing step states the records-only boundary). Seen state
+ * is per username inside db.settings.tourSeen338, written through
+ * persistWorkspace — not browser storage, not device prefs. */
+function L338(zh,en){try{return (typeof i18nState!=='undefined'&&i18nState&&i18nState.lang==='en')?en:zh}catch(e){return zh}}
+
+/* ---------- Part A: billing reports (db.bills only) ---------- */
+var __brPeriod338='month',__brStatus338='';
+function brRange338(){if(__brPeriod338==='all')return{start:'0000-01-01',end:'9999-12-31'};var R=insRangeV310(__brPeriod338);return{start:R.start,end:R.end}}
+function brStatus338(s){return s==='未结清'?L338('未结清','Open'):s==='已结清'?L338('已结清','Complete'):s==='已取消'?L338('已取消','Cancelled'):String(s||'')}
+function brKind338(k){return k==='来访者'?L338('来访者付款','Client payment'):k==='保险'?L338('保险付款','Insurance payment'):k==='信用额'?L338('信用额','Credit'):String(k||'')}
+function brResp338(r){return r==='自费'?L338('自费','Self-pay'):r==='保险'?L338('保险','Insurance'):(r||'—')}
+function billReports338(){
+  var range=brRange338(),today=todayLocal();
+  var byClient={},outTotals={total:0,client:0,ins:0,pastDue:0};
+  var payRows=[],payTotals={client:0,ins:0,credit:0,writeOff:0,total:0};
+  var statusRows=[],statusSummary={};
+  bills328().forEach(function(b){
+    if(b.status==='已取消')return;
+    var t=billTotals328(b);
+    (b.payments||[]).forEach(function(p){
+      if(p.voidedAt)return;
+      var d=String(p.date||'');if(d<range.start||d>=range.end)return;
+      var wo=0;if(p.kind==='保险'){(p.allocs||[]).forEach(function(a){wo+=Number(a.writeOff)||0})}
+      wo=round2_(wo);
+      payRows.push({date:d,no:b.no,clientId:b.clientId,kind:p.kind,method:p.kind==='信用额'?'':(p.method||''),amount:round2_(Number(p.amount)||0),writeOff:wo});
+      if(p.kind==='来访者')payTotals.client+=Number(p.amount)||0;else if(p.kind==='信用额')payTotals.credit+=Number(p.amount)||0;else payTotals.ins+=Number(p.amount)||0;
+      payTotals.writeOff+=wo;payTotals.total+=Number(p.amount)||0;
+    });
+    var pastDue=(b.status==='未结清'&&b.dueDate&&b.dueDate<today)?t.clientBalance:0;
+    if(b.status==='未结清'&&t.balance>0){
+      var oc=byClient[b.clientId];if(!oc){oc=byClient[b.clientId]={clientId:b.clientId,openBills:0,total:0,clientBalance:0,insBalance:0,balance:0,pastDue:0,oldestDue:''}}
+      oc.openBills++;oc.total=round2_(oc.total+t.total);oc.clientBalance=round2_(oc.clientBalance+t.clientBalance);oc.insBalance=round2_(oc.insBalance+t.insBalance);oc.balance=round2_(oc.balance+t.balance);oc.pastDue=round2_(oc.pastDue+pastDue);
+      if(b.dueDate&&(!oc.oldestDue||b.dueDate<oc.oldestDue))oc.oldestDue=b.dueDate;
+      outTotals.total=round2_(outTotals.total+t.total);outTotals.client=round2_(outTotals.client+t.clientBalance);outTotals.ins=round2_(outTotals.ins+t.insBalance);outTotals.pastDue=round2_(outTotals.pastDue+pastDue);
+    }
+    var cd=String(b.createdAt||'').slice(0,10);
+    if(cd>=range.start&&cd<range.end){
+      statusRows.push({no:b.no,clientId:b.clientId,responsibility:b.responsibility||'',status:b.status,createdAt:cd,createdFull:String(b.createdAt||''),dueDate:b.dueDate||'',pastDue:pastDue>0,total:t.total,paid:round2_(t.paidClient+t.paidIns),balance:t.balance});
+      var ss=statusSummary[b.status];if(!ss)ss=statusSummary[b.status]={count:0,total:0,balance:0};
+      ss.count++;ss.total=round2_(ss.total+t.total);ss.balance=round2_(ss.balance+t.balance);
+    }
+  });
+  var outstanding=Object.keys(byClient).map(function(k){return byClient[k]}).sort(function(a,b){return b.balance-a.balance});
+  payRows.sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:0)});
+  statusRows.sort(function(a,b){return a.createdFull<b.createdFull?1:(a.createdFull>b.createdFull?-1:(b.no-a.no))});
+  ['client','ins','credit','writeOff','total'].forEach(function(k){payTotals[k]=round2_(payTotals[k])});
+  return{outstanding:outstanding,outTotals:outTotals,payments:payRows,payTotals:payTotals,billStatus:statusRows,statusSummary:statusSummary,range:range};
+}
+function brNone338(){return '<p class="muted">'+L338('暂无记录。','No records.')+'</p>'}
+function brOutstandingTable338(d){
+  if(!d.outstanding.length)return brNone338();
+  return '<table id="brOutTable338"><tr><th>'+L338('来访者','Client')+'</th><th style="text-align:right">'+L338('未结清账单','Open bills')+'</th><th style="text-align:right">'+L338('总额','Total')+'</th><th style="text-align:right">'+L338('来访者余额','Client balance')+'</th><th style="text-align:right">'+L338('保险余额','Insurance balance')+'</th><th style="text-align:right">'+L338('余额','Balance')+'</th><th style="text-align:right">'+L338('已逾期','Past due')+'</th><th>'+L338('最早到期日','Oldest due date')+'</th></tr>'
+  +d.outstanding.map(function(o){return '<tr><td>'+esc(cn(o.clientId))+'</td><td style="text-align:right">'+o.openBills+'</td><td style="text-align:right">'+money(o.total)+'</td><td style="text-align:right">'+money(o.clientBalance)+'</td><td style="text-align:right">'+money(o.insBalance)+'</td><td style="text-align:right"><strong>'+money(o.balance)+'</strong></td><td style="text-align:right">'+(o.pastDue?'<span style="color:#b3261e">'+money(o.pastDue)+'</span>':money(0))+'</td><td>'+esc(o.oldestDue||'—')+'</td></tr>'}).join('')
+  +'<tr><td colspan="2" style="text-align:right"><strong>'+L338('合计','Total')+'</strong></td><td style="text-align:right"><strong>'+money(d.outTotals.total)+'</strong></td><td style="text-align:right"><strong>'+money(d.outTotals.client)+'</strong></td><td style="text-align:right"><strong>'+money(d.outTotals.ins)+'</strong></td><td style="text-align:right"><strong>'+money(round2_(d.outTotals.client+d.outTotals.ins))+'</strong></td><td style="text-align:right"><strong>'+money(d.outTotals.pastDue)+'</strong></td><td></td></tr></table>';
+}
+function brPaymentsTable338(d){
+  if(!d.payments.length)return brNone338();
+  return '<table id="brPayTable338"><tr><th>'+L338('日期','Date')+'</th><th>'+L338('来访者','Client')+'</th><th>'+L338('账单','Bill')+'</th><th>'+L338('类型','Type')+'</th><th>'+L338('方式','Method')+'</th><th style="text-align:right">'+L338('金额','Amount')+'</th><th style="text-align:right">'+L338('核销','Write-off')+'</th></tr>'
+  +d.payments.map(function(p){return '<tr><td>'+esc(p.date)+'</td><td>'+esc(cn(p.clientId))+'</td><td>#'+p.no+'</td><td>'+esc(brKind338(p.kind))+'</td><td>'+esc(p.method||'')+'</td><td style="text-align:right">'+money(p.amount)+'</td><td style="text-align:right">'+money(p.writeOff)+'</td></tr>'}).join('')
+  +'<tr><td colspan="5" style="text-align:right"><strong>'+L338('合计','Total')+'</strong></td><td style="text-align:right"><strong>'+money(d.payTotals.total)+'</strong></td><td style="text-align:right"><strong>'+money(d.payTotals.writeOff)+'</strong></td></tr></table>'
+  +'<p class="muted">'+L338('来访者付款','Client payments')+': '+money(d.payTotals.client)+' · '+L338('保险付款','Insurance payments')+': '+money(d.payTotals.ins)+' · '+L338('信用额','Credit')+': '+money(d.payTotals.credit)+'</p>';
+}
+function brStatusTable338(d,withFilter){
+  var rows=d.billStatus.filter(function(b){return !withFilter||!__brStatus338||b.status===__brStatus338});
+  if(!rows.length)return brNone338();
+  return '<table id="brStatusTable338"><tr><th>'+L338('账单','Bill')+'</th><th>'+L338('来访者','Client')+'</th><th>'+L338('责任方','Responsibility')+'</th><th>'+L338('状态','Status')+'</th><th>'+L338('创建日期','Created')+'</th><th>'+L338('到期日','Due date')+'</th><th style="text-align:right">'+L338('总额','Total')+'</th><th style="text-align:right">'+L338('已付','Paid')+'</th><th style="text-align:right">'+L338('余额','Balance')+'</th></tr>'
+  +rows.map(function(b){return '<tr><td>#'+b.no+'</td><td>'+esc(cn(b.clientId))+'</td><td>'+esc(brResp338(b.responsibility))+'</td><td>'+esc(brStatus338(b.status))+(b.pastDue?' <span class="pill warn">'+L338('已逾期','Past due')+'</span>':'')+'</td><td>'+esc(b.createdAt)+'</td><td>'+esc(b.dueDate||'—')+'</td><td style="text-align:right">'+money(b.total)+'</td><td style="text-align:right">'+money(b.paid)+'</td><td style="text-align:right"><strong>'+money(b.balance)+'</strong></td></tr>'}).join('')+'</table>';
+}
+function brSetPeriod338(v){__brPeriod338=v;renderBillReports338()}
+function brSetStatus338(v){__brStatus338=v;renderBillReports338()}
+function renderBillReports338(){
+  var host=document.getElementById('billReports338');if(!host)return;
+  try{__renderStats337.counts.renderBillReports338=(__renderStats337.counts.renderBillReports338||0)+1;__dirty337.delete('renderBillReports338')}catch(e){}
+  var d=billReports338();
+  var periods=[['month','本月','This month'],['last','上月','Last month'],['quarter','本季度','This quarter'],['ytd','今年以来','Year to date'],['d30','近 30 天','Last 30 days'],['all','全部时间','All time']];
+  var statuses=Object.keys(d.statusSummary).sort();
+  var html='<div class="row" style="margin:10px 0 4px"><label style="margin:0">'+L338('期间','Period')+' <select id="brPeriod338" onchange="brSetPeriod338(this.value)">'+periods.map(function(p){return '<option value="'+p[0]+'"'+(__brPeriod338===p[0]?' selected':'')+'>'+L338(p[1],p[2])+'</option>'}).join('')+'</select></label>'
+  +'<label style="margin:0">'+L338('状态','Status')+' <select id="brStatus338" onchange="brSetStatus338(this.value)"><option value="">'+L338('全部状态','All statuses')+'</option>'+statuses.map(function(s){return '<option value="'+esc(s)+'"'+(__brStatus338===s?' selected':'')+'>'+esc(brStatus338(s))+' ('+d.statusSummary[s].count+')</option>'}).join('')+'</select></label></div>'
+  +'<p class="muted" style="margin:4px 0 0">'+L338('以下报表只按账单（账单台账）计算，与收费记录台账分开。待收余额为当前快照，不受期间限制；收款记录与账单状态按所选期间统计。','These reports are computed from bills only, separately from the fee ledger. Outstanding balances are a current snapshot (not period-bound); Payments and Bill Status follow the selected period.')+'</p>'
+  +'<h3 style="margin:18px 0 6px">'+L338('待收来访者余额','Outstanding Client Balances')+'</h3>'+brOutstandingTable338(d)
+  +'<h3 style="margin:22px 0 6px">'+L338('收款记录','Payments')+'</h3>'+brPaymentsTable338(d)
+  +'<h3 style="margin:22px 0 6px">'+L338('账单状态','Bill Status')+'</h3>'+brStatusTable338(d,true);
+  host.innerHTML=html;
+}
+/* Register with the V3.37.0 dirty layer: a bill mutation (any persist /
+ * fingerprint change) marks the reports dirty; arriving at Insights with
+ * the Reports tab active re-renders them exactly once; a clean revisit
+ * does not re-render. */
+/* NOTE: renderBillReports338 is a tab sub-renderer (like renderInsReports,
+ * which is likewise unlisted): it is driven by renderInsights whenever the
+ * Reports tab is active, so it must NOT join VIEW_RENDERERS337 — listing it
+ * there would keep Insights permanently "dirty", since it only runs when
+ * its tab is open. It still counts its renders and clears its own flag. */
+try{if(ALL_RENDERERS337.indexOf('renderBillReports338')<0)ALL_RENDERERS337.push('renderBillReports338');__dirty337.add('renderBillReports338')}catch(e){}
+(function(){var _f=uiFp337;uiFp337=function(){var r=_f.apply(null,arguments);try{r+='|br:'+__brPeriod338+'/'+__brStatus338}catch(e){}return r}})();
+(function(){var _rir=renderInsReports;renderInsReports=function(){var r=_rir.apply(null,arguments);try{var host=document.getElementById('insReports');if(host&&!document.getElementById('billReportsCard338')){var card=document.createElement('div');card.className='card';card.id='billReportsCard338';card.style.marginTop='14px';card.innerHTML='<div class="between row"><h3 style="margin:0">'+L338('账单报表','Billing Reports')+'</h3></div><div id="billReports338"></div>';host.appendChild(card)}renderBillReports338()}catch(e){}return r}})();
+(function(){var _ri=renderInsights;renderInsights=function(){var r=_ri.apply(null,arguments);try{if(typeof insTab!=='undefined'&&insTab==='reports')renderInsReports()}catch(e){}return r}})();
+/* The three printable report pages now read bills too (same computation),
+ * replacing the old fee-ledger versions of these three kinds only. */
+(function(){var _or=openReportV310;openReportV310=function(kind){
+  if(kind==='balances'||kind==='payments'||kind==='billStatus'){
+    var d=billReports338(),title='',body='';
+    if(kind==='balances'){title=L338('未结清余额（按来访者）','Outstanding Balances (by Client)');body=brOutstandingTable338(d)}
+    else if(kind==='payments'){title=L338('收款记录','Payments');body=brPaymentsTable338(d)}
+    else{title=L338('账单状态','Bill Status');body=brStatusTable338(d,false)}
+    exportBody.innerHTML=docHeaderHtml(title)+body+docFooterHtml();showView('exportView');return;
+  }
+  return _or.apply(null,arguments)}})();
+
+/* ---------- Part B: onboarding tour (proposal 2026-12-26, 8 steps) ---------- */
+var TOUR_STEPS338=[
+ {a:null,t:['欢迎使用执业笔记','Welcome to Practice Notes'],b:['你的记录只保存在这台电脑上，加密存储，不联网、不上传。花一分钟，我带你看看主要功能。','Your records live only on this computer, encrypted — nothing is uploaded or sent online. Take a minute and let me show you the main features.']},
+ {a:'dashboard',t:['今日页','Today'],b:['每天打开先看这里：今天的会谈、待办、待收费用，一页看全。','Start here each day: today\u2019s sessions, to-dos and amounts due, all on one page.']},
+ {a:'clients',t:['来访者','Clients'],b:['点这里添加第一位来访者。点开任意一位来访者的档案，量表、表单、收费记录都集中在里面。','Add your first client here. Open any client\u2019s chart to find their measures, forms and billing records in one place.']},
+ {a:'calendar',t:['日历','Calendar'],b:['在这里排会谈时间。改期、取消、爽约都有现成的标记。','Schedule sessions here. Rescheduling, cancellations and no-shows all have ready-made markers.']},
+ {a:'sessions',t:['会谈记录','Session Notes'],b:['会谈结束后在这里写记录。有现成的记录模板，写完可以签名锁定，之后只能补充、不能改原文。','Write your notes here after each session. Templates are built in; once a note is signed and locked, it can only be appended to, never rewritten.']},
+ {a:'clients',t:['量表','Measures'],b:['内置 30 个自动计分量表（PHQ-9、GAD-7 等），在来访者档案里作答，分数和曲线自动生成。','Thirty auto-scored measures are built in (PHQ-9, GAD-7 and more). Complete them inside the client chart — scores and charts are generated for you.']},
+ {a:'finance',t:['收费','Billing'],b:['收费、账单、保险付款都在这里记账。可以按行记录保险付了多少、核销多少。注意：这里只记账，不实际收款、不提交理赔。','Record fees, bills and insurance payments here. You can track, line by line, how much insurance paid and how much was written off. Note: this is record-keeping only — it does not collect payments or submit claims.']},
+ {a:'lock',t:['锁定与备份','Locking & Backups'],b:['离开电脑时点右上角的锁，记录立刻上锁。记得定期在数据中心导出备份。最后一步——现在就添加你的第一位来访者吧。','When you step away, click the lock at the top right to lock your records right away. Remember to export a backup from the Data Center regularly. One last step — add your first client now.']}
+];
+var __tour338={open:false,step:0,anchor:null};
+function tourUser338(){try{return (currentAuthUser&&currentAuthUser.username)||''}catch(e){return ''}}
+function tourSeen338(){try{var m=(db.settings&&db.settings.tourSeen338)||{};return m[tourUser338()]||''}catch(e){return ''}}
+function tourMarkSeen338(v){try{db.settings=db.settings||{};var m=db.settings.tourSeen338||{};m[tourUser338()]=v;db.settings.tourSeen338=m;persistWorkspace('tour338')}catch(e){}}
+function tourAnchor338(key){
+  if(!key)return null;
+  if(key==='lock'){var bs=document.querySelectorAll('header button');for(var i=0;i<bs.length;i++){if((bs[i].getAttribute('onclick')||'').indexOf('lockWorkspace')>=0)return bs[i]}return null}
+  return document.querySelector('nav button[data-view="'+key+'"]');
+}
+function startTour338(){__tour338.open=true;__tour338.step=0;renderTour338()}
+function endTourDom338(clearState){var w=document.getElementById('tour338');if(w)w.remove();if(__tour338.anchor){__tour338.anchor.classList.remove('tourHl338');__tour338.anchor=null}if(clearState)__tour338.open=false}
+function renderTour338(){
+  endTourDom338(false);
+  var s=TOUR_STEPS338[__tour338.step];if(!s){__tour338.open=false;return}
+  var wrap=document.createElement('div');wrap.id='tour338';wrap.style.cssText='position:fixed;inset:0;z-index:3000;pointer-events:none';
+  var anchor=tourAnchor338(s.a),rect=null;
+  if(anchor){anchor.classList.add('tourHl338');__tour338.anchor=anchor;try{var r=anchor.getBoundingClientRect();if(r&&(r.width>0||r.height>0))rect=r}catch(e){}}
+  var first=__tour338.step===0,last=__tour338.step===TOUR_STEPS338.length-1,btns='';
+  if(first){btns='<button class="primary" onclick="tourNext338()">'+L338('开始看看','Take the tour')+'</button><button class="secondary" onclick="tourEnd338(\'skipped\')">'+L338('先跳过','Skip for now')+'</button>'}
+  else if(last){btns='<button class="secondary" onclick="tourPrev338()">'+L338('上一步','Back')+'</button><button class="primary" onclick="tourFinishAdd338()">'+L338('添加来访者','Add a client')+'</button><button class="secondary" onclick="tourEnd338(\'done\')">'+L338('完成','Done')+'</button>'}
+  else{btns='<button class="secondary" onclick="tourPrev338()">'+L338('上一步','Back')+'</button><button class="primary" onclick="tourNext338()">'+L338('下一步','Next')+'</button><button class="secondary" onclick="tourEnd338(\'skipped\')">'+L338('跳过','Skip')+'</button>'}
+  wrap.innerHTML='<div class="tourBubble338" role="dialog" aria-label="'+esc(L338('新手引导','Onboarding tour'))+'" style="pointer-events:auto;position:fixed;width:320px;max-width:calc(100vw - 24px);background:var(--card,#fff);color:var(--ink,#222);border:1px solid var(--line,#ddd);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:16px 18px">'
+  +'<div class="between row"><strong>'+esc(L338(s.t[0],s.t[1]))+'</strong><span class="muted">'+(__tour338.step+1)+' / '+TOUR_STEPS338.length+'</span></div>'
+  +'<p style="margin:10px 0 14px;line-height:1.65">'+esc(L338(s.b[0],s.b[1]))+'</p>'
+  +'<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap">'+btns+'</div></div>';
+  document.body.appendChild(wrap);
+  var bub=wrap.querySelector('.tourBubble338');
+  if(rect){var bw=320,bh=bub.offsetHeight||180;var left=Math.min(Math.max(8,rect.left),Math.max(8,window.innerWidth-bw-12));var top=rect.bottom+10;if(top+bh>window.innerHeight-8)top=Math.max(8,rect.top-bh-10);bub.style.left=left+'px';bub.style.top=top+'px'}
+  else{bub.style.left='50%';bub.style.top='50%';bub.style.transform='translate(-50%,-50%)'}
+}
+function tourNext338(){if(__tour338.step<TOUR_STEPS338.length-1){__tour338.step++;renderTour338()}else tourEnd338('done')}
+function tourPrev338(){if(__tour338.step>0){__tour338.step--;renderTour338()}}
+function tourEnd338(how){tourMarkSeen338(how==='done'?'done':'skipped');endTourDom338(true)}
+function tourFinishAdd338(){tourEnd338('done');try{showView('clients');openClient()}catch(e){}}
+function maybeAutoTour338(){try{if(!currentAuthUser)return false;if(tourSeen338())return false;var n=(db.clients||[]).length+(db.sessions||[]).length+(db.events||[]).length+(db.finance||[]).length+(db.bills||[]).length+(db.tasks||[]).length;if(n>0)return false;startTour338();return true}catch(e){return false}}
+document.addEventListener('keydown',function(e){if(__tour338.open&&e.key==='Escape'){e.preventDefault();tourEnd338('skipped')}},true);
+(function(){if(typeof afterLogin==='function'){var _al338=afterLogin;afterLogin=async function(){var r=await _al338.apply(null,arguments);setTimeout(function(){maybeAutoTour338()},800);return r}}})();
+(function(){if(typeof setUiLang==='function'){var _sl338=setUiLang;setUiLang=function(){var r=_sl338.apply(null,arguments);if(__tour338.open)renderTour338();return r}}})();
+/* Settings re-open entry (proposal: 个性化页面加「重看新手引导」按钮). */
+function ensureTourCard338(){try{var sec=document.getElementById('settings');if(!sec||document.getElementById('tourCard338'))return;var card=document.createElement('div');card.className='card';card.id='tourCard338';card.innerHTML='<div class="between row"><div><h3 style="margin:0">'+L338('新手引导','Onboarding Tour')+'</h3><p class="muted" style="margin:6px 0 0">'+L338('一分钟看完主要功能：今日页、来访者、日历、记录、量表、收费与锁定备份。','A one-minute tour of the main features: Today, Clients, Calendar, Notes, Measures, Billing, locking and backups.')+'</p></div><button class="secondary" onclick="startTour338()">'+L338('重看新手引导','Replay the onboarding tour')+'</button></div>';var tabs=document.getElementById('settingsTabs');if(tabs&&tabs.parentElement)tabs.parentElement.insertBefore(card,tabs.nextSibling);else sec.appendChild(card)}catch(e){}}
+(function(){var _rs338=renderSettings;renderSettings=function(){var r=_rs338.apply(null,arguments);ensureTourCard338();return r}})();
+/* Dictionary coverage so the post-render rewalk can translate tour /
+ * settings-card strings in either direction. */
+if(window.__I18N_EN__)Object.assign(window.__I18N_EN__,{
+ '欢迎使用执业笔记':'Welcome to Practice Notes',
+ '你的记录只保存在这台电脑上，加密存储，不联网、不上传。花一分钟，我带你看看主要功能。':'Your records live only on this computer, encrypted — nothing is uploaded or sent online. Take a minute and let me show you the main features.',
+ '每天打开先看这里：今天的会谈、待办、待收费用，一页看全。':'Start here each day: today\u2019s sessions, to-dos and amounts due, all on one page.',
+ '点这里添加第一位来访者。点开任意一位来访者的档案，量表、表单、收费记录都集中在里面。':'Add your first client here. Open any client\u2019s chart to find their measures, forms and billing records in one place.',
+ '在这里排会谈时间。改期、取消、爽约都有现成的标记。':'Schedule sessions here. Rescheduling, cancellations and no-shows all have ready-made markers.',
+ '会谈结束后在这里写记录。有现成的记录模板，写完可以签名锁定，之后只能补充、不能改原文。':'Write your notes here after each session. Templates are built in; once a note is signed and locked, it can only be appended to, never rewritten.',
+ '内置 30 个自动计分量表（PHQ-9、GAD-7 等），在来访者档案里作答，分数和曲线自动生成。':'Thirty auto-scored measures are built in (PHQ-9, GAD-7 and more). Complete them inside the client chart — scores and charts are generated for you.',
+ '收费、账单、保险付款都在这里记账。可以按行记录保险付了多少、核销多少。注意：这里只记账，不实际收款、不提交理赔。':'Record fees, bills and insurance payments here. You can track, line by line, how much insurance paid and how much was written off. Note: this is record-keeping only — it does not collect payments or submit claims.',
+ '离开电脑时点右上角的锁，记录立刻上锁。记得定期在数据中心导出备份。最后一步——现在就添加你的第一位来访者吧。':'When you step away, click the lock at the top right to lock your records right away. Remember to export a backup from the Data Center regularly. One last step — add your first client now.',
+ '开始看看':'Take the tour','先跳过':'Skip for now','新手引导':'Onboarding Tour','重看新手引导':'Replay the onboarding tour',
+ '一分钟看完主要功能：今日页、来访者、日历、记录、量表、收费与锁定备份。':'A one-minute tour of the main features: Today, Clients, Calendar, Notes, Measures, Billing, locking and backups.',
+ '账单报表':'Billing Reports','待收来访者余额':'Outstanding Client Balances'});
+</script>
+
 </body>
 </html>
