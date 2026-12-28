@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.0</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.1</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -7613,6 +7613,8 @@ body.dark .c342-banner{background:#3a341f;border-color:#6b5d2a}
 .paper342-line{border-bottom:1px solid #8aa0ab;min-height:26px;padding:3px 2px;white-space:pre-wrap}
 .paper342-box{display:inline-block;width:13px;height:13px;border:1.6px solid #5b7683;border-radius:3px;margin-right:6px;vertical-align:-2px;text-align:center;line-height:12px;font-size:12px;color:#355564}
 .d342-lift{opacity:.92;box-shadow:0 10px 24px rgba(10,30,40,.28);border-radius:8px;background:var(--card);z-index:60;position:relative}
+/* V3.42.1: drag gap placeholder — holds the would-be drop slot open in flow */
+.d342-ph{flex:none;border:1.5px dashed var(--accent);border-radius:8px;background:rgba(127,127,127,.10);box-sizing:border-box}
 </style>
 <script>
 /* ===== V3.42.0 ===== */
@@ -8303,7 +8305,11 @@ renderDocs332=renderDocs342;
  * LIVE sibling list, so a reorder succeeds even if zero pointermove
  * events ever fire, and a mid-drag re-render cannot orphan the drag.
  * One capture-phase pointerdown on the document pre-empts the legacy
- * layers for these three lists (their handlers never see the press). */
+ * layers for these three lists (their handlers never see the press).
+ * V3.42.1: the move phase (liftMove342/paintMove342 below) was rebuilt —
+ * the dragged unit now leaves the flow over a live placeholder gap, the
+ * rendering strategy the legacy nav system proves visible in the real
+ * app; the drop path is byte-for-byte the 3.42.0 one. */
 (function(){
   var drag=null, suppressItem=null;
   function selFor(kind){ return kind==='sc'?':scope > .sc-item332':':scope > button[data-view]'; }
@@ -8311,7 +8317,7 @@ renderDocs332=renderDocs342;
     var container=item.parentElement; if(!container) return;
     var els=[].slice.call(container.querySelectorAll(selFor(kind)));
     els.forEach(function(el,i){ el.__d342idx=i; });
-    drag={item:item,kind:kind,container:container,els:els,y0:e.clientY,y:e.clientY,moved:false};
+    drag={item:item,kind:kind,container:container,els:els,y0:e.clientY,y:e.clientY,my:e.clientY,moved:false,mv:null};
   }
   document.addEventListener('pointerdown',function(e){
     if(e.button!==0&&e.pointerType==='mouse') return;
@@ -8325,14 +8331,102 @@ renderDocs332=renderDocs342;
   },true);
   window.addEventListener('pointermove',function(e){
     if(!drag) return;
-    drag.y=e.clientY;
-    if(!drag.moved&&Math.abs(e.clientY-drag.y0)>6){ drag.moved=true; drag.item.classList.add('d342-lift'); }
-    if(drag.moved){ drag.item.style.transform='translateY('+(e.clientY-drag.y0)+'px)'; }
+    drag.y=e.clientY; drag.my=e.clientY;
+    if(!drag.moved&&Math.abs(e.clientY-drag.y0)>6){ drag.moved=true; drag.item.classList.add('d342-lift'); try{ liftMove342(drag); }catch(err){} }
+    if(drag.moved) paintMove342(drag);
   },true);
+  /* ---- V3.42.1 move phase: out-of-flow lift + live gap, all three lists ----
+   * In 3.42.0 the move phase was a bare in-flow translateY written on the
+   * drag unit. For the nav/favorites lists the unit IS the <button>; for
+   * shortcuts it is the .sc-item332 wrapper div, and on the real app the
+   * in-flow wrapper never presented a follow — the drag felt dead until
+   * release (the drop itself always landed). The nav list's older FLIP
+   * system, whose follow IS visible on the real machine, lifts the unit
+   * OUT of flow (position:absolute at captured geometry) over a
+   * placeholder that holds the drop slot. The move phase now uses that
+   * same rendering strategy for all three lists, on this system's
+   * capture skeleton: past the threshold the unit leaves the flow, a
+   * same-height placeholder opens the insertion gap and moves through
+   * the list as the pointer crosses sibling midpoints, and the unit
+   * tracks the pointer by transform only (synchronously on pointermove,
+   * plus a rAF loop that edge-scrolls the nav container and keeps the
+   * unit glued while it scrolls). The drop is untouched: finishDrag
+   * first restores the exact pre-drag layout (teardownMove342), then
+   * runs the 3.42.0 release-Y computation verbatim. */
+  function liftMove342(d){
+    var item=d.item, cont=d.container;
+    var ir=item.getBoundingClientRect(), cr=cont.getBoundingClientRect();
+    var cs=null; try{ cs=window.getComputedStyle(item); }catch(e){}
+    var ph=document.createElement('div');
+    ph.className='d342-ph'; ph.setAttribute('aria-hidden','true');
+    ph.style.height=ir.height+'px';
+    if(cs){ ph.style.marginTop=cs.marginTop; ph.style.marginBottom=cs.marginBottom; }
+    var host=item.closest?item.closest('.nav-scroll3341'):null;
+    var contPos=''; try{ contPos=window.getComputedStyle(cont).position; }catch(e){}
+    var setRel=false;
+    if(contPos==='static'){ cont.style.position='relative'; setRel=true; }
+    cont.insertBefore(ph,item);
+    item.style.position='absolute';
+    item.style.top=(ir.top-cr.top+cont.scrollTop)+'px';
+    item.style.left=(ir.left-cr.left+cont.scrollLeft)+'px';
+    item.style.width=ir.width+'px';
+    item.style.margin='0';
+    item.style.zIndex='70';
+    item.style.pointerEvents='none';
+    item.style.willChange='transform';
+    d.mv={ph:ph,origNext:item.nextElementSibling,host:host,scroll0:host?host.scrollTop:0,slotKey:null,setRel:setRel,raf:0};
+    paintMove342(d);
+    d.mv.raf=requestAnimationFrame(function(){ tickMove342(d); });
+  }
+  function paintMove342(d){
+    var mv=d.mv; if(!mv) return;
+    var comp=mv.host?(mv.host.scrollTop-mv.scroll0):0;
+    d.item.style.transform='translateY('+((d.my-d.y0)+comp)+'px)';
+    var sibs=d.els.filter(function(el){ return el!==d.item; });
+    var target=null;
+    for(var i=0;i<sibs.length;i++){ var r=sibs[i].getBoundingClientRect(); if(d.my<r.top+r.height/2){ target=sibs[i]; break; } }
+    var key=target?('n'+d.els.indexOf(target)):'end';
+    if(mv.slotKey===key) return;
+    mv.slotKey=key;
+    if(target){ if(mv.ph.nextElementSibling!==target) d.container.insertBefore(mv.ph,target); }
+    else if(sibs.length){ var last=sibs[sibs.length-1]; if(mv.ph.previousElementSibling!==last){ if(last.nextElementSibling) d.container.insertBefore(mv.ph,last.nextElementSibling); else d.container.appendChild(mv.ph); } }
+  }
+  function tickMove342(d){
+    if(!d.mv||drag!==d) return;
+    try{
+      var host=d.mv.host;
+      if(host){ var hr=host.getBoundingClientRect();
+        if(d.my<hr.top+44) host.scrollTop-=11;
+        else if(d.my>hr.bottom-44) host.scrollTop+=11;
+      }
+      paintMove342(d);
+    }catch(e){}
+    if(d.mv) d.mv.raf=requestAnimationFrame(function(){ tickMove342(d); });
+  }
+  function teardownMove342(d){
+    var mv=d.mv; if(!mv) return;
+    d.mv=null;
+    if(mv.raf) cancelAnimationFrame(mv.raf);
+    try{ if(mv.ph.parentElement) mv.ph.parentElement.removeChild(mv.ph); }catch(e){}
+    var item=d.item;
+    item.style.position=''; item.style.top=''; item.style.left=''; item.style.width='';
+    item.style.margin=''; item.style.zIndex=''; item.style.pointerEvents=''; item.style.willChange='';
+    item.style.transform='';
+    if(mv.setRel){ try{ d.container.style.position=''; }catch(e){} }
+    try{
+      if(item.isConnected&&d.container.isConnected&&item.parentElement!==d.container){
+        if(mv.origNext&&mv.origNext.parentElement===d.container) d.container.insertBefore(item,mv.origNext);
+        else d.container.appendChild(item);
+      }
+    }catch(e){}
+  }
   function finishDrag(y){
     if(!drag) return;
     var d=drag; drag=null;
     d.item.classList.remove('d342-lift'); d.item.style.transform='';
+    /* V3.42.1: restore the exact pre-drag layout first, so the release-Y
+       computation below runs on the same DOM geometry as 3.42.0. */
+    try{ teardownMove342(d); }catch(e){}
     if(d.moved){ suppressItem=d.item; }
     try{
       if(!d.container.isConnected) return;
@@ -8369,6 +8463,224 @@ renderDocs332=renderDocs342;
     }catch(e){}
   }
   window.__commitDrag342=commitDrag342;
+})();
+</script>
+
+<style>
+/* V3.42.1: new-client wizard steps + type-first chooser */
+#wizHead421{margin:2px 0 12px;font-weight:700;color:var(--accent)}
+#clientDialog[data-mode421="wizard"] .wiz421-step{display:none}
+#clientDialog[data-mode421="wizard"] .wiz421-step.on{display:block}
+#chooserDlg421{max-width:430px;width:92vw}
+#chooserDlg421 .cc-type421{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+#chooserDlg421 .cc-type421 label{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:600;margin:0}
+#chooserDlg421 .cc-type421 input{width:17px;height:17px;accent-color:var(--accent);flex:none}
+</style>
+<script>
+/* ===== V3.42.1: 建档向导 — type-first chooser + 4-step wizard (create only) =====
+ * Directed by Tim during the V3.42.0 walkthrough (reference-product New
+ * Client dialog screenshot): creating a client first asks the chart type
+ * （个人 / 未成年 / 伴侣 / 家庭） + name + contact in a compact chooser,
+ * then a 4-step wizard grouped by content — 基本信息 / 咨询与个案 /
+ * 收费与开票 / 同意与量表 — with step-2 blocks branching live on
+ * cCaseType + cIsMinor331. Editing keeps the single-page form.
+ * Implementation: ONE form. On the first open (after the whole legacy
+ * openClient chain has run, so every injector block exists) the existing
+ * field blocks are MOVED — never recreated — into four step containers;
+ * step switching is show/hide only, so values, checkbox states and the
+ * autosaved draft survive every step change. 保存 still runs the legacy
+ * saveClient chain; a validation failure jumps back to the step holding
+ * the invalid field. The chooser writes nothing and creates nothing
+ * until 继续建档 carries its values into the wizard. */
+(function(){
+  function el421(id){ return document.getElementById(id); }
+  function L421(zh,en){ return (typeof i18nState!=='undefined'&&i18nState.lang==='en')?en:zh; }
+  var W={step:1,mode:'edit',fromChooser:false,pending:null,built:false,steps:null};
+  window.__wiz421=W;
+  var TITLES=[['基本信息','Basic info'],['咨询与个案','Counseling & case'],['收费与开票','Fees & invoicing'],['同意与量表','Consents & measures']];
+
+  /* ---------- chooser ---------- */
+  function buildChooser421(){
+    if(el421('chooserDlg421')) return;
+    var d=document.createElement('dialog'); d.id='chooserDlg421';
+    d.innerHTML='<div class="inner"><h3 id="ccTitle421"></h3>'
+      +'<div class="field"><label id="ccTypeLab421"></label><div class="cc-type421" id="ccTypes421"></div></div>'
+      +'<div class="field" style="margin-top:12px"><label id="ccNameLab421"></label><input id="ccName421"></div>'
+      +'<div class="field"><label id="ccContactLab421"></label><input id="ccContact421"></div>'
+      +'<div class="row" style="margin-top:16px"><button type="button" class="secondary" id="ccCancel421"></button><button type="button" class="primary" id="ccGo421"></button></div></div>';
+    document.body.appendChild(d);
+    el421('ccCancel421').addEventListener('click',function(){ d.close(); });
+    el421('ccGo421').addEventListener('click',chooserGo421);
+  }
+  function paintChooser421(){
+    el421('ccTitle421').textContent=L421('新建来访者','New client');
+    el421('ccTypeLab421').textContent=L421('建档类型','Chart type');
+    el421('ccNameLab421').textContent=L421('姓名 / 称呼','Name');
+    el421('ccContactLab421').textContent=L421('联系方式','Contact');
+    el421('ccCancel421').textContent=L421('取消','Cancel');
+    el421('ccGo421').textContent=L421('继续建档','Continue');
+    var types=[['个人','Individual'],['未成年','Minor'],['伴侣','Couple'],['家庭','Family']];
+    el421('ccTypes421').innerHTML=types.map(function(t,i){
+      return '<label><input type="radio" name="ccType421" value="'+t[0]+'"'+(i===0?' checked':'')+'> '+L421(t[0],t[1])+'</label>';
+    }).join('');
+  }
+  function openChooser421(){
+    buildChooser421(); paintChooser421();
+    el421('ccName421').value=''; el421('ccContact421').value='';
+    var d=el421('chooserDlg421'); if(d&&!d.open) d.showModal();
+  }
+  function chooserGo421(){
+    var sel=document.querySelector('input[name="ccType421"]:checked');
+    W.pending={type:sel?sel.value:'个人',name:el421('ccName421').value,contact:el421('ccContact421').value};
+    el421('chooserDlg421').close();
+    W.fromChooser=true;
+    openClient('');
+  }
+  window.__openChooser421=openChooser421;
+
+  /* ---------- wizard structure: move existing blocks into 4 steps ---------- */
+  function buildWizard421(){
+    if(W.built) return;
+    var dlg=el421('clientDialog'); if(!dlg) return;
+    var inner=dlg.querySelector('.inner'); if(!inner) return;
+    var status=el421('cDraftStatus'); if(!status) return;
+    var foot=status.closest('.row')||status.parentElement; if(!foot) return;
+    /* the V3.34.1 dialog frame keeps fields in .dlg-body3341 and the
+       button row in .dlg-foot3341 — steps live in the body, the footer
+       (with the draft status) stays put and visible on every step */
+    var body=dlg.querySelector('.dlg-body3341')||inner;
+    var head=document.createElement('div'); head.id='wizHead421';
+    body.insertBefore(head,body.firstChild);
+    var steps=[];
+    for(var i=0;i<4;i++){ var s=document.createElement('div'); s.className='wiz421-step'; s.setAttribute('data-step',String(i+1)); body.appendChild(s); steps.push(s); }
+    W.steps=steps;
+    function mv(node,step){ if(node) steps[step-1].appendChild(node); }
+    function cell(id){ var e=el421(id); return e?e.parentElement:null; }
+    function pair(id){ var e=el421(id); if(!e) return null; var f=document.createDocumentFragment(); var p=e.previousElementSibling; if(p&&p.tagName==='LABEL') f.appendChild(p); f.appendChild(e); return f; }
+    function newRow(a,b){ var r=document.createElement('div'); r.className='two'; if(a) r.appendChild(a); if(b) r.appendChild(b); return r; }
+    var shells=[];
+    function shellOf(e){ return e?e.closest('.two'):null; }
+    /* Step 1 基本信息 */
+    mv(shellOf(el421('cName')),1);
+    mv(shellOf(el421('cDob')),1);
+    var r3=shellOf(el421('cStart')), r4=shellOf(el421('cCaseType'));
+    if(r3) shells.push(r3); if(r4) shells.push(r4);
+    var legalRow=shellOf(el421('cLegalName342'));
+    var legalShell=legalRow?legalRow.parentElement:null; if(legalShell) shells.push(legalShell);
+    steps[0].appendChild(newRow(cell('cContact'),cell('cLegalName342')));
+    steps[0].appendChild(newRow(cell('cPrefLang342'),cell('cReferral342')));
+    mv(shellOf(el421('cTz322')),1);
+    /* Step 2 咨询与个案 */
+    steps[1].appendChild(newRow(cell('cCaseType'),cell('cStart')));
+    mv(el421('cServiceKind')?el421('cServiceKind').closest('.field'):null,2);
+    mv(pair('cTags'),2); mv(pair('cGoals'),2); mv(pair('cContext'),2);
+    var mw=document.createElement('div'); mw.id='wizMembers421';
+    var members=el421('cMembers');
+    if(members){ var mLab=members.previousElementSibling; if(mLab&&mLab.tagName==='LABEL') mw.appendChild(mLab); mw.appendChild(members); }
+    steps[1].appendChild(mw);
+    mv(el421('cRoles342'),2);
+    mv(el421('cGuardianWrap331'),2);
+    mv(el421('cContacts342'),2);
+    /* Step 3 收费与开票 */
+    steps[2].appendChild(newRow(cell('cFee'),el421('cDefSvcWrap331')));
+    mv(el421('cInvoiceTitle')?el421('cInvoiceTitle').closest('.card'):null,3);
+    var insTwo=shellOf(el421('cInsPayer328'));
+    mv(insTwo?insTwo.parentElement:null,3);
+    /* Step 4 同意与量表 */
+    mv(el421('ckPrivacy')?el421('ckPrivacy').closest('.card'):null,4);
+    mv(el421('cBundleWrap330'),4);
+    /* drop the dissolved .two shells left empty by the regroup */
+    shells.forEach(function(sh){ if(sh&&sh.parentElement&&!sh.querySelector('input,select,textarea')) sh.parentElement.removeChild(sh); });
+    /* footer: [上一步][取消][继续][保存][draft status] — visibility per step/mode */
+    var saveBtn=foot.querySelector('button.primary'), cancelBtn=foot.querySelector('button.secondary');
+    if(saveBtn) saveBtn.id='wizSaveBtn421';
+    var back=document.createElement('button'); back.type='button'; back.className='secondary'; back.id='wizBack421';
+    back.addEventListener('click',function(){ wizShow421(W.step-1); });
+    var next=document.createElement('button'); next.type='button'; next.className='primary'; next.id='wizNext421';
+    next.addEventListener('click',function(){ wizShow421(W.step+1); });
+    if(saveBtn) foot.insertBefore(back,saveBtn);
+    /* next goes AFTER save in DOM order (they are never visible at the
+       same time, so the visual order is unchanged): the app-wide Ctrl+S
+       handler clicks the dialog's first button.primary, and that must
+       stay the Save button on every step */
+    if(saveBtn&&saveBtn.nextSibling) foot.insertBefore(next,saveBtn.nextSibling); else foot.appendChild(next);
+    W.built=true;
+  }
+
+  function wizShow421(n){
+    var dlg=el421('clientDialog'); if(!dlg||!W.steps) return;
+    W.step=Math.max(1,Math.min(4,n));
+    dlg.setAttribute('data-mode421',W.mode);
+    W.steps.forEach(function(s,i){ s.classList.toggle('on',W.mode==='edit'||i===W.step-1); });
+    var head=el421('wizHead421');
+    if(head){ head.style.display=W.mode==='wizard'?'':'none';
+      head.textContent=L421('第 '+W.step+' 步 / 共 4 步 · ','Step '+W.step+' of 4 · ')+L421(TITLES[W.step-1][0],TITLES[W.step-1][1]); }
+    var back=el421('wizBack421'), next=el421('wizNext421'), save=el421('wizSaveBtn421');
+    if(back){ back.style.display=(W.mode==='wizard'&&W.step>1)?'':'none'; back.textContent=L421('上一步','Back'); }
+    if(next){ next.style.display=(W.mode==='wizard'&&W.step<4)?'':'none'; next.textContent=L421('继续','Continue'); }
+    if(save){ save.style.display=(W.mode==='edit'||W.step===4)?'':'none'; }
+  }
+  window.__wizShow421=wizShow421;
+
+  /* ---------- step-2 branching (wizard mode; edit keeps today's layout) ---------- */
+  function branch421(){
+    var wiz=W.mode==='wizard';
+    var ct=el421('cCaseType')?el421('cCaseType').value:'';
+    var couple=(ct==='伴侣咨询'||ct==='家庭咨询');
+    var mw=el421('wizMembers421'); if(mw) mw.style.display=(!wiz||couple)?'':'none';
+    var rw=el421('cRoles342'); if(rw&&wiz) rw.style.display=couple?'':'none';
+    var gw=el421('cGuardianWrap331'), minorEl=el421('cIsMinor331');
+    if(gw&&minorEl){ var minor=!!minorEl.checked;
+      [].slice.call(gw.children).forEach(function(ch){
+        if(ch.contains&&ch.contains(minorEl)) return;
+        ch.style.display=(!wiz||minor)?'':'none';
+      });
+    }
+  }
+  window.__branch421=branch421;
+  document.addEventListener('change',function(e){
+    var dlg=el421('clientDialog'); if(!dlg||!dlg.open) return;
+    if(e.target&&(e.target.id==='cCaseType'||e.target.id==='cIsMinor331')) branch421();
+  },true);
+  document.addEventListener('click',function(e){
+    if(W.mode!=='wizard') return;
+    if(!e.target||e.target.id!=='wizSaveBtn421') return;
+    setTimeout(function(){
+      var dlg=el421('clientDialog'); if(!dlg||!dlg.open) return;
+      function bad(id){ var e2=el421(id); return !!(e2&&e2.value&&typeof validDate==='function'&&!validDate(e2.value)); }
+      if(el421('cName')&&!el421('cName').value.trim()){ wizShow421(1); try{ el421('cName').focus(); }catch(err){} return; }
+      if(bad('cDob')){ wizShow421(1); try{ el421('cDob').focus(); }catch(err){} return; }
+      if(bad('cStart')){ wizShow421(2); try{ el421('cStart').focus(); }catch(err){} }
+    },0);
+  },true);
+
+  /* ---------- entry: create goes through the chooser, then the wizard ---------- */
+  var _ocW=openClient;
+  openClient=function(cid){
+    if(!cid&&!W.fromChooser){ openChooser421(); return; }
+    _ocW(cid);
+    var pending=W.pending, fromCh=W.fromChooser;
+    W.fromChooser=false; W.pending=null;
+    try{
+      buildWizard421();
+      W.mode=!cid?'wizard':'edit';
+      if(!cid&&fromCh) applyChooser4212(pending);
+      wizShow421(1);
+      branch421();
+    }catch(e){}
+  };
+  function applyChooser4212(p){
+    if(!p) return;
+    /* carry over only what the user actually typed in the chooser — an
+       empty chooser field must never erase values the form chain
+       already restored (e.g. an autosaved draft) */
+    if(el421('cName')&&p.name) el421('cName').value=p.name;
+    if(el421('cContact')&&p.contact) el421('cContact').value=p.contact;
+    var map={'个人':['个人咨询',false],'未成年':['个人咨询',true],'伴侣':['伴侣咨询',false],'家庭':['家庭咨询',false]};
+    var m=map[p.type]||map['个人'];
+    if(el421('cCaseType')) el421('cCaseType').value=m[0];
+    if(el421('cIsMinor331')) el421('cIsMinor331').checked=m[1];
+  }
 })();
 </script>
 

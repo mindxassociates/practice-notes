@@ -94,6 +94,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   w.eval(`db.clients.length`); // state readable
   w.document.getElementById('cName').value = '测试来访者甲';
   w.openClient();
+  w.document.getElementById('ccGo421').click(); // V3.42.1: create entry passes the type chooser
   w.document.getElementById('cName').value = '测试来访者甲';
   w.document.getElementById('cDob').value = '1990-05-01';
   w.document.getElementById('cStart').value = '2026-10-20';
@@ -659,7 +660,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.5 quick jump filters pages', w.eval(`qjItems.some(i=>i.label==='收费对账单')`));
     w.eval(`runQJ(qjItems.findIndex(i=>i.label==='收费对账单'))`); await new Promise(r => setTimeout(r, 60));
     check('V3.5 quick jump navigates to finance', w.eval(`document.getElementById('finance').classList.contains('active')`));
-    w.eval(`showView('clients');openClient()`); await new Promise(r => setTimeout(r, 60));
+    w.eval(`showView('clients');openClient();document.getElementById('ccGo421').click()`); await new Promise(r => setTimeout(r, 60));
     w.eval(`document.getElementById('cName').value='快捷保存来访'`);
     w.eval(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,bubbles:true}))`); await new Promise(r => setTimeout(r, 80));
     check('V3.5 Ctrl+S saves open dialog', savedState().clients.some(c => c.name === '快捷保存来访'));
@@ -683,7 +684,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
 
   // ===== V3.6.0 TESTS: trend lines + live auto-scoring =====
   try {
-    w.eval(`openClient();document.getElementById('cName').value='趋势线测试';saveClient()`); await new Promise(r => setTimeout(r, 60));
+    w.eval(`openClient();document.getElementById('ccGo421').click();document.getElementById('cName').value='趋势线测试';saveClient()`); await new Promise(r => setTimeout(r, 60));
     const cidT = savedState().clients.find(c => c.name === '趋势线测试').id;
     const setAns = pairs => { pairs.forEach(([i, v]) => { const el = document.querySelector(`input[name="aq${i}"][value="${v}"]`); if (el) el.click(); }); };
     w.eval(`openAssessment('','${cidT}');aScale.value='GAD-7';renderAssessmentItems()`); await new Promise(r => setTimeout(r, 60));
@@ -1575,12 +1576,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.1');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.1');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -1761,7 +1762,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.30 all ten scales offered in the assessment dialog', w.eval(`['Y-BOCS','MDQ','SUD','SMSAD','EPDS','FAS','LEC-5','CAS','C-SSRS','SWLS'].every(c=>[...document.getElementById('aScale').options].some(o=>o.value===c))`));
     check('V3.30 bundle/ad hoc sets exclude C-SSRS and SUD', w.eval(`!BUNDLE330.includes('C-SSRS') && !BUNDLE330.includes('SUD') && BUNDLE330.length===22`));
     // Bundle toggles at client creation persist per client + create assignments
-    w.eval(`openClient()`); await tick();
+    w.eval(`openClient();document.getElementById('ccGo421').click()`); await tick();
     w.document.getElementById('cName').value = '量表测试来访者';
     w.eval(`document.querySelector('.c-bundle330[value="Y-BOCS"]').checked=true;document.querySelector('.c-bundle330[value="EPDS"]').checked=true;document.querySelector('.c-bundle330[value="C-SSRS"]')===null`);
     check('V3.30 client dialog has no C-SSRS bundle toggle', w.eval(`document.querySelector('.c-bundle330[value="C-SSRS"]')===null && document.querySelector('.c-bundle330[value="SUD"]')===null`));
@@ -1973,7 +1974,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`document.querySelector('#ffFields .ff-in[data-fid="fd332a"]').value='张三';const rg=document.querySelector('#ffFields input[type="range"]');rg.value='7';saveFormFill()`); await tick();
     check('V3.32 fill saves text + slider answers', w.eval(`(()=>{const r=db.formRecords.find(x=>x.id==='fr332');const f=db.forms.find(x=>x.id==='fm332');return r.answers['fd332a']==='张三'&&String(r.answers[f.fields[1].id])==='7'})()`));
     w.eval(`(()=>{const f=db.forms.find(x=>x.id==='fm332');f.autoAssign332=true;persistWorkspace('test')})()`);
-    w.eval(`openClient('');cName.value='新客三三二';if(document.getElementById('cStart'))cStart.value='2026-12-15';saveClient()`); await tick();
+    w.eval(`openClient('');document.getElementById('ccGo421').click();cName.value='新客三三二';if(document.getElementById('cStart'))cStart.value='2026-12-15';saveClient()`); await tick();
     check('V3.32 auto-assign forms land on a new client', w.eval(`(()=>{const c=db.clients.find(x=>x.name==='新客三三二');return !!c&&(db.formRecords||[]).some(r=>r.formId==='fm332'&&r.clientId===c.id)})()`));
     w.eval(`db.clients=db.clients.filter(c=>c.id!=='c332'&&c.name!=='新客三三二'&&c.name!=='日期测试');db.sessions=db.sessions.filter(s=>s.id!=='sn332');db.assessments=db.assessments.filter(a=>a.id!=='as332');db.quickNotes=db.quickNotes.filter(q=>q.id!=='qn332');db.forms=db.forms.filter(f=>f.id!=='fm332');db.formRecords=db.formRecords.filter(r=>r.id!=='fr332');save()`);
     w.__bk332 = new w.File([JSON.stringify({clients:[{id:'wc332',name:'网页来访三三二',status:'进行中',caseType:'个人咨询',start:'2026-01-05',dob:'',tags:[],memberIds:[],checklist:{},plan:{}}],sessions:[{id:'ws332',clientId:'wc332',date:'2026-01-06',duration:'50',mode:'视频',focus:'x',updates:'',work:'',response:'',plan:'',next:'',createdAt:'2026-01-06T10:00:00'}],finances:[{id:'wf332',date:'2026-01-06',clientId:'wc332',type:'心理咨询',amount:'300',received:'300',status:'已收',method:'微信支付',description:'网页收费'}],settings:{}})], 'web-backup.json', { type: 'application/json' });
@@ -2466,11 +2467,11 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`assessmentDialog.close(); draftClear('assessment','new')`);
 
     // 2b) new-client draft
-    w.eval(`openClient('')`);
+    w.eval(`openClient('');document.getElementById('ccGo421').click()`);
     w.eval(`(()=>{const n=document.getElementById('cName');n.value='草稿客户350';n.dispatchEvent(new Event('input',{bubbles:true}))})()`);
     await new Promise(r => setTimeout(r, 1500));
     w.eval(`clientDialog.close()`);
-    w.eval(`openClient('')`);
+    w.eval(`openClient('');document.getElementById('ccGo421').click()`);
     check('V3.35.0 new-client draft restored after close + reopen', w.eval(`document.getElementById('cName').value`) === '草稿客户350' && w.eval(`document.getElementById('cDraftStatus').textContent`) === '已恢复自动保存的草稿');
     check('V3.35.0 client draft did not create a client', w.eval(`db.clients.some(c=>c.name==='草稿客户350')`) === false);
     w.eval(`clientDialog.close(); draftClear('client','new')`);
@@ -2525,7 +2526,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
 
     // Freshness: a client created through the real save path while on the dashboard
     w.eval(`showView('dashboard')`); await flush();
-    w.eval(`openClient(); document.getElementById('cName').value='清扫来访者三三七'; saveClient()`);
+    w.eval(`openClient();document.getElementById('ccGo421').click(); document.getElementById('cName').value='清扫来访者三三七'; saveClient()`);
     await flush();
     const cid337 = w.eval(`(db.clients.find(c=>c.name==='清扫来访者三三七')||{}).id`);
     check('V3.37.0 sweep client created via saveClient', !!cid337);
@@ -3323,6 +3324,112 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`(()=>{const D=${dragSetup}; const btn=document.querySelector('.nav-scroll3341 > button[data-view="clients"]'); D.pd(btn,10); D.pu(-99999);})()`);
     check('V3.42 main nav reorder works with zero pointermove (persisted pref)', w.eval(`(()=>{const o=JSON.parse(desktopDB.getPref('navOrder'));return o[0]})()`) === 'clients');
   } catch (e) { console.error('V342 TEST ERROR', e); check('V3.42.0 block completed without exception', false); }
+
+  /* ---------- V3.42.1: drag move-phase (follow + live gap on all three lists), type-first chooser, 4-step create wizard ---------- */
+  try {
+    const D421 = `(()=>{const pd=(el,y)=>{el.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,clientX:10,clientY:y}))};
+    const pu=(y)=>{window.dispatchEvent(new MouseEvent('pointerup',{bubbles:true,clientX:10,clientY:y}))};
+    const pm=(y)=>{window.dispatchEvent(new MouseEvent('pointermove',{bubbles:true,clientX:10,clientY:y}))};
+    return {pd,pu,pm}})()`;
+
+    // shortcuts: the whole row follows the pointer and a live gap opens
+    w.eval(`db.settings.shortcuts332=[{name:'甲一',url:'https://a.example'},{name:'乙二',url:'https://b.example'},{name:'丙三',url:'https://c.example'}]; save(); renderShortcuts332();`);
+    w.eval(`(()=>{const D=${D421}; const it=document.querySelectorAll('#scList332 > .sc-item332')[0]; D.pd(it.querySelector('.sc-open332'),10); D.pm(50);})()`);
+    check('V3.42.1 shortcut row follows the pointer mid-drag (transform)', w.eval(`(()=>{const it=document.querySelector('#scList332 > .sc-item332.d342-lift');return !!it&&it.style.transform.includes('translateY(40px)')})()`));
+    check('V3.42.1 shortcut drag opens a live gap at the drop slot (placeholder displaced)', w.eval(`(()=>{const l=document.getElementById('scList332');const ph=l.querySelector('.d342-ph');return !!ph&&l.lastElementChild===ph})()`));
+    w.eval(`(()=>{const D=${D421}; D.pu(50);})()`);
+    check('V3.42.1 shortcut drop still lands + persists, drag artifacts cleaned', w.eval(`db.settings.shortcuts332.map(s=>s.name).join()`) === '乙二,丙三,甲一' && w.eval(`!document.querySelector('#scList332 .d342-ph')`) === true);
+
+    // main nav: same move-phase behavior (asymmetry guard)
+    w.eval(`(()=>{const D=${D421}; const b=document.querySelector('.nav-scroll3341 > button[data-view="sessions"]'); D.pd(b,10); D.pm(44);})()`);
+    check('V3.42.1 nav item follows the pointer mid-drag (transform)', w.eval(`(()=>{const b=document.querySelector('.nav-scroll3341 > button.d342-lift');return !!b&&b.style.transform.includes('translateY(34px)')})()`));
+    check('V3.42.1 nav drag opens a live gap (placeholder present)', w.eval(`!!document.querySelector('.nav-scroll3341 > .d342-ph')`));
+    w.eval(`(()=>{const D=${D421}; D.pu(44);})()`);
+    check('V3.42.1 nav drag cleans up after drop', w.eval(`!document.querySelector('.nav-scroll3341 > .d342-ph')`));
+
+    // favorites: same move-phase behavior
+    w.eval(`(()=>{const D=${D421}; const b=document.querySelector('#favNav > button'); D.pd(b,10); D.pm(36);})()`);
+    check('V3.42.1 favorite item follows the pointer mid-drag (transform)', w.eval(`(()=>{const b=document.querySelector('#favNav > button.d342-lift');return !!b&&b.style.transform.includes('translateY(26px)')})()`));
+    check('V3.42.1 favorites drag opens a live gap (placeholder present)', w.eval(`!!document.querySelector('#favNav > .d342-ph')`));
+    w.eval(`(()=>{const D=${D421}; D.pu(36);})()`);
+    check('V3.42.1 favorites drag cleans up after drop', w.eval(`!document.querySelector('#favNav > .d342-ph')`));
+
+    // chooser: opens on create, Individual preselected, cancel is a no-op
+    const clientCount0 = w.eval(`db.clients.length`);
+    const draft0 = w.eval(`JSON.stringify(draftGet('client','new'))`);
+    w.eval(`openClient('')`);
+    check('V3.42.1 chooser opens on create (client form stays closed)', w.eval(`document.getElementById('chooserDlg421').open===true && !document.getElementById('clientDialog').open`));
+    check('V3.42.1 chooser preselects Individual', w.eval(`document.querySelector('input[name="ccType421"]:checked').value`) === '个人');
+    w.eval(`document.getElementById('ccCancel421').click()`);
+    check('V3.42.1 cancelling the chooser creates nothing and writes no draft', w.eval(`db.clients.length`) === clientCount0 && w.eval(`JSON.stringify(draftGet('client','new'))`) === draft0 && w.eval(`!document.getElementById('clientDialog').open`));
+
+    const openViaChooser421 = (type, name, contact) => { w.eval(`(()=>{openClient('');const r=document.querySelector('input[name="ccType421"][value="${type}"]');r.checked=true;document.getElementById('ccName421').value=${JSON.stringify(name)};document.getElementById('ccContact421').value=${JSON.stringify(contact)};document.getElementById('ccGo421').click();})()`); };
+    const guardianRowsVisible421 = `(()=>{const gw=document.getElementById('cGuardianWrap331');const rows=[...gw.children].filter(ch=>!ch.contains(document.getElementById('cIsMinor331')));return rows.length>0&&rows.every(ch=>ch.style.display!=='none')})()`;
+
+    // type mapping: Minor
+    openViaChooser421('未成年', '向导未成年421', '13800004210');
+    check('V3.42.1 Minor maps to individual case + minor checked + name/contact carried in', w.eval(`document.getElementById('cCaseType').value==='个人咨询' && document.getElementById('cIsMinor331').checked && document.getElementById('cName').value==='向导未成年421' && document.getElementById('cContact').value==='13800004210'`));
+    check('V3.42.1 guardian block visible for a minor; members hidden for individual case', w.eval(guardianRowsVisible421) === true && w.eval(`document.getElementById('wizMembers421').style.display`) === 'none');
+    w.eval(`document.getElementById('clientDialog').close()`);
+
+    // type mapping: Couple + live re-branching on step 2
+    openViaChooser421('伴侣', '向导伴侣421', '');
+    check('V3.42.1 Couple maps to couple case; members + member roles visible', w.eval(`document.getElementById('cCaseType').value==='伴侣咨询' && document.getElementById('wizMembers421').style.display!=='none' && document.getElementById('cRoles342').style.display!=='none'`));
+    w.eval(`(()=>{const s=document.getElementById('cCaseType');s.value='个人咨询';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    check('V3.42.1 changing case type mid-wizard re-branches immediately (members hide)', w.eval(`document.getElementById('wizMembers421').style.display`) === 'none');
+    w.eval(`(()=>{const s=document.getElementById('cCaseType');s.value='家庭咨询';s.dispatchEvent(new Event('change',{bubbles:true}));const m=document.getElementById('cIsMinor331');m.checked=true;m.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    check('V3.42.1 re-branch back shows members; checking minor shows guardian rows', w.eval(`document.getElementById('wizMembers421').style.display!=='none'`) === true && w.eval(guardianRowsVisible421) === true);
+    w.eval(`document.getElementById('clientDialog').close()`);
+
+    // wizard structure, per-step footer, round-trip integrity, full create
+    openViaChooser421('家庭', '向导家庭421', '13900004210');
+    check('V3.42.1 wizard step 1 holds the basic-info fields', w.eval(`(()=>{const s=document.querySelector('.wiz421-step[data-step="1"]');return ['cName','cLegalName342','cContact','cTz322'].every(id=>s.contains(document.getElementById(id)))})()`));
+    check('V3.42.1 wizard step 2 holds the case fields', w.eval(`(()=>{const s=document.querySelector('.wiz421-step[data-step="2"]');return ['cStart','cCaseType','cMembers','cGuardianWrap331'].every(id=>s.contains(document.getElementById(id)))})()`));
+    check('V3.42.1 wizard step 3 holds the fee fields', w.eval(`(()=>{const s=document.querySelector('.wiz421-step[data-step="3"]');return ['cFee','cInvoiceTitle','cInsPayer328'].every(id=>s.contains(document.getElementById(id)))})()`));
+    check('V3.42.1 wizard step 4 holds consents + the measures bundle', w.eval(`(()=>{const s=document.querySelector('.wiz421-step[data-step="4"]');return s.contains(document.getElementById('cBundleWrap330'))&&s.contains(document.getElementById('ckPrivacy'))})()`));
+    check('V3.42.1 wizard header shows step position; step 1 footer is Cancel + Continue only', w.eval(`document.getElementById('wizHead421').textContent.includes('第 1 步') && document.getElementById('wizNext421').style.display!=='none' && document.getElementById('wizSaveBtn421').style.display==='none' && document.getElementById('wizBack421').style.display==='none'`));
+    w.eval(`document.getElementById('wizNext421').click()`);
+    check('V3.42.1 step 2 footer shows Back + Continue, still no Save', w.eval(`document.getElementById('wizBack421').style.display!=='none' && document.getElementById('wizNext421').style.display!=='none' && document.getElementById('wizSaveBtn421').style.display==='none'`));
+    w.eval(`document.getElementById('cGoals').value='向导目标421'`);
+    w.eval(`document.getElementById('wizNext421').click();document.getElementById('wizNext421').click()`);
+    check('V3.42.1 step 4 footer shows Back + Save (primary), no Continue', w.eval(`document.getElementById('wizSaveBtn421').style.display!=='none' && document.getElementById('wizNext421').style.display==='none' && document.getElementById('wizBack421').style.display!=='none'`));
+    const scale421 = w.eval(`(()=>{const cb=document.querySelector('#cBundleWrap330 .c-bundle330');cb.checked=true;return cb.value})()`);
+    w.eval(`document.getElementById('wizBack421').click();document.getElementById('wizBack421').click();document.getElementById('wizBack421').click()`);
+    check('V3.42.1 three Back clicks return to step 1', w.eval(`document.getElementById('wizHead421').textContent.includes('第 1 步')`));
+    w.eval(`document.getElementById('wizNext421').click();document.getElementById('wizNext421').click();document.getElementById('wizNext421').click()`);
+    check('V3.42.1 values + checked measure survive the step round trip', w.eval(`document.getElementById('cGoals').value==='向导目标421' && document.querySelector('#cBundleWrap330 .c-bundle330').checked`));
+    w.eval(`document.getElementById('wizSaveBtn421').click()`);
+    await tick();
+    check('V3.42.1 wizard create saves the client (chooser name/contact/type) and closes', w.eval(`!document.getElementById('clientDialog').open && db.clients.some(c=>c.name==='向导家庭421'&&c.caseType==='家庭咨询'&&c.contact==='13900004210')`));
+    check('V3.42.1 wizard create assigns the checked onboarding measure exactly like the old flow', w.eval(`(()=>{const c=db.clients.find(x=>x.name==='向导家庭421');return !!c&&(c.onboardingMeasures||[]).includes(${JSON.stringify(scale421)})&&db.measureAssignments.some(a=>a.clientId===c.id&&a.scale===${JSON.stringify(scale421)})})()`));
+
+    // validation: saving from step 4 with an empty step-1 name jumps back to step 1
+    w.eval(`draftClear('client','new')`);
+    const cntJump421 = w.eval(`db.clients.length`);
+    w.eval(`openClient('');document.getElementById('ccGo421').click()`);
+    w.eval(`document.getElementById('wizNext421').click();document.getElementById('wizNext421').click();document.getElementById('wizNext421').click()`);
+    w.eval(`document.getElementById('wizSaveBtn421').click()`);
+    await tick(); await tick();
+    check('V3.42.1 save with an invalid step-1 field jumps back to step 1, dialog open, nothing created', w.eval(`document.getElementById('clientDialog').open && document.getElementById('wizHead421').textContent.includes('第 1 步')`) === true && w.eval(`db.clients.length`) === cntJump421);
+    w.eval(`document.getElementById('clientDialog').close()`);
+
+    // edit flow: no chooser, single page, save directly available
+    const editId421 = w.eval(`db.clients.find(c=>c.name==='向导家庭421').id`);
+    w.eval(`openClient(${JSON.stringify(editId421)})`);
+    check('V3.42.1 edit never shows the chooser and opens single-page (all steps on, Save visible, no wizard header)', w.eval(`!document.getElementById('chooserDlg421').open && document.getElementById('clientDialog').getAttribute('data-mode421')==='edit' && [...document.querySelectorAll('.wiz421-step')].every(s=>s.classList.contains('on')) && document.getElementById('wizSaveBtn421').style.display!=='none' && document.getElementById('wizHead421').style.display==='none'`));
+    w.eval(`document.getElementById('clientDialog').close()`);
+
+    // EN renderings through the same i18n mechanism
+    w.eval(`setUiLang('en')`);
+    w.eval(`openClient('')`);
+    check('V3.42.1 chooser renders in English (Continue)', w.eval(`document.getElementById('ccGo421').textContent`) === 'Continue');
+    w.eval(`document.getElementById('ccGo421').click()`);
+    check('V3.42.1 wizard footer renders Continue / Back in English', w.eval(`document.getElementById('wizNext421').textContent`) === 'Continue');
+    w.eval(`document.getElementById('wizNext421').click()`);
+    check('V3.42.1 wizard Back renders in English on step 2', w.eval(`document.getElementById('wizBack421').textContent`) === 'Back');
+    w.eval(`document.getElementById('clientDialog').close()`);
+    w.eval(`setUiLang('zh')`);
+  } catch (e) { console.error('V3421 TEST ERROR', e); check('V3.42.1 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
