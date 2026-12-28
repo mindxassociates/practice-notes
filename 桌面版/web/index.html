@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.5</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.6</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -8815,7 +8815,7 @@ function buildChartRail3422(cid){
 /* V3.42.5: 系统设置改为左下角齿轮图标按钮（与锁定同款图标按钮），程序开发文字收进右侧文本列 */
 .nav-developer{display:flex;align-items:center;gap:10px}
 .nav-developer .mx-devtxt{display:flex;flex-direction:column}
-#mxGear3425{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:#cfe3ec;background:transparent;border:0;cursor:pointer;padding:0}
+#mxGear3425{flex:none;margin-left:auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:#cfe3ec;background:transparent;border:0;cursor:pointer;padding:0}
 #mxGear3425:hover{background:rgba(255,255,255,.12)}
 #mxGear3425.active{background:var(--accent2);color:#fff}
 </style>
@@ -8840,7 +8840,7 @@ function buildChartRail3422(cid){
       btn.setAttribute('aria-label','系统设置');
       try{ if(typeof setTipV3131==='function') setTipV3131(btn,'系统设置'); else btn.title='系统设置'; }catch(e){ btn.title='系统设置'; }
     }
-    if(btn.parentElement!==dev||dev.firstChild!==btn) dev.insertBefore(btn,dev.firstChild);
+    if(btn.parentElement!==dev||dev.lastChild!==btn) dev.appendChild(btn); /* V3.42.6: gear sits right of the developer text, in the lock icon's column */
   }
   gearify3425();
   if(typeof decorateNavIconsV314==='function'){ var __dec314=decorateNavIconsV314; decorateNavIconsV314=function(){ var r=__dec314.apply(this,arguments); try{ gearify3425(); }catch(e){} return r; }; }
