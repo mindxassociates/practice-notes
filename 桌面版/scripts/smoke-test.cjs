@@ -919,7 +919,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`setUiLang('zh')`); await flush();
   } catch (e) { console.error('V39 TEST ERROR', e); check('V3.9 block completed without exception', false); }
 
-  // ================= V3.10 Sessions 式布局与功能 =================
+  // ================= V3.10 布局与功能 =================
   try {
     const cid310 = w.eval(`(() => { const c = {id:'v310c', name:'V310测试来访者', dob:'1990-01-01', gender:'女', status:'进行中', caseType:'个人咨询', defaultFee:'500', tags:['焦虑'], checklist:{}, plan:{}, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()}; db.clients.push(c); persistWorkspace('test'); return c.id })()`);
     w.eval(`db.sessions.push({id:'v310s1', clientId:'v310c', date: addDaysStr(todayLocal(),-1), recordMode:'detailed', presenting:'旧主诉', focus:'旧主题', duration:'50', mode:'视频'})`);
@@ -1575,12 +1575,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.40.1');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.41.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.40.1');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.41.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2017,7 +2017,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   // ---------- V3.33.2: currency symbol setting (¥ default / $) ----------
   try {
     check('V3.33.2 default currency is ¥ (curSym + money)', w.eval(`curSym()==='¥'&&money(300)==='¥300.00'&&money(0)==='¥0.00'`));
-    check('V3.33.2 currency select appears in Settings set to ¥', w.eval(`(()=>{renderSettings();const s=document.getElementById('curSymSel3332');return !!s&&s.value==='CNY'&&[...s.options].map(o=>o.value).join(',')==='CNY,USD,EUR,GBP,HKD,TWD,AUD,CAD,SGD,JPY,KRW'})()`));
+    check('V3.33.2 currency select appears in Settings set to ¥ (list expanded to 18 by V3.41 Item 8)', w.eval(`(()=>{renderSettings();const s=document.getElementById('curSymSel3332');return !!s&&s.value==='CNY'&&[...s.options].map(o=>o.value).join(',')==='CNY,USD,EUR,GBP,HKD,TWD,AUD,CAD,SGD,JPY,KRW,NZD,CHF,INR,BRL,MXN,ZAR,AED'})()`));
     check('V3.33.2 switching to $ updates money, bill-new headers, built-once labels and static labels', w.eval(`(()=>{setUiLang('zh');setCurrencySym3332('$');if(!(curSym()==='$'&&money(300)==='$300.00'&&db.settings.currencySym==='$'))return false;db.clients.push({id:'cCur3332',name:'货币测试',status:'进行中',caseType:'个人咨询',defaultFee:'300',tags:[],memberIds:[],checklist:{},plan:{}});db.sessions.push({id:'cur3332s1',clientId:'cCur3332',date:'2026-12-21',duration:'45',mode:'视频',recordMode:'详细',focus:'',updates:'',work:'',response:'',plan:'',next:'',createdAt:'2026-12-21T10:00:00'});openBillNew328('cCur3332');const bn=document.getElementById('bnLines328');if(!bn||!bn.textContent.includes('收费（$）')||bn.textContent.includes('（¥）'))return false;const lf=document.getElementById('lateFeeCard331');if(!lf||!lf.textContent.includes('迟到取消收费（$）'))return false;const cf=document.getElementById('cFee');if(!cf||!cf.previousElementSibling.textContent.includes('（$）'))return false;const bp=document.getElementById('billPayDialog328');if(!bp||!bp.textContent.includes('金额（$）'))return false;return true})()`));
     check('V3.33.2 EN translations follow the $ symbol (dictionary + pattern twins)', w.eval(`(()=>{setUiLang('en');return trStr('金额（$）')==='Amount ($)'&&trStr('收费（$）')==='Billed ($)'&&trStr('待收 $300')==='Due $300'&&trStr('货币符号')==='Currency symbol'})()`));
     check('V3.33.2 switching back to ¥ restores amounts and persists in settings', w.eval(`(()=>{setUiLang('zh');setCurrencySym3332('¥');const s=document.getElementById('curSymSel3332');return curSym()==='¥'&&money(300)==='¥300.00'&&db.settings.currencySym==='¥'&&db.settings.currencyCode==='CNY'&&!!s&&s.value==='CNY'})()`));
@@ -2820,7 +2820,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.40.1 no builtin template body contains the vendor brand in either language', w.eval(`(()=>{const bad=[];const scan=(n,t)=>{if(t&&/mind x/i.test(t))bad.push(n)};(V317_FORMS||[]).forEach(d=>scan(d.name,d.richText));Object.keys(FORM_RICH_ZH340).forEach(n=>scan(n,FORM_RICH_ZH340[n]));if(typeof V317_CONSENT!=='undefined')scan(V317_CONSENT.name,V317_CONSENT.richText);if(typeof SAFETY_PLAN_322!=='undefined')scan('安全计划',SAFETY_PLAN_322);(db.forms||[]).filter(f=>typeof formIsBuiltin332==='function'&&formIsBuiltin332(f)).forEach(f=>{scan(f.name,f.richText);scan(f.name,f.richTextZh);scan(f.name,f.richTextEn)});return bad.length===0})()`));
     w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');window.__keep341={rt:f.richText,rz:f.richTextZh};const sd=(V317_FORMS||[]).find(d=>d.name==='生活教练服务协议');f.richText=sd.richText.replace('COACHING AT THIS PRACTICE','COACHING AT MIND X ASSOCIATES');f.richTextZh=null;window.__formHealed340=false;healForms340()})()`);
     check('V3.40.1 heal de-brands a pristine old branded stacked seed', w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');return f.richText.includes('COACHING AT THIS PRACTICE')&&!/mind x/i.test(f.richText)&&!!f.richTextZh&&f.richTextZh.includes('在本机构接受教练服务')&&!/mind x/i.test(f.richTextZh)})()`));
-    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');f.richText=f.richText.replace('COACHING AT THIS PRACTICE','COACHING AT MIND X ASSOCIATES');f.richTextZh=f.richTextZh.replace('在本机构接受教练服务','在 MIND X ASSOCIATES 接受教练服务');window.__formHealed340=false;healForms340()})()`);
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');const sd=(V317_FORMS||[]).find(d=>d.name==='生活教练服务协议');const stk=sd.richText.replace('COACHING AT THIS PRACTICE','COACHING AT MIND X ASSOCIATES');const hr=stk.indexOf('<hr>');f.richText=stk.slice(0,hr).replace(/\s+$/,'');f.richTextZh=FORM_RICH_ZH340['生活教练服务协议'].replace('在本机构接受教练服务','在 MIND X ASSOCIATES 接受教练服务');window.__formHealed340=false;healForms340()})()`);
     check('V3.40.1 heal de-brands the V3.40 split branded state', w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');return f.richText.includes('COACHING AT THIS PRACTICE')&&!/mind x/i.test(f.richText)&&f.richTextZh.includes('在本机构接受教练服务')&&!/mind x/i.test(f.richTextZh)})()`));
     w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');f.richText=f.richText+'<p>USER EDIT 341</p>';f.richTextZh=null;window.__formHealed340=false;healForms340()})()`);
     check('V3.40.1 heal skips a user-modified coaching body and reports it', w.eval(`(window.__formHealSkipped340||[]).includes('生活教练服务协议')`) && w.eval(`db.forms.find(x=>x.name==='生活教练服务协议').richTextZh`) == null && w.eval(`db.forms.find(x=>x.name==='生活教练服务协议').richText.includes('USER EDIT 341')`));
@@ -2893,7 +2893,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // 7) search convergence
     check('V3.36.0 Ctrl+K badge and "?" shortcuts button render in the sidebar search box', w.eval(`!!document.getElementById('kbd336')&&document.getElementById('kbd336').textContent==='Ctrl+K'&&!!document.getElementById('scHelp336')`));
     w.eval(`navSearch.value='测试'; navSearch.dispatchEvent(new Event('focus'))`);
-    check('V3.36.0 focusing the sidebar search opens quick-jump carrying the typed text', !!w.eval(`document.getElementById('quickJumpDialog').open`) && w.eval(`document.getElementById('qjInput').value`) === '测试');
+    check('V3.41.0 focusing the sidebar search does NOT open quick-jump (trap fix supersedes the V3.36 focus-open)', !w.eval(`document.getElementById('quickJumpDialog').open`));
+    w.eval(`navSearch.click()`);
+    check('V3.36.0 clicking the sidebar search opens quick-jump carrying the typed text', !!w.eval(`document.getElementById('quickJumpDialog').open`) && w.eval(`document.getElementById('qjInput').value`) === '测试');
     check('V3.36.0 quick-jump footer offers view-all-results', w.eval(`document.getElementById('qjFoot336').textContent`).includes('查看全部结果'));
     w.eval(`qjInput.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}))`);
     check('V3.36.0 quick-jump ArrowDown still moves the selection', w.eval(`qjSel`) >= 1);
@@ -2984,6 +2986,163 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     await tick(); await tick();
     check('V3.36.0 Ctrl+Shift+L locks the workspace', w.eval(`document.getElementById('lockScreen').classList.contains('show')`));
   } catch (e) { console.error('V336 TEST ERROR', e); check('V3.36.0 block completed without exception', false); }
+
+  /* ---------- V3.41.0: quick-jump exits, touch drag, forms-center measures, icon actions, blank-richText routing, editor back label, rich-text formatting ---------- */
+  try {
+    w.document.getElementById('unlockPassword').value = 'test-password-123';
+    await w.unlockWorkspace(); await new Promise(r => setTimeout(r, 300)); await flush();
+    w.eval(`setUiLang('zh')`); await tick();
+    const cid341 = w.eval(`db.clients[0] && db.clients[0].id`);
+    const pev341 = (target, type, x, y) => w.eval(`(()=>{const ev=new MouseEvent('${type}',{bubbles:true,cancelable:true,clientX:${x},clientY:${y}});(${target}).dispatchEvent(ev)})()`);
+    // ---- Item 1: quick-jump dialog exits (real event sequence) ----
+    const QJD = `document.getElementById('quickJumpDialog')`;
+    check('V3.41.0 quick-jump has a × close button with ZH aria-label', w.eval(`!!document.getElementById('qjClose341')`) && w.eval(`document.getElementById('qjClose341').getAttribute('aria-label')`) === '关闭');
+    w.eval(`document.getElementById('navSearch').dispatchEvent(new window.Event('focus',{bubbles:true}))`);
+    check('V3.41.0 focusing the sidebar search does NOT open quick-jump', !w.eval(`${QJD}.open`));
+    w.eval(`document.getElementById('navSearch').click()`);
+    check('V3.41.0 clicking the sidebar search opens quick-jump', !!w.eval(`${QJD}.open`));
+    w.eval(`${QJD}.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))`);
+    check('V3.41.0 Esc closes quick-jump', !w.eval(`${QJD}.open`));
+    w.eval(`document.getElementById('navSearch').dispatchEvent(new window.Event('focus',{bubbles:true}))`);
+    check('V3.41.0 quick-jump stays closed when the search regains focus after Esc', !w.eval(`${QJD}.open`));
+    w.eval(`document.getElementById('navSearch').click()`);
+    const pageIdx341 = w.eval(`(()=>{renderQJ('');return qjItems.findIndex(i=>i.label==='来访者')})()`);
+    check('V3.41.0 quick-jump lists a clients page item', pageIdx341 >= 0);
+    w.eval(`document.getElementById('qjList').children[${pageIdx341}].click()`);
+    check('V3.41.0 choosing a page result closes quick-jump and switches view', !w.eval(`${QJD}.open`) && w.eval(`document.querySelector('.view.active').id`) === 'clients');
+    w.eval(`document.getElementById('navSearch').dispatchEvent(new window.Event('focus',{bubbles:true}))`);
+    check('V3.41.0 quick-jump stays closed after result navigation + refocus', !w.eval(`${QJD}.open`));
+    w.eval(`document.getElementById('navSearch').click()`);
+    w.eval(`${QJD}.dispatchEvent(new window.MouseEvent('click',{bubbles:true,cancelable:true}))`);
+    check('V3.41.0 backdrop click closes quick-jump', !w.eval(`${QJD}.open`));
+    w.eval(`document.getElementById('navSearch').click()`);
+    w.eval(`document.getElementById('qjClose341').click()`);
+    check('V3.41.0 × button closes quick-jump', !w.eval(`${QJD}.open`));
+    // ---- Item 2: legacy shortcuts — touch-action CSS + drag wiring end-to-end ----
+    check('V3.41.0 sidebar drag zones declare touch-action:none (source CSS)', html.includes('.sc-item332{touch-action:none}') && html.includes('#favNav>button[data-view]{touch-action:none}') && html.includes('.nav-scroll3341 button[data-view]{touch-action:none;cursor:grab}'));
+    w.eval(`db.settings.shortcuts332=[{id:'sc341a',name:'安全信息',url:'https://example.com/a',icon:'shield'},{id:'sc341b',name:'常用页面',url:'https://example.com/b',icon:'star'}]; renderShortcuts332()`);
+    check('V3.41.0 legacy-shaped shortcuts render as sidebar items', w.eval(`document.querySelectorAll('#scList332>.sc-item332').length`) === 2);
+    w.eval(`(()=>{const orig=window.Element.prototype.getBoundingClientRect;window.__origGBCR341=orig;window.Element.prototype.getBoundingClientRect=function(){const list=document.getElementById('scList332');if(list&&list.contains(this)&&this.classList&&(this.classList.contains('sc-item332')||this.classList.contains('dnd340-ph'))){const ch=[...list.children];const idx=ch.slice(0,ch.indexOf(this)).filter(c=>!c.classList.contains('dnd340-lift')).length;return{top:idx*34,left:0,width:200,height:34,right:200,bottom:idx*34+34,x:0,y:idx*34}}return orig.call(this)}})()`);
+    await pev341(`[...document.querySelectorAll('#scList332>.sc-item332')][0]`, 'pointerdown', 60, 17);
+    await pev341(`document`, 'pointermove', 60, 57);
+    check('V3.41.0 legacy shortcut lifts with placeholder on drag', w.eval(`!!document.querySelector('#scList332 .dnd340-ph')`));
+    await pev341(`document`, 'pointerup', 60, 57);
+    await new Promise(r => setTimeout(r, 450)); await flush();
+    check('V3.41.0 legacy shortcut drag reorders DOM + db + saved workspace', JSON.stringify(w.eval(`[...document.querySelectorAll('#scList332 .sc-open332')].map(e=>e.textContent.trim())`)) === JSON.stringify(['常用页面', '安全信息']) && JSON.stringify(w.eval(`db.settings.shortcuts332.map(s=>s.name)`)) === JSON.stringify(['常用页面', '安全信息']) && JSON.stringify(savedState().settings.shortcuts332.map(s => s.name)) === JSON.stringify(['常用页面', '安全信息']));
+    w.eval(`db.settings.shortcuts332=[{id:'sc341a',name:'安全信息',url:'https://example.com/a',icon:'shield'}]; renderShortcuts332()`);
+    await pev341(`[...document.querySelectorAll('#scList332>.sc-item332')][0]`, 'pointerdown', 60, 17);
+    await pev341(`document`, 'pointermove', 60, 40);
+    check('V3.41.0 a single legacy shortcut still lifts and follows the pointer', w.eval(`!!document.querySelector('#scList332>.sc-item332.dnd340-lift')`));
+    await pev341(`document`, 'pointerup', 60, 40);
+    await new Promise(r => setTimeout(r, 450)); await flush();
+    w.eval(`window.Element.prototype.getBoundingClientRect=window.__origGBCR341`);
+    // ---- Item 3: forms center layout ----
+    w.eval(`showView('forms'); setFormsSeg332('system')`); await tick();
+    const sysHtml341 = w.eval(`document.getElementById('formsHome332').innerHTML`);
+    check('V3.41.0 system segment lists builtin form templates', sysHtml341.includes('心理咨询知情同意书'));
+    check('V3.41.0 system segment lists builtin measures (PHQ-9 present)', sysHtml341.includes('PHQ-9'));
+    check('V3.41.0 forms center has exactly two segments (3.40 measures segment absorbed)', w.eval(`(()=>{const segs=[...document.querySelectorAll('#formsHome332 .f332-seg')];const mine=segs.find(g=>g.textContent.includes('我的表单'));return !!mine&&mine.querySelectorAll('button').length===2})()`) && !w.eval(`!!document.querySelector('#formsHome332 [data-seg340]')`));
+    w.eval(`customScales340().push({id:'cs341t',code:'CS-341',nameZh:'测试量表341',nameEn:'Test Scale 341',introZh:'',introEn:'',items:[{text:'题目一',reverse:false,options:[{label:'无',value:0},{label:'有',value:1}]}],bands:[],createdAt:'2026-12-27T00:00:00.000Z',updatedAt:'2026-12-27T00:00:00.000Z'}); registerCustomScales340(); setFormsSeg332('mine')`); await tick();
+    const mineHtml341 = w.eval(`document.getElementById('formsHome332').innerHTML`);
+    check('V3.41.0 my-forms segment shows the 量表 region with custom scales', mineHtml341.includes('测试量表341'));
+    check('V3.41.0 custom scale created in 3.40 style is registered and assessable', w.eval(`(()=>{const r=scoreAssessment('CS-341',[1]);return !!r&&r.total===1})()`));
+    w.eval(`openScaleDetail340('PHQ-9'); copyScaleToCustom340()`); await tick();
+    const copyCode341 = w.eval(`db.customScales[db.customScales.length-1].code`);
+    check('V3.41.0 copying a builtin lands in my-forms → 量表 and switches the segment', w.eval(`__formsSeg332`) === 'mine' && w.eval(`document.getElementById('formsHome332').innerHTML.includes('患者健康问卷-9')`));
+    w.eval(`setFormsSeg332('system')`); await tick();
+    check('V3.41.0 the copy does NOT appear under system templates', !w.eval(`document.getElementById('formsHome332').innerHTML.includes('${copyCode341}')`));
+    w.eval(`__formsSeg332='measures340'; renderFormsHome332()`);
+    check('V3.41.0 stale measures340 segment state normalizes to mine (no orphan UI)', w.eval(`__formsSeg332`) === 'mine');
+    // ---- Item 4: icon actions ----
+    w.eval(`db.assessments.push({id:'a341x',clientId:'${cid341}',scale:'PHQ-9',date:'2026-12-21',answers:[],total:9,severity:'轻度',detail:'',flag:false,updatedAt:new Date().toISOString()}); showView('assessments'); renderAssessments()`);
+    await new Promise(r => setTimeout(r, 350)); await flush();
+    check('V3.41.0 assessment rows render icon edit/delete buttons with ZH aria-labels', w.eval(`(()=>{const e=document.querySelector('#assessmentList [data-ic341="edit"]');const d=document.querySelector('#assessmentList [data-ic341="del"]');return !!e&&!!d&&e.getAttribute('aria-label')==='编辑'&&d.getAttribute('aria-label')==='删除'&&e.innerHTML.includes('<svg')&&d.innerHTML.includes('<svg')})()`));
+    w.eval(`document.querySelector('#assessmentList [data-ic341="edit"]').click()`);
+    check('V3.41.0 edit icon opens the same assessment dialog', !!w.eval(`document.getElementById('assessmentDialog').open`));
+    w.eval(`assessmentDialog.close()`);
+    w.eval(`window.__cf341=0; window.confirm=()=>{window.__cf341++; return true}`);
+    w.eval(`document.querySelector('#assessmentList [data-ic341="del"]').click()`);
+    await tick();
+    check('V3.41.0 delete icon triggers the same confirm path and deletes', w.eval(`window.__cf341`) >= 1 && !w.eval(`db.assessments.some(a=>a.id==='a341x')`));
+    w.eval(`window.confirm=()=>true`);
+    w.eval(`showView('clients')`); await tick();
+    check('V3.41.0 client rows render icon buttons', w.eval(`!!document.querySelector('#clients [data-ic341="edit"]')`));
+    w.eval(`db.tasks.push({id:'tk341',title:'图标任务341',status:'待处理',priority:'中',clientId:'',category:'一般',due:'',details:'',subtasks:[],tags:[],createdAt:new Date().toISOString()}); showView('tasks')`); await tick();
+    check('V3.41.0 task cards render edit/archive/delete icon buttons', w.eval(`(()=>{const c=document.querySelector('.task-card[data-task-id="tk341"]');return !!c&&!!c.querySelector('.task-edit[data-ic341="edit"]')&&!!c.querySelector('.task-archive[data-ic341="archive"]')&&!!c.querySelector('.task-delete[data-ic341="del"]')})()`));
+    w.eval(`bills328().push({id:'b341',no:9901,clientId:'${cid341}',responsibility:'自费',status:'未结清',comments:'',dueDate:'2027-01-25',createdAt:'2026-12-25T00:00:00.000Z',lines:[{id:'bl341',date:'2026-12-20',description:'90834 - 个人咨询，45 分钟',billed:300,clientDue:300}],payments:[]}); showView('finance'); setBillTab328('open'); iconConvert341(document)`);
+    check('V3.41.0 bill rows render a view icon button with ZH aria-label', w.eval(`(()=>{const v=document.querySelector('#billingCard328 [data-ic341="view"]');return !!v&&v.getAttribute('aria-label')==='查看'})()`));
+    w.eval(`db.assessments.push({id:'a341y',clientId:'${cid341}',scale:'GAD-7',date:'2026-12-21',answers:[],total:5,severity:'轻度',detail:'',flag:false,updatedAt:new Date().toISOString()}); setUiLang('en'); showView('assessments'); renderAssessments()`);
+    await new Promise(r => setTimeout(r, 350)); await flush();
+    check('V3.41.0 icon aria-labels follow the UI language (EN Edit/Delete)', w.eval(`(()=>{const e=document.querySelector('#assessmentList [data-ic341="edit"]');const d=document.querySelector('#assessmentList [data-ic341="del"]');return !!e&&e.getAttribute('aria-label')==='Edit'&&!!d&&d.getAttribute('aria-label')==='Delete'})()`));
+    w.eval(`setUiLang('zh')`); await tick();
+    // ---- Item 5: blank richText must not shadow fields ----
+    const fld341 = (n) => Array.from({ length: n }, (_, i) => ({ id: 'fd341_' + i, label: '字段' + (i + 1), type: 'text', options: [], required: false }));
+    w.eval(`db.forms.push({id:'q341',name:'接待访谈问卷341',kind:'问卷',richText:'',createdAt:'',updatedAt:'',fields:${JSON.stringify(fld341(11))}}); db.forms.push({id:'c341',name:'同意书341',kind:'知情同意',richText:'<p>正文内容341</p>',createdAt:'',updatedAt:'',fields:${JSON.stringify(fld341(3))}}); db.forms.push({id:'e341',name:'空表单341',kind:'其他',richText:'',createdAt:'',updatedAt:'',fields:[]})`);
+    w.eval(`openFormEditor332('q341')`);
+    check('V3.41.0 questionnaire (richText:"" + 11 fields) opens in field mode with all 11 field cards', w.eval(`document.querySelectorAll('#feBody332 .fe-card332').length`) === 11 && w.eval(`!document.getElementById('feRich332')`));
+    check('V3.41.0 questionnaire editor shows Add Element', w.eval(`document.getElementById('feAddBtn332').style.display`) !== 'none');
+    w.eval(`openFormEditor332('c341')`);
+    check('V3.41.0 consent-shaped form (body + 3 fields) still opens in body mode with the body loaded', w.eval(`!!document.getElementById('feRich332')`) && w.eval(`document.getElementById('feRich332').innerHTML.includes('正文内容341')`) && w.eval(`document.getElementById('feAddBtn332').style.display`) === 'none');
+    w.eval(`openFormEditor332('e341')`);
+    check('V3.41.0 truly empty form opens field mode with the empty state + Add Element', w.eval(`!document.getElementById('feRich332')`) && w.eval(`document.getElementById('feBody332').textContent.includes('还没有元素')`) && w.eval(`document.getElementById('feAddBtn332').style.display`) !== 'none');
+    w.eval(`printFormTemplate('q341')`);
+    check('V3.41.0 questionnaire print includes its field labels, not a blank body', w.eval(`document.getElementById('exportBody').innerHTML.includes('字段1')`) && !w.eval(`document.getElementById('exportBody').innerHTML.includes('docbody341')`));
+    w.eval(`openFormPreview332('q341')`);
+    check('V3.41.0 questionnaire preview shows fields, not a blank body', w.eval(`document.getElementById('fePrevBody332').innerHTML.includes('字段1')`) && !w.eval(`document.getElementById('fePrevBody332').innerHTML.includes('fe-richprev332')`));
+    w.eval(`fePrevDlg332.close()`);
+    w.eval(`db.formRecords.push({id:'fr341',formId:'q341',clientId:'${cid341}',status:'待填写',answers:{},createdAt:'',updatedAt:''}); openFormFill('fr341')`);
+    check('V3.41.0 questionnaire fill shows fields and hides the blank body', w.eval(`document.getElementById('ffRichText').style.display`) === 'none' && w.eval(`document.getElementById('ffFields').innerHTML.includes('字段1')`));
+    w.eval(`formFillDialog.close()`);
+    // ---- Item 6: editor back button in EN ----
+    w.eval(`setUiLang('en')`); await tick();
+    w.eval(`openFormEditor332('q341')`);
+    check('V3.41.0 form editor back button reads "← Forms" in EN', w.eval(`document.querySelector('#formEditor332 .fe332-head button').textContent.trim()`) === '← Forms');
+    w.eval(`setUiLang('zh')`); await tick();
+    check('V3.41.0 form editor back button reads "← 表单" in ZH', w.eval(`document.querySelector('#formEditor332 .fe332-head button').textContent.trim()`) === '← 表单');
+    // ---- Formatting: heal upgrades pristine bodies; editor round-trip; print ----
+    const consentId341 = w.eval(`db.forms.find(f=>f.name==='心理咨询知情同意书').id`);
+    const pristineZh341 = w.eval(`FORM_RICH_ZH340['心理咨询知情同意书']`);
+    w.eval(`(()=>{const f=db.forms.find(x=>x.id==='${consentId341}');const sb=V317_CONSENT.richText;const hr=sb.indexOf('<hr>');f.richText=sb.slice(0,hr).replace(/\\s+$/,'');f.richTextZh=FORM_RICH_ZH340['心理咨询知情同意书'];fmtHeal341()})()`);
+    const healedZh341 = w.eval(`db.forms.find(x=>x.id==='${consentId341}').richTextZh`);
+    const healedEn341 = w.eval(`db.forms.find(x=>x.id==='${consentId341}').richText`);
+    check('V3.41.0 heal formats the ZH consent with part headings (h3)', healedZh341.includes('<h3>第一部分：治疗过程</h3>') && healedZh341.includes('<h3>第二部分：保密</h3>'));
+    check('V3.41.0 heal formats the EN consent with part headings (h3)', healedEn341.includes('<h3>PART I: THERAPEUTIC PROCESS</h3>'));
+    const strip341 = (h) => h.replace(/<[^>]+>/g, '').replace(/•/g, '').replace(/\s+/g, '');
+    check('V3.41.0 formatting preserves every character of the ZH consent text', strip341(healedZh341) === strip341(pristineZh341));
+    check('V3.41.0 a known clause survives the formatting transform byte-identical', healedZh341.includes('治疗不是速效药。它需要时间和努力'));
+    w.eval(`(()=>{const f=db.forms.find(x=>x.id==='${consentId341}');window.__fmtHealedZh341=f.richTextZh;f.richTextZh=FORM_RICH_ZH340['心理咨询知情同意书']+'<p>用户补充内容</p>';fmtHeal341()})()`);
+    check('V3.41.0 user-modified body is left untouched and reported as skipped', w.eval(`db.forms.find(x=>x.id==='${consentId341}').richTextZh.endsWith('<p>用户补充内容</p>')`) && w.eval(`(window.__formFmtSkipped341||[]).some(s=>s.indexOf('心理咨询知情同意书')>=0)`));
+    w.eval(`(()=>{const f=db.forms.find(x=>x.id==='${consentId341}');f.richTextZh=window.__fmtHealedZh341})()`);
+    w.eval(`openFormEditor332('${consentId341}')`);
+    check('V3.41.0 formatted body loads into the rich-text editor with heading markup', w.eval(`document.getElementById('feRich332').innerHTML.includes('<h3>第一部分：治疗过程</h3>')`));
+    w.eval(`feSaveRich332()`);
+    check('V3.41.0 editor save round-trips the heading markup', w.eval(`db.forms.find(x=>x.id==='${consentId341}').richTextZh.includes('<h3>第一部分：治疗过程</h3>')`));
+    check('V3.41.0 print path renders the formatted body inside the styled doc body', w.eval(`formDocHtml(db.forms.find(x=>x.id==='${consentId341}'),null).includes('docbody341')`) && w.eval(`formDocHtml(db.forms.find(x=>x.id==='${consentId341}'),null).includes('<h3>第一部分：治疗过程</h3>')`));
+    // ---- Item 8: jurisdiction expansion ----
+    w.eval(`showView('settings'); if(typeof renderSettings==='function')renderSettings(); if(typeof ensureJurisdictionUi3340==='function')ensureJurisdictionUi3340()`); await tick();
+    check('V3.41.0 jurisdiction dropdown lists all 18 regions', w.eval(`document.getElementById('jurisSel3340').options.length`) === 18);
+    check('V3.41.0 jurisdiction dropdown shows ZH region names', w.eval(`[...document.getElementById('jurisSel3340').options].map(o=>o.textContent).join('|')`).includes('中国香港') && w.eval(`[...document.getElementById('jurisSel3340').options].map(o=>o.textContent).join('|')`).includes('阿联酋'));
+    check('V3.41.0 currency dropdown covers all 18 mapped currencies', w.eval(`document.getElementById('curSymSel3332').options.length`) === 18);
+    const jurMap341 = w.eval(`(()=>{const want={CN:'CNY',US:'USD',hongKong:'HKD',taiwan:'TWD',unitedKingdom:'GBP',eurozone:'EUR',canada:'CAD',australia:'AUD',newZealand:'NZD',japan:'JPY',southKorea:'KRW',singapore:'SGD',switzerland:'CHF',india:'INR',brazil:'BRL',mexico:'MXN',southAfrica:'ZAR',uae:'AED'};const _ra=renderAll;renderAll=function(){};const bad=[];Object.keys(want).forEach(id=>{setJurisdiction3340(id);if(db.settings.currencyCode!==want[id]||db.settings.jurisdiction!==id)bad.push(id)});renderAll=_ra;return bad.join(',')})()`);
+    check('V3.41.0 selecting each of the 18 regions sets its mapped currency', jurMap341 === '');
+    w.eval(`setJurisdiction3340('eurozone'); renderJurisdiction3340()`);
+    check('V3.41.0 privacy page renders the eurozone note (GDPR) when selected', w.eval(`document.getElementById('privacyFrame3340').textContent.includes('GDPR')`) && w.eval(`document.getElementById('privacyIntro3340').textContent.includes('欧元区')`));
+    w.eval(`setJurisdiction3340('canada'); renderJurisdiction3340()`);
+    check('V3.41.0 privacy page renders the Canada note (PIPEDA) and hides the eurozone note', w.eval(`document.getElementById('privacyFrame3340').textContent.includes('PIPEDA')`) && !w.eval(`document.getElementById('privacyFrame3340').textContent.includes('GDPR')`));
+    w.eval(`setCurrencyCode3340('JPY')`);
+    check('V3.41.0 JPY keeps zero decimals', w.eval(`money(1000)`) === '¥1,000');
+    w.eval(`setCurrencyCode3340('CHF')`);
+    check('V3.41.0 CHF formats with two decimals', w.eval(`money(1000)`) === 'CHF1,000.00');
+    w.eval(`setUiLang('en'); if(typeof ensureJurisdictionUi3340==='function')ensureJurisdictionUi3340()`); await tick();
+    check('V3.41.0 jurisdiction dropdown shows EN region names in EN mode', w.eval(`[...document.getElementById('jurisSel3340').options].map(o=>o.textContent).join('|')`).includes('Hong Kong') && w.eval(`[...document.getElementById('jurisSel3340').options].map(o=>o.textContent).join('|')`).includes('Eurozone'));
+    check('V3.41.0 currency dropdown shows EN currency names in EN mode', w.eval(`[...document.getElementById('curSymSel3332').options].map(o=>o.textContent).join('|')`).includes('New Zealand dollar'));
+    w.eval(`setUiLang('zh')`); await tick();
+    w.eval(`db.settings.jurisdiction='XX-unknown'`);
+    check('V3.41.0 unknown stored region falls back to the CN profile without touching the stored value', w.eval(`jurisdiction3340().id`) === 'CN' && w.eval(`db.settings.jurisdiction`) === 'XX-unknown');
+    w.eval(`renderJurisdiction3340()`);
+    check('V3.41.0 privacy page still renders (CN profile) under the fallback', w.eval(`document.getElementById('privacyFrame3340').textContent.includes('个人信息保护法')`));
+    w.eval(`setJurisdiction3340('CN')`);
+  } catch (e) { console.error('V341 TEST ERROR', e); check('V3.41.0 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

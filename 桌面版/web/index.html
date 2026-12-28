@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.40.1</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.41.0</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -663,7 +663,7 @@ tbody tr{transition:background .12s ease}
 <textarea id="ssText" rows="16" placeholder="点「生成汇编初稿」后，这里会出现可编辑的阶段小结。"></textarea>
 <div class="row" style="margin-top:14px"><button class="primary" onclick="printStageSummary()">导出 PDF</button><button class="secondary" onclick="copyStageSummary()">复制文本</button><button class="secondary" onclick="stageSummaryDialog.close()">关闭</button></div></div></dialog>
 
-<dialog id="quickJumpDialog"><div class="inner"><h3>快速跳转</h3>
+<dialog id="quickJumpDialog"><div class="inner"><h3 style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>快速跳转</span><button type="button" id="qjClose341" class="qj-x341" aria-label="关闭" title="关闭"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></h3>
 <input id="qjInput" placeholder="输入来访者姓名或页面名称…" oninput="renderQJ(this.value)">
 <div id="qjList" style="margin-top:10px"></div>
 <p class="muted" style="margin-top:10px">↑ ↓ 选择 · 回车打开 · Esc 关闭。任何页面按 Ctrl / Cmd + K 打开这里；对话框中按 Ctrl / Cmd + S 保存。</p>
@@ -2049,7 +2049,7 @@ function openFormFill(rid) {
   ffRecId.value = r.id;
   document.getElementById('ffTitle').textContent = f.name + ' · ' + cn(r.clientId);
   ffStatus.value = r.status || '待填写';
-  const _rt=document.getElementById('ffRichText');if(_rt){if(f.richText){_rt.innerHTML=f.richText;_rt.style.display=''}else{_rt.innerHTML='';_rt.style.display='none'}}
+  const _rt=document.getElementById('ffRichText');if(_rt){const _rb=(typeof formRich340==='function'?formRich340(f):(f.richText||''));if(_rb.replace(/<[^>]*>/g,'').trim()){_rt.innerHTML=_rb;_rt.style.display=''}else{_rt.innerHTML='';_rt.style.display='none'}}
   const ans = r.answers || {};
   document.getElementById('ffFields').innerHTML = (f.fields || []).map(fd => {
     const v = ans[fd.id]; let input = '';
@@ -2087,7 +2087,7 @@ function formDocHtml(f, r) {
     const disp = Array.isArray(v) ? v.join('、') : (v || '');
     return `<div style="margin:12px 0"><div class="muted">${esc(fieldLabel340(fd))}</div><div style="border-bottom:1px solid #ccc;min-height:24px;padding:4px 2px;white-space:pre-wrap">${esc(disp) || '&nbsp;'}</div></div>`;
   }).join('');
-  return docHeaderHtml(f.name) + (f.richText ? '<div style="margin:10px 0;line-height:1.7">' + formRich340(f) + '</div>' : '') + (r ? `<p class="muted">来访者：${esc(cn(r.clientId))} · 状态：${esc(r.status || '')}${r.signedDate ? ' · 签署日期：' + esc(r.signedDate) : ''}</p>` : '') + rows + docFooterHtml();
+  return docHeaderHtml(f.name) + (formRich340(f).replace(/<[^>]*>/g,'').trim() ? '<div class="docbody341" style="margin:10px 0;line-height:1.7">' + formRich340(f) + '</div>' : '') + (r ? `<p class="muted">来访者：${esc(cn(r.clientId))} · 状态：${esc(r.status || '')}${r.signedDate ? ' · 签署日期：' + esc(r.signedDate) : ''}</p>` : '') + rows + docFooterHtml();
 }
 function printFormRecord(rid) {
   const r = (db.formRecords || []).find(x => x.id === rid); if (!r) return;
@@ -2284,7 +2284,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.targe
 renderAll();
 </script>
 <script>
-// ===== V3.10 Sessions 式布局与功能 =====
+// ===== V3.10 布局与功能 =====
 // ---- 隐私模式 ----
 let privacyMode=false;try{privacyMode=(window.desktopDB&&desktopDB.getPref('privacyMode'))==='1'}catch(_){}
 function maskName(cid){if(!cid)return '';const n=cn(cid);if(!privacyMode)return n;return n?n.slice(0,1)+'**':''}
@@ -4636,7 +4636,7 @@ I18N_PATTERNS.push([/^已跳过 (\d+) 行（无效或重复）$/, (m, n) => n + 
 
 
 
-<style id="v332css">/* ===== V3.32.0 Sessions 式改版（品牌色 #4A778B 保留） ===== */
+<style id="v332css">/* ===== V3.32.0 版式改版（品牌色 #4A778B 保留） ===== */
 body{font-size:15.5px;line-height:1.55}
 main{padding:28px 34px 44px}
 h2{font-size:24px;font-weight:650;letter-spacing:0}
@@ -5060,7 +5060,7 @@ function renderFormsHome332(){var host=el332('formsHome332');if(!host)return;if(
  host.innerHTML=html}
 function formRow332(f,seg){var tags=(f.isDefault?'<span class="pill f332-pill">'+L332('默认','Default')+'</span> ':'')+(f.isRequired?'<span class="pill f332-pill">'+L332('必填','Required')+'</span> ':'');
  var menuAct=seg==='system'?"formMenu332(event,'"+f.id+"','system')":"formMenu332(event,'"+f.id+"','mine')";
- return '<div class="f332-row"><div class="f332-rowmain"><a class="action f332-name" onclick="openFormEditor332(\''+f.id+'\')">'+esc332(f.name)+'</a> '+tags+'<div class="muted">'+(f.fields?f.fields.length:0)+' '+L332('个字段','fields')+(f.richText!=null&&f.richText!==''?' · '+L332('富文本正文','Rich text'):'')+'</div></div><button type="button" class="f332-dots" onclick="'+menuAct+'" aria-label="'+L332('更多操作','More actions')+'">···</button></div>'}
+ return '<div class="f332-row"><div class="f332-rowmain"><a class="action f332-name" onclick="openFormEditor332(\''+f.id+'\')">'+esc332(f.name)+'</a> '+tags+'<div class="muted">'+(f.fields?f.fields.length:0)+' '+L332('个字段','fields')+(formRich340(f).replace(/<[^>]*>/g,'').trim()?' · '+L332('富文本正文','Rich text'):'')+'</div></div><button type="button" class="f332-dots" onclick="'+menuAct+'" aria-label="'+L332('更多操作','More actions')+'">···</button></div>'}
 function formMenu332(ev,id,seg){ev.stopPropagation();var f=(db.forms||[]).find(function(x){return x.id===id});if(!f)return;var items;
  if(seg==='system'){items=[{label:L332('预览','Preview'),fn:function(){openFormPreview332(id)}},{label:L332('复制到我的表单并编辑','Copy to My Forms and edit'),fn:function(){var c=cloneForm332(f);openFormEditor332(c.id)}}]}
  else{items=[{label:L332('预览','Preview'),fn:function(){openFormPreview332(id)}},{label:L332('分发给来访者','Assign to a client'),fn:function(){openFormAssign(id)}},{label:L332('打印空白表单','Print blank form'),fn:function(){if(typeof printFormTemplate==='function')printFormTemplate(id)}},{label:L332('删除','Delete'),danger:true,fn:function(){del('forms',id);setTimeout(renderForms332,60)}}]}
@@ -5103,7 +5103,7 @@ function fePrint332(){if(typeof printFormTemplate==='function')printFormTemplate
 function feHeadMenu332(ev){ev.stopPropagation();var f=feForm332();if(!f)return;
  openMenu332(ev.currentTarget,[{label:L332('预览','Preview'),fn:function(){openFormPreview332(f.id)}},{label:L332('复制表单','Clone form'),fn:function(){var c=cloneForm332(f);openFormEditor332(c.id)}},{label:L332('归档','Archive'),fn:function(){f.archived=true;f.updatedAt=new Date().toISOString();persistWorkspace('归档表单');showView('forms');renderForms332();toast(L332('表单已归档','Form archived'))}},{label:L332('永久删除','Permanently remove'),danger:true,fn:function(){del('forms',f.id);showView('forms');setTimeout(renderForms332,60)}}])}
 function feRender332(){var f=feForm332();if(!f)return;el332('feName332').textContent=f.name||'';var host=el332('feBody332');var addBtn=el332('feAddBtn332');
- if(f.richText!=null){if(addBtn)addBtn.style.display='none';
+ if(formRich340(f).replace(/<[^>]*>/g,'').trim()){if(addBtn)addBtn.style.display='none';
   host.innerHTML='<p class="muted">'+L332('这是一份富文本表单（同意书类），正文如下，在此直接编辑：','This is a rich-text form (consent-style). Edit its content directly:')+'</p>'+rtBar332()+'<div id="feRich332" class="rt-editor fe-rich332" contenteditable="true" onfocus="rtActive332=this"></div><div class="row" style="margin-top:10px"><button type="button" class="primary" onclick="feSaveRich332()">'+L332('保存正文','Save content')+'</button></div>';
   var fed=el332('feRich332');if(fed)fed.innerHTML=formRich340(f);return}
  if(addBtn)addBtn.style.display='';
@@ -5203,13 +5203,13 @@ function fePrevRender332(){var id=el332('fePrevDlg332').getAttribute('data-fid')
  el332('fePrevClient332').classList.toggle('active',__fePrevView332==='client');el332('fePrevClin332').classList.toggle('active',__fePrevView332==='clinician');
  el332('fePrevName332').textContent=f.name||'';
  var dis=__fePrevView332==='clinician';
- el332('fePrevBody332').innerHTML=(f.richText!=null)?'<div class="fe-richprev332">'+formRich340(f)+'</div>':(f.fields||[]).map(function(fd){return '<div style="margin-bottom:12px"><label>'+esc332(fieldLabel340(fd))+(fd.required?' *':'')+'</label>'+(fd.instructions?'<div class="muted">'+esc332(fd.instructions)+'</div>':'')+'<div>'+fePreview332(fd,dis)+'</div></div>'}).join('')}
+ el332('fePrevBody332').innerHTML=(formRich340(f).replace(/<[^>]*>/g,'').trim())?'<div class="fe-richprev332">'+formRich340(f)+'</div>':(f.fields||[]).map(function(fd){return '<div style="margin-bottom:12px"><label>'+esc332(fieldLabel340(fd))+(fd.required?' *':'')+'</label>'+(fd.instructions?'<div class="muted">'+esc332(fd.instructions)+'</div>':'')+'<div>'+fePreview332(fd,dis)+'</div></div>'}).join('')}
 /* ---- 填写对话框：新元素类型的渲染（替换原 openFormFill，保存仍走原 saveFormFill） ---- */
 (function(){if(typeof openFormFill!=='function')return;openFormFill=function(rid){
  var r=(db.formRecords||[]).find(function(x){return x.id===rid});if(!r)return;
  var f=(db.forms||[]).find(function(x){return x.id===r.formId});if(!f)return alert(L332('表单模板已被删除，无法填写。','The form template was deleted and cannot be filled.'));
  el332('ffRecId').value=r.id;el332('ffTitle').textContent=f.name+' · '+(typeof cn==='function'?cn(r.clientId):'');el332('ffStatus').value=r.status||'待填写';
- var _rt=el332('ffRichText');if(_rt){if(f.richText){_rt.innerHTML=formRich340(f);_rt.style.display=''}else{_rt.innerHTML='';_rt.style.display='none'}}
+ var _rt=el332('ffRichText');if(_rt){if(formRich340(f).replace(/<[^>]*>/g,'').trim()){_rt.innerHTML=formRich340(f);_rt.style.display=''}else{_rt.innerHTML='';_rt.style.display='none'}}
  var byG=el332('ffByGuardian331');if(byG)byG.checked=!!r.byGuardian;
  var ans=r.answers||{};
  el332('ffFields').innerHTML=(f.fields||[]).map(function(fd){var v=ans[fd.id];var input='';
@@ -6700,7 +6700,7 @@ function qjViewAll336(){var q='';try{q=qjInput.value||''}catch(e){}try{quickJump
   var ns=el336('navSearch');if(!ns)return;var wrap=ns.parentElement;
   if(wrap&&!el336('kbd336')){wrap.style.position='relative';var b=document.createElement('span');b.className='kbd336';b.id='kbd336';b.textContent='Ctrl+K';wrap.appendChild(b);
     var hb=document.createElement('button');hb.type='button';hb.className='sc-help336';hb.id='scHelp336';hb.textContent='?';hb.title=L336('快捷键','Keyboard shortcuts');hb.setAttribute('aria-label',L336('快捷键','Keyboard shortcuts'));hb.addEventListener('click',function(ev){ev.stopPropagation();openShortcuts336()});wrap.appendChild(hb);}
-  if(!ns.dataset.qj336){ns.dataset.qj336='1';var open=function(){openQJ336(ns.value)};ns.addEventListener('focus',open);ns.addEventListener('click',open);}
+  if(!ns.dataset.qj336){ns.dataset.qj336='1';var open=function(){openQJ336(ns.value)};ns.addEventListener('click',open);}
   var dlg=el336('quickJumpDialog');
   if(dlg&&!el336('qjFoot336')){var inner=dlg.querySelector('.inner')||dlg;var f=document.createElement('div');f.className='qj-foot336';f.id='qjFoot336';f.textContent=L336('查看全部结果 →','View all results →');f.addEventListener('click',qjViewAll336);inner.appendChild(f);}
 })();
@@ -7363,6 +7363,238 @@ function deleteCustomScale340(id){var d=customScales340().find(function(x){retur
 (function(){if(typeof afterLogin==='function'){var _al340=afterLogin;afterLogin=async function(){var r=await _al340.apply(null,arguments);setTimeout(function(){try{healForms340()}catch(e){}try{registerCustomScales340()}catch(e){}},150);return r}}})();
 (function(){if(typeof ensureV38Seeds==='function'){var _ev340=ensureV38Seeds;ensureV38Seeds=function(){var r=_ev340.apply(this,arguments);try{window.__formHealed340=false;healForms340()}catch(e){}return r}}})();
 try{registerCustomScales340()}catch(e){}
+</script>
+
+<style>
+/* V3.41 侧边栏拖拽：触摸按下即由指针驱动（静息元素就声明 touch-action:none，避免手势被滚动劫持） */
+.sc-item332{touch-action:none}
+#favNav>button[data-view]{touch-action:none}
+.nav-scroll3341 button[data-view]{touch-action:none;cursor:grab}
+.task-card{touch-action:none}
+.sc-item332:hover,#favNav>button[data-view]:hover,.nav-scroll3341 button[data-view]:hover{box-shadow:inset 3px 0 0 var(--accent)}
+/* V3.41 图标按钮（行内动作） */
+.icbtn341{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;border-radius:7px;border:1px solid transparent!important;background:transparent;color:var(--accent);cursor:pointer;padding:0!important;vertical-align:middle;text-decoration:none!important}
+.icbtn341 svg{width:16px;height:16px;flex:none}
+.icbtn341:hover{background:var(--soft)}
+.icbtn-danger341{color:var(--danger)}
+.qj-x341{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;border:none;background:transparent;color:inherit;cursor:pointer;border-radius:7px;padding:0}
+.qj-x341:hover{background:var(--soft)}
+/* V3.41 富文本正文结构（标题/列表在编辑、预览、填写与打印文档中的呈现） */
+.docbody341 h3,.fe-rich332 h3,.fe-richprev332 h3,#ffRichText h3{font-size:17px;font-weight:700;margin:16px 0 6px;line-height:1.45}
+.docbody341 h4,.fe-rich332 h4,.fe-richprev332 h4,#ffRichText h4{font-size:15px;font-weight:700;margin:13px 0 5px;line-height:1.45}
+.docbody341 ul,.fe-rich332 ul,.fe-richprev332 ul,#ffRichText ul{margin:6px 0 10px;padding-left:22px;line-height:1.7}
+.docbody341 li,.fe-rich332 li,.fe-richprev332 li,#ffRichText li{margin:3px 0}
+.docbody341 p,.fe-rich332 p,.fe-richprev332 p,#ffRichText p{margin:7px 0}
+</style>
+<script>
+/* ================= V3.41.0 实机反馈修复 ================= */
+/* Item 6：编辑器返回按钮整串词典（← 前缀复合串） */
+try{Object.assign(window.__I18N_EN__,{"← 表单":"← Forms"})}catch(e){}
+/* Item 1：快速跳转对话框出口（× 按钮 / 点背板关闭 / Esc；关闭后焦点离开侧栏搜索框，永不回跳重开） */
+(function(){var dlg=document.getElementById('quickJumpDialog');if(!dlg)return;
+ var xb=document.getElementById('qjClose341');if(xb)xb.addEventListener('click',function(){try{dlg.close()}catch(e){}});
+ dlg.addEventListener('click',function(e){if(e.target===dlg){try{dlg.close()}catch(err){}}});
+ dlg.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();try{dlg.close()}catch(err){}}});
+ dlg.addEventListener('close',function(){var ns=document.getElementById('navSearch');if(ns&&document.activeElement===ns){try{ns.blur()}catch(e){}}});
+})();
+/* Item 4：行内动作图标化（图标-only，aria-label/title = 当前语言动作词；只改呈现，不动 handler） */
+var ICON341={
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+ view:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+ archive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>',
+ restore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+ download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>',
+ clear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+ refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'};
+var ACT341={'编辑':'edit','Edit':'edit','删除':'del','Delete':'del','移除':'del','Remove':'del','查看':'view','View':'view','归档':'archive','Archive':'archive','恢复':'restore','Restore':'restore','下载':'download','Download':'download','清空':'clear','Clear':'clear','刷新':'refresh','Refresh':'refresh'};
+var ACTLBL341={edit:['编辑','Edit'],del:['删除','Delete'],view:['查看','View'],archive:['归档','Archive'],restore:['恢复','Restore'],download:['下载','Download'],clear:['清空','Clear'],refresh:['刷新','Refresh']};
+function actLbl341(kind){var en=(typeof i18nState!=='undefined'&&i18nState.lang==='en');var p=ACTLBL341[kind];return p?(en?p[1]:p[0]):''}
+function iconConvert341(root){
+ (root||document).querySelectorAll('a.action,button.small,button.secondary').forEach(function(elm){
+  if(elm.dataset.ic341)return;
+  var t=(elm.textContent||'').trim();var kind=ACT341[t];if(!kind)return;
+  if(elm.tagName==='BUTTON'&&!elm.classList.contains('small')&&kind!=='refresh')return;
+  elm.dataset.ic341=kind;elm.classList.add('icbtn341');if(kind==='del')elm.classList.add('icbtn-danger341');
+  elm.innerHTML=ICON341[kind];var lab=actLbl341(kind);elm.setAttribute('aria-label',lab);elm.setAttribute('title',lab);
+ });
+}
+function iconRelabel341(){document.querySelectorAll('[data-ic341]').forEach(function(elm){var lab=actLbl341(elm.dataset.ic341);if(lab){elm.setAttribute('aria-label',lab);elm.setAttribute('title',lab)}});
+ var xb=document.getElementById('qjClose341');if(xb){var en=(typeof i18nState!=='undefined'&&i18nState.lang==='en');xb.setAttribute('aria-label',en?'Close':'关闭');xb.setAttribute('title',en?'Close':'关闭')}}
+(function(){if(typeof showView!=='function')return;var _sv=showView;showView=function(){var r=_sv.apply(this,arguments);try{iconConvert341(document)}catch(e){}setTimeout(function(){try{iconConvert341(document)}catch(e){}},260);return r}})();
+(function(){if(typeof applyUiLang!=='function')return;var _au=applyUiLang;applyUiLang=function(){var r=_au.apply(this,arguments);try{iconConvert341(document);iconRelabel341()}catch(e){}return r}})();
+/* Item 3：表单中心布局——系统模板含内置量表；我的表单新增「量表」区（自定义量表）；吸收 3.40 的独立量表段 */
+function builtinMeasuresHtml341(){var codes=Object.keys(SCALES).filter(function(c){return SCALES[c].kind!=='custom340'});
+ return '<div class="f332-cat"><div class="f332-cathead"><h4>'+L340('内置量表','Built-in measures')+'</h4></div>'+codes.map(function(code){var S=SCALES[code];var n=(S.items||[]).length;return '<div class="f332-row"><div class="f332-rowmain"><a class="action f332-name" onclick="openScaleDetail340(\''+code+'\')">'+esc(scaleLabel340(code))+'</a><div class="muted">'+n+' '+L340('题','items')+(typeof MEASURE_MAX333!=='undefined'&&MEASURE_MAX333[code]?' · '+L340('满分 ','max ')+MEASURE_MAX333[code]:'')+'</div></div><button type="button" class="secondary small" onclick="openScaleDetail340(\''+code+'\')">'+L340('查看','View')+'</button></div>'}).join('')+'</div>'}
+function customMeasuresHtml341(){var cs=customScales340();
+ return '<div class="f332-cat"><div class="f332-cathead"><h4>'+L340('量表','Measures')+'</h4><button type="button" class="f332-add" onclick="openCustomScaleEditor340(\'\')">+ '+L340('新建','New')+'</button></div>'
+ +(cs.length?cs.map(function(d){return '<div class="f332-row"><div class="f332-rowmain"><a class="action f332-name" onclick="openCustomScaleEditor340(\''+d.id+'\')">'+esc(scaleLabel340(d.code))+'</a><div class="muted">'+(d.items||[]).length+' '+L340('题','items')+' · '+L340('满分 ','max ')+customScaleMax340(d)+'</div></div><span class="row no-print"><button type="button" class="secondary small" onclick="openCustomScaleEditor340(\''+d.id+'\')">'+L340('编辑','Edit')+'</button> <button type="button" class="danger small" onclick="deleteCustomScale340(\''+d.id+'\')">'+L340('删除','Delete')+'</button></span></div>'}).join(''):'<div class="muted" style="padding:4px 0 10px">'+L340('暂无自定义量表','No custom measures yet')+'</div>')+'</div>'}
+(function(){if(typeof renderFormsHome332!=='function')return;var _rfh=renderFormsHome332;
+ function append341(){try{var seg=document.querySelector('#formsHome332 .f332-seg');if(seg){var b=seg.querySelector('[data-seg340]');if(b)b.remove()}
+  var host=el332('formsHome332');if(host){if(__formsSeg332==='system')host.insertAdjacentHTML('beforeend',builtinMeasuresHtml341());else if(__formsSeg332==='mine')host.insertAdjacentHTML('beforeend',customMeasuresHtml341());iconConvert341(host)}}catch(e){}}
+ renderFormsHome332=function(){
+  if(__formsSeg332==='measures340'){try{setFormsSeg332('mine');return}catch(e){__formsSeg332='mine';var r0=_rfh.apply(this,arguments);append341();return r0}}
+  var r=_rfh.apply(this,arguments);append341();return r}})();
+(function(){if(typeof copyScaleToCustom340==='function'){var _cp=copyScaleToCustom340;copyScaleToCustom340=function(){var r=_cp.apply(this,arguments);try{setFormsSeg332('mine')}catch(e){}return r}}
+ if(typeof saveCustomScale340==='function'){var _sv2=saveCustomScale340;saveCustomScale340=function(){var r=_sv2.apply(this,arguments);try{if(el332('formsHome332'))renderFormsHome332()}catch(e){}return r}}
+ if(typeof deleteCustomScale340==='function'){var _dl2=deleteCustomScale340;deleteCustomScale340=function(){var r=_dl2.apply(this,arguments);try{if(el332('formsHome332'))renderFormsHome332()}catch(e){}return r}}})();
+/* 正文排版：把扁平正文整理为标题/列表结构（只改标记，不动文字；• 转为列表标记） */
+function formatRich341(html, lang){
+  if(!html) return html;
+  if(/<h[34][\s>]/i.test(html)) return html;
+  var isEn = (lang==='en');
+  function textOf(s){return s.replace(/<[^>]+>/g,'')}
+  function leadSplit(t){
+    // returns [labelWithPunct, rest] or null — label = short lead-in ending in ：:？?
+    var m;
+    if(isEn){
+      m=t.match(/^([A-Z][A-Za-z0-9 /&()'’;#-]{1,44}?)([:?])\s+([\s\S]+)$/);
+      if(m && m[1].indexOf('.')<0) return [m[1]+m[2], m[3]];
+      return null;
+    }
+    m=t.match(/^([^：:？?。；·]{2,16})([：:？?])\s*([\s\S]+)$/);
+    if(m) return [m[1]+m[2], m[3]];
+    return null;
+  }
+  function isCapsLabel(l){return /[A-Z]/.test(l) && l===l.toUpperCase() && l.split(/\s+/).length>=3}
+  function paraHtml(line){
+    var t=textOf(line);
+    var ls=leadSplit(t);
+    if(ls){
+      if(isEn && isCapsLabel(ls[0])) return '<h4>'+ls[0]+'</h4><p>'+ls[1]+'</p>';
+      return '<p><b>'+ls[0]+'</b>'+ls[1]+'</p>';
+    }
+    return '<p>'+line+'</p>';
+  }
+  function liHtml(line){
+    var t=textOf(line);
+    var ls=leadSplit(t);
+    if(ls) return '<li><b>'+ls[0]+'</b>'+ls[1]+'</li>';
+    return '<li>'+line+'</li>';
+  }
+  function numberedParas(rest){
+    // split inline "1. … 2. …" enumerations into separate paragraphs
+    var parts=rest.split(/(?=(?:^|[。；\s])\d+\.\s)/).map(function(s){return s.trim()}).filter(Boolean);
+    if(parts.length>1 && /^\d+\.\s/.test(parts[0])) return parts.map(function(p){return paraHtml(p)}).join('');
+    return null;
+  }
+  var out=[];
+  var paras=String(html).split(/<p>/).map(function(s){return s.replace(/<\/p>/g,'')});
+  paras.forEach(function(pb){
+    var lines=pb.split(/<br\s*\/?>/).map(function(s){return s.trim()}).filter(function(s){return textOf(s).trim()});
+    var bullets=[];
+    function flushBullets(){ if(bullets.length){ out.push('<ul>'+bullets.map(liHtml).join('')+'</ul>'); bullets=[] } }
+    lines.forEach(function(line){
+      var t=textOf(line).trim();
+      // bullets: line starting with •
+      if(/^•/.test(t)){ bullets.push(line.replace(/^\s*•\s*/,'')); return }
+      flushBullets();
+      // inline bullets: head • item • item
+      if(t.indexOf(' • ')>=0 || /[：:]\s*•/.test(t)){
+        var bi=t.search(/[：:]\s*•|\s•\s/);
+        var head=t.slice(0,bi+1).replace(/[：:]$/,'');
+        var restStr=t.slice(bi+1);
+        var items=restStr.split(/\s*•\s*/).map(function(s){return s.trim()}).filter(Boolean);
+        if(items.length>=2){
+          out.push('<h4>'+t.slice(0,bi+1).replace(/\s+$/,'')+'</h4>');
+          out.push('<ul>'+items.map(liHtml).join('')+'</ul>');
+          return;
+        }
+      }
+      // ZH part heading
+      if(!isEn && /^第[一二三四五六七八九十]+部分[：:]/.test(t) && t.length<=30){ out.push('<h3>'+line+'</h3>'); return }
+      // EN part heading
+      if(isEn && /^PART [IVX]+:/i.test(t) && t.length<=70){ out.push('<h3>'+line+'</h3>'); return }
+      // roman-numeral section with inline body
+      var rm=t.match(/^([IVX]{1,4}\.\s[^：:]{2,64}[：:])\s*([\s\S]*)$/);
+      if(rm){ out.push('<h3>'+rm[1]+'</h3>'); if(rm[2]){ var np=numberedParas(rm[2]); out.push(np||paraHtml(rm[2])) } return }
+      // numbered titled clause -> h4 + body
+      var nm=t.match(/^(\d+\.\s*)([^：:。]{2,30}[：:])\s*([\s\S]*)$/);
+      if(nm && !isEn || (nm && isEn && /^[A-Z]/.test(nm[2]))){ out.push('<h4>'+nm[1]+nm[2]+'</h4>'); if(nm[3]) out.push(paraHtml(nm[3])); return }
+      // plain paragraph (with inline numbered-enumeration split when the whole line is one)
+      out.push(paraHtml(line));
+    });
+    flushBullets();
+  });
+  return out.join('');
+}
+/* 正文排版自愈：存量正文与当前内置原文逐字一致（未被用户改过）时，升级为带标题/列表结构的新版式；已是新版式的不动；被改过的跳过并记录。 */
+function fmtHeal341(){
+ if(typeof db==='undefined'||!db||!db.forms)return;
+ var seeds={};try{(V317_FORMS||[]).forEach(function(d){seeds[d.name]=d});if(typeof V317_CONSENT!=='undefined')seeds[V317_CONSENT.name]=V317_CONSENT}catch(e){}
+ var changed=false;var skipped=[];
+ Object.keys(FORM_RICH_ZH340).forEach(function(name){
+  var f=db.forms.find(function(x){return x.name===name});if(!f)return;
+  var refZh=FORM_RICH_ZH340[name];var refEn=null;
+  if(name==='安全计划'){if(typeof SAFETY_PLAN_322!=='undefined')refEn=SAFETY_PLAN_322}
+  else if(seeds[name]&&seeds[name].richText){var sb=seeds[name].richText;var hr=sb.indexOf('<hr>');refEn=hr>0?sb.slice(0,hr).replace(/\s+$/,''):sb}
+  if(f.richTextZh!=null&&refZh){
+   if(f.richTextZh===refZh){var nz=formatRich341(refZh,'zh');if(nz!==refZh){f.richTextZh=nz;changed=true}}
+   else if(f.richTextZh!==formatRich341(refZh,'zh'))skipped.push(name+'(zh)');
+  }
+  if(refEn!=null&&f.richText!=null){
+   if(f.richText===refEn){var ne=formatRich341(refEn,'en');if(ne!==refEn){f.richText=ne;changed=true}}
+   else if(f.richText!==formatRich341(refEn,'en'))skipped.push(name+'(en)');
+  }
+ });
+ window.__formFmtSkipped341=skipped;
+ if(changed)persistWorkspace('表单正文排版');
+}
+(function(){if(typeof healForms340!=='function')return;var _hf=healForms340;healForms340=function(){var r=_hf.apply(this,arguments);try{fmtHeal341()}catch(e){}return r}})();
+</script>
+
+<script>
+/* ================= V3.41.0 Item 8：执业地区扩展至 18 个主要地区（档案=数据，机制不变） =================
+   CN / US 沿用既有档案 id（存量设置兼容）；新地区用各自 id。币种表补齐全部映射币种；
+   JPY/KRW 零位小数，其余两位。CN/US 框架段原文不动；新地区为简短一般说明，不作合规声称。 */
+(function(){
+ try{
+  var NEWCUR341={
+   'NZD':{sym:'NZ$',dec:2,zh:'纽元',en:'New Zealand dollar'},
+   'CHF':{sym:'CHF',dec:2,zh:'瑞士法郎',en:'Swiss franc'},
+   'INR':{sym:'₹',dec:2,zh:'印度卢比',en:'Indian rupee'},
+   'BRL':{sym:'R$',dec:2,zh:'巴西雷亚尔',en:'Brazilian real'},
+   'MXN':{sym:'Mex$',dec:2,zh:'墨西哥比索',en:'Mexican peso'},
+   'ZAR':{sym:'R',dec:2,zh:'南非兰特',en:'South African rand'},
+   'AED':{sym:'AED',dec:2,zh:'阿联酋迪拉姆',en:'UAE dirham'}};
+  Object.keys(NEWCUR341).forEach(function(code){if(!CURRENCIES3340[code]){CURRENCIES3340[code]=NEWCUR341[code];CUR_ORDER3340.push(code)}});
+  if(typeof CUR_SYMS3340!=='undefined'){['NZ$','Mex$','R$','₹','CHF','AED'].forEach(function(s){if(CUR_SYMS3340.indexOf(s)<0)CUR_SYMS3340.push(s)})}
+  var HINTZH='提示：本文按中国大陆《个人信息保护法》措辞撰写；如你的执业地不在中国大陆，请先替换为执业地的告知措辞再交给来访者。';
+  var HINTEN='Note: this notice is worded under mainland China\u2019s Personal Information Protection Law; if you practise outside mainland China, replace it with the notice wording for your place of practice before giving it to clients.';
+  function prof341(id,nameZh,nameEn,currency,lawZh,lawEn){
+   return {id:id,nameZh:nameZh,nameEn:nameEn,currency:currency,
+    introZh:'本页说明本工作台的数据处理方式，并按所选执业地区（'+nameZh+'）提供框架说明与实用模板。本页内容为产品功能说明与一般信息，不构成法律意见；具体合规义务请结合你的执业形态与当地法律确认。',
+    introEn:'This page explains how this workstation handles data, with framework notes and practical templates for your selected practice jurisdiction ('+nameEn+'). This page is product information and general information only, not legal advice; confirm your specific compliance obligations against your own practice arrangements and local law.',
+    paras:[[['b','主要隐私法律：','Principal privacy law:'],['t',lawZh+'是'+nameZh+'主要的个人数据与隐私保护法律。心理健康信息通常属于受特别保护的敏感个人信息，处理时一般需要更明确的同意与更严格的安全措施；具体的告知、同意、记录保存与个人权利响应义务，请按当地法律与专业伦理规范确认。',lawEn+' is the principal personal-data and privacy law in '+nameEn+'. Mental-health information is generally treated as sensitive personal information meriting special protection, typically requiring clearer consent and stricter safeguards; confirm your specific notice, consent, record-retention, and data-rights obligations under local law and professional ethics.']],
+           [['b','本地存储：','Local storage:'],['t','本工作台只在本地加密存储，不联网传输、不设云端账户、不做数据分析或广告；这一数据处理方式与地区无关。','This workstation stores data only locally, encrypted; it does not transmit data over the network, has no cloud accounts, and does no analytics or advertising, in every jurisdiction.']]],
+    noticeHintZh:HINTZH,noticeHintEn:HINTEN};
+  }
+  var NEWJUR341=[
+   prof341('hongKong','中国香港','Hong Kong','HKD','《个人资料（私隐）条例》（PDPO）','The Personal Data (Privacy) Ordinance (PDPO)'),
+   prof341('taiwan','中国台湾','Taiwan','TWD','《个人资料保护法》（PDPA）','The Personal Data Protection Act (PDPA)'),
+   prof341('unitedKingdom','英国','United Kingdom','GBP','UK GDPR 与《2018 年数据保护法》','UK GDPR and the Data Protection Act 2018'),
+   prof341('eurozone','欧元区','Eurozone','EUR','《通用数据保护条例》（GDPR）','The General Data Protection Regulation (GDPR)'),
+   prof341('canada','加拿大','Canada','CAD','PIPEDA（《个人信息保护与电子文件法》）','PIPEDA (the Personal Information Protection and Electronic Documents Act)'),
+   prof341('australia','澳大利亚','Australia','AUD','《1988 年隐私法》','The Privacy Act 1988'),
+   prof341('newZealand','新西兰','New Zealand','NZD','《2020 年隐私法》','The Privacy Act 2020'),
+   prof341('japan','日本','Japan','JPY','《个人信息保护法》（APPI）','The Act on the Protection of Personal Information (APPI)'),
+   prof341('southKorea','韩国','South Korea','KRW','《个人信息保护法》（PIPA）','The Personal Information Protection Act (PIPA)'),
+   prof341('singapore','新加坡','Singapore','SGD','《个人数据保护法》（PDPA）','The Personal Data Protection Act (PDPA)'),
+   prof341('switzerland','瑞士','Switzerland','CHF','《联邦数据保护法》（FADP）','The Federal Act on Data Protection (FADP)'),
+   prof341('india','印度','India','INR','《2023 年数字个人数据保护法》（DPDP 法）','The Digital Personal Data Protection Act 2023 (DPDP Act)'),
+   prof341('brazil','巴西','Brazil','BRL','《通用个人数据保护法》（LGPD）','The Lei Geral de Proteção de Dados (LGPD)'),
+   prof341('mexico','墨西哥','Mexico','MXN','《联邦个人数据保护法》（LFPDPPP）','The Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)'),
+   prof341('southAfrica','南非','South Africa','ZAR','《个人信息保护法》（POPIA）','The Protection of Personal Information Act (POPIA)'),
+   prof341('uae','阿联酋','United Arab Emirates','AED','《联邦个人数据保护法》（PDPL）','The Federal Personal Data Protection Law (PDPL)')
+  ];
+  NEWJUR341.forEach(function(p){if(!JURIS_PROFILES3340[p.id])JURIS_PROFILES3340[p.id]=p});
+  window.JURIS_ORDER341=['CN','US','hongKong','taiwan','unitedKingdom','eurozone','canada','australia','newZealand','japan','southKorea','singapore','switzerland','india','brazil','mexico','southAfrica','uae'];
+  Object.assign(window.__I18N_EN__,{
+   '中国香港':'Hong Kong','中国台湾':'Taiwan','英国':'United Kingdom','欧元区':'Eurozone','加拿大':'Canada','澳大利亚':'Australia','新西兰':'New Zealand','日本':'Japan','韩国':'South Korea','新加坡':'Singapore','瑞士':'Switzerland','印度':'India','巴西':'Brazil','墨西哥':'Mexico','南非':'South Africa','阿联酋':'United Arab Emirates',
+   'NZ$ 纽元 (NZD)':'NZ$ New Zealand dollar (NZD)','CHF 瑞士法郎 (CHF)':'CHF Swiss franc (CHF)','₹ 印度卢比 (INR)':'₹ Indian rupee (INR)','R$ 巴西雷亚尔 (BRL)':'R$ Brazilian real (BRL)','Mex$ 墨西哥比索 (MXN)':'Mex$ Mexican peso (MXN)','R 南非兰特 (ZAR)':'R South African rand (ZAR)','AED 阿联酋迪拉姆 (AED)':'AED UAE dirham (AED)'});
+ }catch(e){}
+ if(typeof ensureJurisdictionUi3340==='function'){var _ej341=ensureJurisdictionUi3340;ensureJurisdictionUi3340=function(){var r=_ej341.apply(this,arguments);try{var js=el3340('jurisSel3340');if(js&&window.JURIS_ORDER341){js.innerHTML=window.JURIS_ORDER341.map(function(id){var p=JURIS_PROFILES3340[id];return '<option value="'+id+'">'+p.nameZh+'</option>'}).join('');js.value=jurisdiction3340().id}}catch(e){}return r}}
+})();
 </script>
 
 </body>
