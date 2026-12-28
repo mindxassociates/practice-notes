@@ -1576,12 +1576,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.4');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.5');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.4');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.5');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2214,16 +2214,16 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.34.3 device uiLang is zh before the restart', devicePrefs.get('uiLang') === 'zh');
     // ITEM 2: separators — normalize module visibility to the defaults first.
     await w5.eval(`(async()=>{await window.desktopDB.removePref('hiddenModules');applyModuleVisibilityV314()})()`); await wait343(60);
-    const sepInfo343 = (win) => win.eval(`(()=>{const host=document.querySelector('.nav-scroll3341');if(!host)return null;const kids=[...host.children];const vis=k=>k.style.display!=='none';const seps=kids.filter(k=>k.classList&&k.classList.contains('nav-sep3341'));const ins=kids.find(k=>k.dataset&&k.dataset.view==='insights');const set=kids.find(k=>k.dataset&&k.dataset.view==='settings');let between=0;if(ins&&set){let seen=false;for(const k of kids){if(k===ins){seen=true;continue}if(k===set)break;if(seen&&k.classList&&k.classList.contains('nav-sep3341')&&vis(k))between++}}return {total:seps.filter(vis).length,between}})()`);
+    const sepInfo343 = (win) => win.eval(`(()=>{const host=document.querySelector('.nav-scroll3341');if(!host)return null;const kids=[...host.children];const vis=k=>k.style.display!=='none';const seps=kids.filter(k=>k.classList&&k.classList.contains('nav-sep3341'));const ins=kids.find(k=>k.dataset&&k.dataset.view==='insights');let between=0;if(ins){let seen=false;for(const k of kids){if(k===ins){seen=true;continue}if(seen&&k.classList&&k.classList.contains('nav-sep3341')&&vis(k))between++}}return {total:seps.filter(vis).length,between}})()`);
     let si343 = sepInfo343(w5);
-    check('V3.34.3 exactly one visible separator between 数据洞察 and 个性化设置 (optional group hidden)', !!si343 && si343.between === 1);
-    check('V3.34.3 two visible separators in the default sidebar', !!si343 && si343.total === 2);
+    check('V3.34.3 no visible separator after 数据洞察 when the optional group is hidden (settings is the footer gear since V3.42.5)', !!si343 && si343.between === 0);
+    check('V3.34.3 one visible separator in the default sidebar (gear layout)', !!si343 && si343.total === 1);
     await w5.eval(`(async()=>{await window.desktopDB.setPref('hiddenModules','[]');applyModuleVisibilityV314()})()`); await wait343(60);
     si343 = sepInfo343(w5);
-    check('V3.34.3 three visible separators when the optional group is shown', !!si343 && si343.total === 3 && si343.between === 2);
+    check('V3.34.3 two visible separators when the optional group is shown (gear layout)', !!si343 && si343.total === 2 && si343.between === 1);
     await w5.eval(`(async()=>{await window.desktopDB.removePref('hiddenModules');applyModuleVisibilityV314()})()`); await wait343(60);
     si343 = sepInfo343(w5);
-    check('V3.34.3 separators collapse again when the group is hidden again', !!si343 && si343.total === 2 && si343.between === 1);
+    check('V3.34.3 separators collapse again when the group is hidden again (gear layout)', !!si343 && si343.total === 1 && si343.between === 0);
     // ITEM 4 (first-render path): a freshly created archived-tasks card and
     // status filter take the CURRENT language at creation, in both modes.
     w5.eval(`(()=>{const c=document.getElementById('archivedTasksCard3341');if(c)c.remove();const s=document.getElementById('clientStatusFilter3341');if(s)s.remove();window.__clientStatusFilter3341=''})()`);
@@ -2727,7 +2727,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   try {
     w.eval(`setUiLang('zh')`); await tick();
     // rename: ZH labels
-    check('V3.40.0 settings nav label is 系统设置 in ZH', w.eval(`document.querySelector('.nav-scroll3341>button[data-view="settings"]').textContent.trim()`) === '系统设置');
+    check('V3.40.0 settings gear carries 系统设置 in ZH (was the nav label check; gear since V3.42.5)', w.eval(`document.getElementById('mxGear3425').getAttribute('aria-label')`) === '系统设置');
     check('V3.40.0 settings page title is 系统设置 in ZH', w.eval(`document.querySelector('#settings h2').textContent.trim()`) === '系统设置');
     // ? button deterministic centering
     const csHelp = w.eval(`(()=>{const b=document.getElementById('scHelp336');const cs=getComputedStyle(b);return cs.display+'|'+cs.alignItems+'|'+cs.justifyContent})()`);
@@ -2743,7 +2743,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.40.0 quick-jump finds the New Task action by English name in ZH, labeled in Chinese', w.eval(`renderQJ('New Task'); qjItems.some(i=>i.label==='新建任务')`));
     // rename + quick-jump — EN mode
     w.eval(`setUiLang('en')`); await tick();
-    check('V3.40.0 settings nav label is Settings in EN', w.eval(`document.querySelector('.nav-scroll3341>button[data-view="settings"]').textContent.trim()`) === 'Settings');
+    check('V3.40.0 settings gear tip is Settings in EN (was the nav label check; gear since V3.42.5)', w.eval(`document.getElementById('mxGear3425').getAttribute('data-tip')`) === 'Settings');
     check('V3.40.0 settings page title is Settings in EN', w.eval(`document.querySelector('#settings h2').textContent.trim()`) === 'Settings');
     check('V3.40.0 quick-jump finds settings by "Settings" in EN, labeled Settings', qjHas('Settings', 'Settings'));
     check('V3.40.0 quick-jump finds settings by 系统设置 in EN, labeled Settings', qjHas('系统设置', 'Settings'));
@@ -3278,6 +3278,14 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.42.4 empty-url shortcut opens its editor dialog', w.eval(`!!document.querySelector('dialog[open]') && document.getElementById('scName332').value==='空网址3424'`));
     w.eval(`var d3424=document.querySelector('dialog[open]'); if(d3424) d3424.close()`);
     w.eval(`db.settings.shortcuts332=db.settings.shortcuts332.filter(function(x){return x.id!=='sc-empty-3424'});renderShortcuts332()`);
+    // V3.42.5: a nav drag that bunches two separators must de-dup them in the same drop, not at next launch
+    w.eval(`(function(){var host=document.querySelector('.nav-scroll3341');var seps=[...host.children].filter(function(k){return k.classList&&k.classList.contains('nav-sep3341')});if(seps.length>1)host.insertBefore(seps[1],seps[0].nextSibling);window.__sepHost3425=host})()`);
+    w.eval(`window.__commitDrag342({kind:'nav',container:window.__sepHost3425})`);
+    // V3.42.5: settings lives at the bottom-left as a gear icon button
+    check('V3.42.5 settings button moved into the developer footer as gear', w.eval(`(function(){var b=document.getElementById('mxGear3425');return !!b&&b.dataset.view==='settings'&&b.closest('.nav-developer')&&!b.closest('.nav-scroll3341')&&b.querySelector('svg')&&b.textContent.trim()===''})()`));
+    w.eval(`document.getElementById('mxGear3425').click()`);
+    check('V3.42.5 gear click opens the settings view and lights the gear', w.eval(`document.getElementById('settings').classList.contains('active')&&document.getElementById('mxGear3425').classList.contains('active')`));
+    check('V3.42.5 nav drag commit de-dups bunched separators immediately', w.eval(`(function(){var host=document.querySelector('.nav-scroll3341');var seq=[...host.children].filter(function(k){return (k.classList&&k.classList.contains('nav-sep3341'))||(k.tagName==='BUTTON'&&k.getAttribute('data-view')&&k.style.display!=='none')});for(var i=1;i<seq.length;i++){var a=seq[i-1],b=seq[i];if(a.classList.contains('nav-sep3341')&&b.classList.contains('nav-sep3341')&&b.style.display!=='none')return false}return true})()`));
 
     // Forms: upload element type + preview
     check('V3.42 file-upload is the 15th element type', w.eval(`FE_TYPES_332.some(t=>t[0]==='upload')`) && w.eval(`FE_TYPES_332.length`) >= 15);
