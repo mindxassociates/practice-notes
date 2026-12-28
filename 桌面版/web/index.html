@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.2</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.3</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -8749,5 +8749,13 @@ function buildChartRail3422(cid){
 @media(max-width:900px){.chart-sum3422{flex-direction:column}.chart-rail3422{width:100%}}
 </style>
 
+
+<style id="v3423css">
+/* V3.42.3: right-edge sidebar buttons right-align their data-tip bubble so it grows leftward and stays inside the sidebar; the nav default (left:-2px) pushed the ? button's tip past the sidebar edge, where the sidebar clipped it */
+#scHelp336[data-tip]::after{left:auto;right:-2px;transform:translateY(3px)}
+#scHelp336[data-tip]:hover::after,#scHelp336[data-tip]:focus-visible::after{transform:translateY(0)}
+#scAddBtn332[data-tip]::after{left:auto;right:-2px;transform:translateY(3px)}
+#scAddBtn332[data-tip]:hover::after,#scAddBtn332[data-tip]:focus-visible::after{transform:translateY(0)}
+</style>
 </body>
 </html>
