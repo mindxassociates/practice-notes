@@ -1573,12 +1573,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.36.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.37.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.36.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.37.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2514,6 +2514,115 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.35.0 merged backup card hides when the last backup is fresh', w.eval(`document.getElementById('backupReminder').innerHTML`) === '' && w.eval(`document.getElementById('backupHealth').innerHTML`) === '');
     w.eval(`db.settings.lastBackup=''; renderBackupReminder()`);
   } catch (e) { console.error('V350 TEST ERROR', e); check('V3.35.0 block completed without exception', false); }
+
+  /* ---------- V3.37.0: render slimming — dirty-flag view sweep (freshness + no-rerender proof) ---------- */
+  try {
+    const C337 = (name) => w.eval(`(__renderStats337.counts['${name}']||0)`);
+    check('V3.37.0 dirty layer installed (stats + probe surface)', w.eval(`typeof __renderStats337==='object'&&typeof __dirtyProbe337==='object'`));
+
+    // Freshness: a client created through the real save path while on the dashboard
+    w.eval(`showView('dashboard')`); await flush();
+    w.eval(`openClient(); document.getElementById('cName').value='清扫来访者三三七'; saveClient()`);
+    await flush();
+    const cid337 = w.eval(`(db.clients.find(c=>c.name==='清扫来访者三三七')||{}).id`);
+    check('V3.37.0 sweep client created via saveClient', !!cid337);
+    check('V3.37.0 clients view marked dirty after saveClient', w.eval(`__dirtyProbe337.isViewDirty('clients')`) === true);
+    w.eval(`showView('clients')`);
+    check('V3.37.0 clients list shows the client saved from another view', w.document.getElementById('clientsTable').innerHTML.includes('清扫来访者三三七'));
+    check('V3.37.0 clients view clean after rendering', w.eval(`__dirtyProbe337.isViewDirty('clients')`) === false);
+    check('V3.37.0 options rebuilt after client save (dropdown carries new client)', w.eval(`document.getElementById('sClient').innerHTML`).includes('清扫来访者三三七'));
+
+    // A task saved from the clients view is fresh on the dashboard AND the task board
+    w.eval(`showView('clients'); (()=>{ openTask(); tTitle.value='清扫任务三三七'; tStatus.value='待处理'; tPriority.value='中'; tDue.value=todayLocal(); saveTask(); })()`);
+    await flush();
+    w.eval(`showView('dashboard')`);
+    check('V3.37.0 dashboard shows the task saved from another view', w.document.getElementById('dashboard').innerHTML.includes('清扫任务三三七'));
+    w.eval(`showView('tasks')`);
+    check('V3.37.0 task board shows the task saved from another view', w.document.getElementById('tasks').innerHTML.includes('清扫任务三三七'));
+
+    // An event saved from the clients view is fresh on the calendar
+    w.eval(`showView('clients'); (()=>{ calDate=new Date('2027-02-01T00:00:00'); openEvent('', '${cid337}', '2027-02-14'); eTime.value='07:00'; eTitle.value='清扫日程三三七'; saveEvent(); })()`);
+    await flush();
+    w.eval(`calendarView='month'; showView('calendar')`);
+    check('V3.37.0 calendar shows the event saved from another view', w.document.getElementById('calendar').innerHTML.includes('清扫日程三三七'));
+
+    // Finance / templates / referrals / waitlist / groups / crises freshness
+    w.eval(`showView('clients'); (()=>{ openFinance('', '${cid337}'); fDate.value='2026-12-10'; fAmount.value='321'; fReceived.value='321'; fDescription.value='清扫收费三三七'; saveFinance(); })()`);
+    await flush();
+    w.eval(`showView('finance')`);
+    check('V3.37.0 finance shows the record saved from another view', w.document.getElementById('financeTable').innerHTML.includes('清扫收费三三七'));
+
+    w.eval(`showView('clients'); (()=>{ openTemplate(); rtName.value='清扫模板三三七'; saveTemplate(); })()`);
+    await flush();
+    w.eval(`showView('templates')`);
+    check('V3.37.0 templates shows the template saved from another view', w.document.getElementById('templates').innerHTML.includes('清扫模板三三七'));
+
+    w.eval(`showView('clients'); (()=>{ openReferral(); rfName.value='清扫转介三三七'; saveReferral(); })()`);
+    await flush();
+    w.eval(`showView('referrals')`);
+    check('V3.37.0 referrals shows the resource saved from another view', w.document.getElementById('referrals').innerHTML.includes('清扫转介三三七'));
+
+    w.eval(`showView('clients'); (()=>{ openWaitlist(); wName.value='清扫候补三三七'; saveWaitlist(); })()`);
+    await flush();
+    w.eval(`showView('waitlist')`);
+    check('V3.37.0 waitlist shows the entry saved from another view', w.document.getElementById('waitlist').innerHTML.includes('清扫候补三三七'));
+
+    w.eval(`showView('clients'); (()=>{ openGroup(); gName.value='清扫团体三三七'; saveGroup(); })()`);
+    await flush();
+    w.eval(`showView('groups')`);
+    check('V3.37.0 groups shows the group saved from another view', w.document.getElementById('groupList').innerHTML.includes('清扫团体三三七'));
+
+    w.eval(`showView('clients'); (()=>{ openCrisis('', '${cid337}'); crLevel.value='低'; crDate.value='2026-12-11'; saveCrisis(); })()`);
+    await flush();
+    w.eval(`showView('assessments')`);
+    check('V3.37.0 assessments view shows the crisis record saved from another view', w.document.getElementById('riskList').innerHTML.includes('清扫来访者三三七'));
+
+    // Statement dropdown + global search freshness
+    w.eval(`showView('statement')`);
+    check('V3.37.0 statement client dropdown includes the new client', w.eval(`document.getElementById('stmtClient').innerHTML`).includes('清扫来访者三三七'));
+    w.eval(`(()=>{ globalSearch.value='清扫来访者三三七'; showView('search'); })()`);
+    check('V3.37.0 global search finds the client saved from another view', w.document.getElementById('searchResults').innerHTML.includes('清扫来访者三三七'));
+
+    // Trash freshness: delete the sweep client from the clients view; datacenter must show it
+    w.eval(`showView('clients'); del('clients', '${cid337}')`);
+    await flush();
+    w.eval(`showView('datacenter')`);
+    check('V3.37.0 datacenter trash shows the client deleted from another view', w.document.getElementById('datacenter').innerHTML.includes('清扫来访者三三七'));
+
+    // No-rerender sweep: prime every view twice (settle one-shot side effects), then revisit with NO mutation
+    w.eval(`save()`); await flush();
+    const sweep337 = [['clients','renderClients'],['sessions','renderSessions'],['tasks','renderTasks'],['calendar','renderCalendar'],['finance','renderFinance'],['templates','renderTemplates'],['referrals','renderReferrals'],['waitlist','renderWaitlist'],['groups','renderGroups'],['assessments','renderAssessments'],['forms','renderForms'],['insights','renderInsights'],['settings','renderSettings'],['datacenter','renderTrash'],['dashboard','renderTodayWorkspace']];
+    for (let p = 0; p < 2; p++) { for (const [v] of sweep337) { w.eval(`showView('${v}')`); } await tick(); }
+    const before337 = {}; for (const [, fn] of sweep337) before337[fn] = C337(fn);
+    const skipsBefore337 = w.eval(`__renderStats337.showViewSkips`);
+    const optRunsBefore337 = w.eval(`__renderStats337.optionsRuns`);
+    for (const [v] of sweep337) { w.eval(`showView('security'); showView('${v}')`); }
+    await tick();
+    let sweepOk337 = true; const sweepDetail337 = [];
+    for (const [v, fn] of sweep337) { const now = C337(fn); if (now !== before337[fn]) { sweepOk337 = false; sweepDetail337.push(v + ':' + fn + ' ' + before337[fn] + '->' + now); } }
+    check('V3.37.0 revisiting clean views re-renders nothing (' + (sweepDetail337.join(', ') || 'all 15 views') + ')', sweepOk337);
+    check('V3.37.0 clean switches were actually skipped by showView', w.eval(`__renderStats337.showViewSkips`) > skipsBefore337);
+    check('V3.37.0 options() not rebuilt on clean switches', w.eval(`__renderStats337.optionsRuns`) === optRunsBefore337);
+
+    // A mutation whose path does not render the view re-dirties it: one revisit renders it exactly once
+    w.eval(`showView('security'); (()=>{ openTask(); tTitle.value='清扫删除任务三三七'; tStatus.value='待处理'; tPriority.value='中'; saveTask(); })()`);
+    await flush();
+    const tid337 = w.eval(`(db.tasks.find(t=>t.title==='清扫删除任务三三七')||{}).id`);
+    w.eval(`del('tasks', '${tid337}')`);
+    await flush();
+    check('V3.37.0 tasks view dirty after a task is deleted from another view', w.eval(`__dirtyProbe337.isViewDirty('tasks')`) === true);
+    const tasksBefore337 = C337('renderTasks');
+    w.eval(`showView('tasks')`);
+    check('V3.37.0 dirty view renders exactly once on revisit', C337('renderTasks') === tasksBefore337 + 1);
+    check('V3.37.0 task board no longer shows the deleted task after the revisit', !w.document.getElementById('tasks').innerHTML.includes('清扫删除任务三三七'));
+    check('V3.37.0 tasks view clean again after the revisit render', w.eval(`__dirtyProbe337.isViewDirty('tasks')`) === false);
+
+    // renderAll / renderAllFull remain working full-refresh escape hatches
+    w.eval(`(()=>{ db.settings.toolName='清扫标题三三七'; renderAll(); })()`);
+    check('V3.37.0 renderAll() still applies direct db changes (header title)', w.eval(`document.getElementById('appTitle').textContent`) === '清扫标题三三七');
+    w.eval(`(()=>{ db.settings.toolName='执业笔记'; renderAllFull(); })()`);
+    check('V3.37.0 renderAllFull() full pass restores the title', w.eval(`document.getElementById('appTitle').textContent`) === '执业笔记');
+  } catch (e) { console.error('V337 TEST ERROR', e); check('V3.37.0 block completed without exception', false); }
 
   /* ---------- V3.36.0: UI polish batch 2 — calendar gestures (6), search convergence (7), scroll memory (9), settings nav (10), forms empty categories (11), emptyState unification (12), table pack (14), calendar overflow CSS (15), keyboard shortcuts ---------- */
   try {

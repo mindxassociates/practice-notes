@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">个性化设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.36.0</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.37.0</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -1132,7 +1132,7 @@ function renderSessionAttendees(selected){const host=db.clients.find(c=>c.id===s
 function saveSession(){
  if(!sClient.value)return alert('请选择来访者。');const _lockedSes=db.sessions.find(s=>s.id===sId.value);if(_lockedSes&&_lockedSes.signedAt)return alert('该记录已签名锁定，不可修改；如需更正，请使用附注。');sDate.value=normalizeDateValue(sDate.value);if(!requireDate(sDate.value,'咨询日期'))return;
  const x={id:sId.value||uid(),eventId:sEventId.value||'',clientId:sClient.value,date:sDate.value,duration:sDuration.value,mode:sMode.value,recordMode:sRecordMode.value,focus:sFocus.value,updates:sUpdates.value,work:sWork.value,response:sResponse.value,plan:sPlan.value,next:sNext.value,simpleTheme:sSimpleTheme.value,simpleChanges:sSimpleChanges.value,simpleWork:sSimpleWork.value,simplePlan:sSimplePlan.value,keyFocus:sKeyFocus.value,keyRisk:sKeyRisk.value,keyNext:sKeyNext.value,startTime:sStartTime.value,endTime:sEndTime.value,presenting:sPresenting.value,impairments:[...document.querySelectorAll('.s-impair:checked')].map(x=>x.value),focusTags:[...document.querySelectorAll('.s-focus-tag:checked')].map(x=>x.value),medications:sMedications.value,mse:Object.fromEntries([...document.querySelectorAll('.s-mse')].map(x=>[x.dataset.k,x.value])),attendeeIds:[...document.querySelectorAll('.s-attendee-choice:checked')].map(x=>x.value),updatedAt:new Date().toISOString()};
- const i=db.sessions.findIndex(s=>s.id===x.id);i>=0?db.sessions[i]={...db.sessions[i],...x}:db.sessions.push({...x,createdAt:new Date().toISOString()});if(i<0)maybeGenFeeForSession(x);draftClear('session',sId.value||sEventId.value||`${sClient.value||'new'}:${sDate.value||'new'}`);sessionDialog.close();renderSessions();save();showView('sessions');renderSessions();toast('咨询记录已保存并加入记录列表')
+ const i=db.sessions.findIndex(s=>s.id===x.id);i>=0?db.sessions[i]={...db.sessions[i],...x}:db.sessions.push({...x,createdAt:new Date().toISOString()});if(i<0)maybeGenFeeForSession(x);draftClear('session',sId.value||sEventId.value||`${sClient.value||'new'}:${sDate.value||'new'}`);sessionDialog.close();save();showView('sessions');toast('咨询记录已保存并加入记录列表')
 }
 let sessionTab='all';
 function missingConsultEvents(){const today=todayLocal();const nowMinutes=new Date().getHours()*60+new Date().getMinutes();return db.events.filter(e=>e.type==='心理咨询'&&e.clientId&&e.date<=today&&!sessionForEvent(e)&&(e.date<today||!e.time||Number(e.time.slice(0,2))*60+Number(e.time.slice(3,5))<=nowMinutes)).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))}
@@ -1141,7 +1141,7 @@ function renderSessions(){const isMissing=sessionTab==='missing';if(typeof sessi
 function syncEventDefaults(){if(eClient.value&&eType.value==='心理咨询'&&!eTitle.value.trim())eTitle.value='心理咨询';if(eType.value!=='心理咨询'&&eTitle.value==='心理咨询')eTitle.value=''}
 function openEvent(eid='',cid='',date=''){options();fillServiceSelects();const e=db.events.find(x=>x.id===eid)||{id:'',date:date||todayLocal(),time:'',type:'心理咨询',clientId:cid,title:cid?'心理咨询':'',notes:'',mode:'',timezone:'Asia/Shanghai',status:'已确认',videoLink:''};eId.value=e.id;eDate.value=e.date;eTime.value=e.time;eType.value=e.type;eClient.value=e.clientId;eMode.value=e.mode||'';eTimezone.value=e.timezone||'Asia/Shanghai';eTitle.value=e.title||(e.clientId&&e.type==='心理咨询'?'心理咨询':'');eNotes.value=e.notes;eStatus.value=e.status||'已确认';eVideo.value=e.videoLink||'';eEndTime.value=e.endTime||'';eKind.value=e.kind||(e.type==='心理咨询'?'咨询会谈':'其他事项');eColor.value=e.color||'';const rec=e.id?sessionForEvent(e):null;eRecordBtn.style.display=(e.id&&e.type==='心理咨询'&&e.clientId)?'inline-block':'none';eRecordBtn.textContent=rec?'查看咨询记录':'填写咨询记录';eRescheduleBtn.style.display=e.id?'inline-block':'none';eRepeatRow.style.display=e.id?'none':'grid';eRepeat.value='';eventDialog.showModal()}
 function openRecordFromEvent(){const e=db.events.find(x=>x.id===eId.value);if(!e||!e.clientId)return;const rec=sessionForEvent(e);eventDialog.close();rec?openSession(rec.id):openSession('',e.clientId,e.date,e.id)}
-function saveEvent(){eDate.value=normalizeDateValue(eDate.value);if(!requireDate(eDate.value,'日程日期'))return;if(eClient.value&&eType.value==='心理咨询'&&!eTitle.value.trim())eTitle.value='心理咨询';if(!eTitle.value.trim())return alert('请填写标题。');const prevEv=db.events.find(e=>e.id===eId.value);const x={id:eId.value||uid(),date:eDate.value,time:eTime.value,type:eType.value,clientId:eClient.value,title:eTitle.value.trim(),notes:eNotes.value,mode:eMode.value,timezone:eTimezone.value||'Asia/Shanghai',status:eStatus.value,videoLink:eVideo.value.trim(),endTime:eEndTime.value,kind:eKind.value,color:eColor.value,updatedAt:new Date().toISOString()};const i=db.events.findIndex(e=>e.id===x.id);i>=0?db.events[i]={...db.events[i],...x}:db.events.push({...x,createdAt:new Date().toISOString()});eventDialog.close();renderCalendar();renderTodayWorkspace();save();renderCalendar();renderTodayWorkspace();const _repN=(!prevEv&&document.getElementById('eRepeat').value==='weekly')?spawnWeeklyRepeats(x):0;const _cf=eventConflict(x,x.id);toast((_repN?'日程已保存，并生成了 '+_repN+' 个每周重复日程':'日程已保存')+(_cf?'；注意：与 '+(_cf.time||'')+' 的「'+(_cf.title||_cf.type||'日程')+'」时间可能重叠':''));if(prevEv&&prevEv.status!==x.status&&['爽约','迟到取消','已取消'].includes(x.status)&&x.clientId)openFollowup(x)}
+function saveEvent(){eDate.value=normalizeDateValue(eDate.value);if(!requireDate(eDate.value,'日程日期'))return;if(eClient.value&&eType.value==='心理咨询'&&!eTitle.value.trim())eTitle.value='心理咨询';if(!eTitle.value.trim())return alert('请填写标题。');const prevEv=db.events.find(e=>e.id===eId.value);const x={id:eId.value||uid(),date:eDate.value,time:eTime.value,type:eType.value,clientId:eClient.value,title:eTitle.value.trim(),notes:eNotes.value,mode:eMode.value,timezone:eTimezone.value||'Asia/Shanghai',status:eStatus.value,videoLink:eVideo.value.trim(),endTime:eEndTime.value,kind:eKind.value,color:eColor.value,updatedAt:new Date().toISOString()};const i=db.events.findIndex(e=>e.id===x.id);i>=0?db.events[i]={...db.events[i],...x}:db.events.push({...x,createdAt:new Date().toISOString()});eventDialog.close();save();renderCalendar();renderTodayWorkspace();const _repN=(!prevEv&&document.getElementById('eRepeat').value==='weekly')?spawnWeeklyRepeats(x):0;const _cf=eventConflict(x,x.id);toast((_repN?'日程已保存，并生成了 '+_repN+' 个每周重复日程':'日程已保存')+(_cf?'；注意：与 '+(_cf.time||'')+' 的「'+(_cf.title||_cf.type||'日程')+'」时间可能重叠':''));if(prevEv&&prevEv.status!==x.status&&['爽约','迟到取消','已取消'].includes(x.status)&&x.clientId)openFollowup(x)}
 function sessionForEvent(e){return db.sessions.find(s=>s.eventId===e.id)||db.sessions.find(s=>s.clientId===e.clientId&&s.date===e.date)}
 function eventRecordAction(e){if(!(e.type==='心理咨询'&&e.clientId))return '';const existing=sessionForEvent(e);return existing?`<a class="action" onclick="event.stopPropagation();openSession('${existing.id}')">查看咨询记录</a>`:`<a class="action" onclick="event.stopPropagation();openSession('','${e.clientId}','${e.date}','${e.id}')">填写咨询记录</a>`}
 let calendarView=(window.desktopDB&&window.desktopDB.getPref('calendarView'))||'month';
@@ -1194,7 +1194,7 @@ function renderCalendar(){
  }
 }
 function openQuick(qid=''){let q=db.quickNotes.find(x=>x.id===qid)||{id:'',clientId:'',title:'',body:'',tags:[],pinned:false};const d=draftGet('quick',qid||'new');if(d&&!qid)q={...q,...d,tags:String(d.tags||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean)};qId.value=q.id||'';qClient.value=q.clientId||'';qTitle.value=q.title||'';qBody.value=q.body||'';qTags.value=Array.isArray(q.tags)?q.tags.join(', '):(q.tags||'');qPinned.checked=!!q.pinned;quickDraftStatus.textContent=d&&!qid?'已恢复自动保存的草稿':'尚未自动保存';quickDialog.showModal()}
-function saveQuick(){if(!qBody.value.trim())return alert('请填写内容。');const x={id:qId.value||uid(),clientId:qClient.value,title:qTitle.value.trim()||'随手记',body:qBody.value,tags:qTags.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean),pinned:qPinned.checked,updatedAt:new Date().toISOString()};const i=db.quickNotes.findIndex(q=>q.id===x.id);i>=0?db.quickNotes[i]={...db.quickNotes[i],...x}:db.quickNotes.unshift({...x,createdAt:new Date().toISOString()});draftClear('quick',qId.value||'new');quickDialog.close();renderQuick();save();renderQuick();toast('随手记已保存')}
+function saveQuick(){if(!qBody.value.trim())return alert('请填写内容。');const x={id:qId.value||uid(),clientId:qClient.value,title:qTitle.value.trim()||'随手记',body:qBody.value,tags:qTags.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean),pinned:qPinned.checked,updatedAt:new Date().toISOString()};const i=db.quickNotes.findIndex(q=>q.id===x.id);i>=0?db.quickNotes[i]={...db.quickNotes[i],...x}:db.quickNotes.unshift({...x,createdAt:new Date().toISOString()});draftClear('quick',qId.value||'new');quickDialog.close();save();renderQuick();toast('随手记已保存')}
 
 const SCALES={'PHQ-9':{kind:'freq4',label:'PHQ-9 抑郁筛查',items:['做事时提不起劲或没有兴趣','感到心情低落、沮丧或绝望','入睡困难、睡不安稳或睡眠过多','感觉疲倦或没有活力','食欲不振或吃太多','觉得自己很糟，或觉得自己很失败，或让自己、家人失望','对事物专注有困难，例如看报纸或看电视时','动作或说话速度缓慢到别人已经察觉；或正好相反，烦躁、坐立不安、动来动去的情况更胜于平常','有不如死掉或用某种方式伤害自己的念头'],bands:[[20,'重度'],[15,'中重度'],[10,'中度'],[5,'轻度'],[0,'最小']]},'GAD-7':{kind:'freq4',label:'GAD-7 焦虑筛查',items:['感到紧张、焦虑或急切','不能够停止或控制担忧','对各种各样的事情担忧过多','很难放松下来','由于不安而无法静坐','变得容易烦恼或急躁','感到似乎将有可怕的事情发生'],bands:[[15,'重度'],[10,'中度'],[5,'轻度'],[0,'最小']]},
 'SDS':{kind:'zung',label:'SDS 抑郁自评量表',items:["我觉得闷闷不乐，情绪低沉", "我觉得一天之中早晨最好", "我一阵阵地哭出来或想哭", "我晚上睡眠不好", "我吃得跟平常一样多", "我与异性密切接触时和以往一样感到愉快", "我发觉我的体重在下降", "我有便秘的苦恼", "我心跳比平时快", "我无缘无故地感到疲乏", "我的头脑跟平常一样清楚", "我觉得经常做的事情并没有困难", "我觉得不安而平静不下来", "我对将来抱有希望", "我比平常容易生气激动", "我觉得作出决定是容易的", "我觉得自己是个有用的人，有人需要我", "我的生活过得很有意思", "我认为如果我死了，别人会生活得好些", "平常感兴趣的事我仍然感兴趣"],reverse:[1,4,5,10,11,13,15,16,17,19],bands:[[73,'重度抑郁'],[63,'中度抑郁'],[53,'轻度抑郁'],[0,'正常范围']]},
@@ -1259,18 +1259,18 @@ function docFooterHtml(){const s=db.settings||{};const parts=[];if(s.pdfFooter)p
 function renderPrivacyNotice(){const s=db.settings||{};privacyNoticeTemplate.innerHTML=docHeaderHtml('个人信息处理告知')+`<div style="line-height:2"><p><b>${esc(s.practiceName||'（机构 / 工作室名称）')}</b>（咨询师：${esc(s.counselorName||'（姓名）')}，以下简称"处理者"）在为你提供心理咨询服务的过程中，将处理你的以下个人信息：姓名 / 称呼、出生年月日、联系方式、咨询诉求与背景信息、每次咨询的记录、收费记录，以及紧急联系人信息。其中，心理健康相关信息属于<b>敏感个人信息</b>。</p><p><b>处理目的与方式：</b>仅用于建立咨询档案、安排与开展咨询、记录咨询过程、收费结算与依法履行专业义务。处理方式为在咨询师本人电脑上以加密数据库形式储存与查阅，<b>不向任何第三方提供，不上传云端，不用于营销或其他目的</b>。</p><p><b>保存期限：</b>咨询关系存续期间及结束后依专业伦理与相关规范要求的期限保存；超期或应你的合法请求予以删除。</p><p><b>你的权利：</b>你有权查阅、复制、更正你的个人信息，有权撤回同意（撤回不影响撤回前已进行处理的效力），并可在法定情形下请求删除。你可通过咨询时约定的联系方式行使上述权利。</p><p><b>安全保护：</b>处理者采取数据库加密、账户密码、自动锁定、操作审计与加密备份等措施保护你的信息。如发生信息安全事件，处理者将依法及时告知你。</p><p>本人已阅读并理解上述内容，同意处理者按上述目的与方式处理本人的个人信息（包括敏感个人信息）。如本人不满 14 周岁，本告知须由监护人签署。</p><p style="margin-top:26px">来访者（或监护人）签名：＿＿＿＿＿＿＿＿　　日期：＿＿＿＿年＿＿月＿＿日</p></div>`}
 function renderReferrals(){const q=(typeof referralFilter!=='undefined'?(referralFilter.value||''):'').trim().toLowerCase();const list=[...(db.referrals||[])].filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)).sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0)||String(a.name||'').localeCompare(String(b.name||''),'zh-CN'));referralsTable.innerHTML=list.length?`<table><tr><th>名称</th><th>类型</th><th>擅长领域</th><th>地区</th><th>联系方式</th><th></th></tr>${list.map(r=>`<tr><td><b>${r.favorite?'常用 · ':''}${esc(r.name)}</b>${r.fee?`<br><span class="muted">${esc(r.fee)}</span>`:''}</td><td>${esc(r.type||'')}</td><td>${(r.specialty||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</td><td>${esc(r.location||'—')}</td><td>${esc([r.phone,r.contact].filter(Boolean).join(' · ')||'—')}</td><td><a class="action" onclick="toggleReferralFavorite('${r.id}')">${r.favorite?'取消常用':'设为常用'}</a> · <a class="action" onclick="openReferral('${r.id}')">编辑</a> · <a class="action" onclick="del('referrals','${r.id}')">删除</a></td></tr>`).join('')}</table>`:emptyState('⇄',q?'没有匹配的转介资源':'还没有转介资源','把信任的同行、精神科医生和机构保存在这里，转介时不用再临时查找。','新增转介资源',"openReferral()")}
 function openReferral(rid=''){const r=(db.referrals||[]).find(x=>x.id===rid)||{id:'',name:'',type:'心理咨询师',specialty:[],location:'',phone:'',contact:'',fee:'',notes:'',favorite:false};rfId.value=r.id;rfName.value=r.name||'';rfType.value=r.type||'心理咨询师';rfSpecialty.value=(r.specialty||[]).join(', ');rfLocation.value=r.location||'';rfPhone.value=r.phone||'';rfContact.value=r.contact||'';rfFee.value=r.fee||'';rfNotes.value=r.notes||'';rfFavorite.checked=!!r.favorite;referralDialog.showModal()}
-function saveReferral(){if(!rfName.value.trim())return alert('请填写姓名或机构名称。');const x={id:rfId.value||uid(),name:rfName.value.trim(),type:rfType.value,specialty:rfSpecialty.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),location:rfLocation.value.trim(),phone:rfPhone.value.trim(),contact:rfContact.value.trim(),fee:rfFee.value.trim(),notes:rfNotes.value,favorite:rfFavorite.checked,updatedAt:new Date().toISOString()};db.referrals=db.referrals||[];const i=db.referrals.findIndex(r=>r.id===x.id);i>=0?db.referrals[i]={...db.referrals[i],...x}:db.referrals.push({...x,createdAt:new Date().toISOString()});referralDialog.close();renderReferrals();save();renderReferrals();toast('转介资源已保存')}
-function toggleReferralFavorite(id){const r=(db.referrals||[]).find(x=>x.id===id);if(!r)return;r.favorite=!r.favorite;r.updatedAt=new Date().toISOString();renderReferrals();save();renderReferrals()}
+function saveReferral(){if(!rfName.value.trim())return alert('请填写姓名或机构名称。');const x={id:rfId.value||uid(),name:rfName.value.trim(),type:rfType.value,specialty:rfSpecialty.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),location:rfLocation.value.trim(),phone:rfPhone.value.trim(),contact:rfContact.value.trim(),fee:rfFee.value.trim(),notes:rfNotes.value,favorite:rfFavorite.checked,updatedAt:new Date().toISOString()};db.referrals=db.referrals||[];const i=db.referrals.findIndex(r=>r.id===x.id);i>=0?db.referrals[i]={...db.referrals[i],...x}:db.referrals.push({...x,createdAt:new Date().toISOString()});referralDialog.close();save();renderReferrals();toast('转介资源已保存')}
+function toggleReferralFavorite(id){const r=(db.referrals||[]).find(x=>x.id===id);if(!r)return;r.favorite=!r.favorite;r.updatedAt=new Date().toISOString();save();renderReferrals()}
 function renderQuick(){const q=(typeof quickFilter!=='undefined'?(quickFilter.value||''):'').trim().toLowerCase();const list=[...db.quickNotes].filter(n=>!q||JSON.stringify(n).toLowerCase().includes(q)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));quickList.innerHTML=list.length?list.map(n=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="between row"><b>${n.pinned?'置顶 · ':''}${esc(n.title)}</b><span><a class="action" onclick="toggleQuickPin('${n.id}')">${n.pinned?'取消置顶':'置顶'}</a> · <a class="action" onclick="openQuick('${n.id}')">编辑</a> · <a class="action" onclick="del('quickNotes','${n.id}')">删除</a></span></div><div class="muted">${n.clientId?esc(cn(n.clientId))+' · ':''}${new Date(n.updatedAt).toLocaleString(i18nState.lang==='en'?'en-US':'zh-CN')}</div><p>${nl(n.body)}</p>${(n.tags||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`).join(''):emptyState('✎',q?'没有匹配的随手记':'还没有随手记','记录临时想法、提醒或工作备忘；也可以选择关联到某位来访者。','新建随手记',"openQuick()")}
-function toggleQuickPin(id){const n=db.quickNotes.find(x=>x.id===id);if(!n)return;n.pinned=!n.pinned;n.updatedAt=new Date().toISOString();renderQuick();save();renderQuick()}
+function toggleQuickPin(id){const n=db.quickNotes.find(x=>x.id===id);if(!n)return;n.pinned=!n.pinned;n.updatedAt=new Date().toISOString();save();renderQuick()}
 function openTask(tid='',cid=''){options();const t=db.tasks.find(x=>x.id===tid)||{id:'',title:'',status:'待处理',clientId:cid,priority:'中',due:'',tags:[],details:'',category:'',repeat:'',subtasks:[]};tId.value=t.id;tTitle.value=t.title;tStatus.value=t.status;tClient.value=t.clientId||'';tPriority.value=t.priority;tDue.value=t.due;tTags.value=(t.tags||[]).join(', ');tDetails.value=t.details;tCategory.value=t.category||'';tRepeat.value=t.repeat||'';editingSubtasks=(t.subtasks||[]).map(s=>({title:s.title,done:!!s.done}));renderSubtaskEditor();taskDialog.showModal()}
-function saveTask(){tDue.value=normalizeDateValue(tDue.value);if(tDue.value&&!requireDate(tDue.value,'日期'))return;if(!tTitle.value.trim())return alert('请填写任务标题。');const prev=db.tasks.find(x=>x.id===tId.value);const x={id:tId.value||uid(),title:tTitle.value.trim(),status:tStatus.value,clientId:tClient.value,priority:tPriority.value,due:tDue.value,tags:tTags.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),details:tDetails.value,category:tCategory.value,repeat:tRepeat.value,subtasks:editingSubtasks.filter(s=>s.title.trim()).map(s=>({title:s.title.trim(),done:!!s.done})),archived:prev?!!prev.archived:false,archivedAt:prev?prev.archivedAt||'':'',completedAt:prev?prev.completedAt||'':'',repeatSpawned:prev?!!prev.repeatSpawned:false,updatedAt:new Date().toISOString()};if(!x.category)x.category=autoCategory(x);if(x.status==='已完成'&&!x.completedAt)x.completedAt=new Date().toISOString();if(x.status!=='已完成'){x.completedAt='';x.repeatSpawned=false}const i=db.tasks.findIndex(e=>e.id===x.id);i>=0?db.tasks[i]={...db.tasks[i],...x}:db.tasks.push({...x,createdAt:new Date().toISOString()});if(x.status==='已完成')spawnRecurrence(x);taskDialog.close();renderTasks();save();renderTasks();toast('任务已保存')}
+function saveTask(){tDue.value=normalizeDateValue(tDue.value);if(tDue.value&&!requireDate(tDue.value,'日期'))return;if(!tTitle.value.trim())return alert('请填写任务标题。');const prev=db.tasks.find(x=>x.id===tId.value);const x={id:tId.value||uid(),title:tTitle.value.trim(),status:tStatus.value,clientId:tClient.value,priority:tPriority.value,due:tDue.value,tags:tTags.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),details:tDetails.value,category:tCategory.value,repeat:tRepeat.value,subtasks:editingSubtasks.filter(s=>s.title.trim()).map(s=>({title:s.title.trim(),done:!!s.done})),archived:prev?!!prev.archived:false,archivedAt:prev?prev.archivedAt||'':'',completedAt:prev?prev.completedAt||'':'',repeatSpawned:prev?!!prev.repeatSpawned:false,updatedAt:new Date().toISOString()};if(!x.category)x.category=autoCategory(x);if(x.status==='已完成'&&!x.completedAt)x.completedAt=new Date().toISOString();if(x.status!=='已完成'){x.completedAt='';x.repeatSpawned=false}const i=db.tasks.findIndex(e=>e.id===x.id);i>=0?db.tasks[i]={...db.tasks[i],...x}:db.tasks.push({...x,createdAt:new Date().toISOString()});if(x.status==='已完成')spawnRecurrence(x);taskDialog.close();save();renderTasks();toast('任务已保存')}
 let editingSubtasks=[];
 const TASK_CATEGORY_RULES=[['咨询记录',/记录|小结|个案|评估报告|量表/],['来访者跟进',/回访|跟进|预约|提醒|联系来访者|微信回复/],['财务收费',/收费|发票|付款|对账|报销|缴费|收款/],['督导学习',/督导|培训|课程|读书|学习|案例讨论|文献/],['行政事务',/行政|合同|执照|注册|续约|采购|系统|资料整理|备案/]];
 function autoCategory(tk){const hay=[tk.title||'',tk.details||'',(tk.tags||[]).join(' ')].join(' ');for(const [cat,re] of TASK_CATEGORY_RULES)if(re.test(hay))return cat;return '其他'}
 function renderSubtaskEditor(){tSubtasks.innerHTML=editingSubtasks.length?editingSubtasks.map((s,i)=>`<div class="subtask-row"><input type="checkbox" style="width:auto" ${s.done?'checked':''} onchange="editingSubtasks[${i}].done=this.checked"><input type="text" value="${esc(s.title)}" oninput="editingSubtasks[${i}].title=this.value"><button type="button" class="secondary" style="padding:4px 8px" onclick="editingSubtasks.splice(${i},1);renderSubtaskEditor()">删除</button></div>`).join(''):'<div class="muted">暂无子任务</div>'}
 function addSubtask(){const v=tSubtaskNew.value.trim();if(!v)return;if(editingSubtasks.length>=50)return alert('子任务最多 50 项。');editingSubtasks.push({title:v,done:false});tSubtaskNew.value='';renderSubtaskEditor()}
-function toggleSubtask(tid,idx,checked){const tk=db.tasks.find(x=>x.id===tid);if(!tk||!tk.subtasks||!tk.subtasks[idx])return;tk.subtasks[idx].done=!!checked;tk.updatedAt=new Date().toISOString();renderTasks();save();renderTasks()}
+function toggleSubtask(tid,idx,checked){const tk=db.tasks.find(x=>x.id===tid);if(!tk||!tk.subtasks||!tk.subtasks[idx])return;tk.subtasks[idx].done=!!checked;tk.updatedAt=new Date().toISOString();save();renderTasks()}
 function dueBadge(tk){if(!tk.due||tk.status==='已完成')return tk.due?`<span>截止 ${esc(tk.due)}</span>`:'';const today=todayLocal();if(tk.due<today){const days=Math.round((new Date(today+'T00:00:00')-new Date(tk.due+'T00:00:00'))/86400000);return `<span class="due-overdue">已逾期 ${days} 天 · ${esc(tk.due)}</span>`}if(tk.due===today)return `<span class="due-today">今天到期</span>`;return `<span>截止 ${esc(tk.due)}</span>`}
 function repeatLabel(r){return r==='weekly'?'每周重复':r==='biweekly'?'每两周重复':r==='monthly'?'每月重复':''}
 function nextDueDate(due,repeat){const base=due&&validDate(due)?new Date(due+'T00:00:00'):new Date();if(repeat==='weekly')base.setDate(base.getDate()+7);else if(repeat==='biweekly')base.setDate(base.getDate()+14);else if(repeat==='monthly')base.setMonth(base.getMonth()+1);return dateStr(base)}
@@ -1289,11 +1289,11 @@ let draggingTaskId='';
 let taskPressX326=0,taskPressY326=0,taskPressUI326=false;
 function taskDragStart(e,id){draggingTaskId=id;e.currentTarget.classList.add('dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id)}}
 function taskDragOver(e){e.preventDefault();e.currentTarget.classList.add('dragover');if(e.dataTransfer)e.dataTransfer.dropEffect='move'}
-function changeTaskStatus(id,status){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.status=status;tk.updatedAt=new Date().toISOString();if(status==='已完成'){tk.completedAt=new Date().toISOString();spawnRecurrence(tk)}else{tk.completedAt='';tk.repeatSpawned=false}renderTasks();save();renderTasks();toast('任务状态已更新')}
+function changeTaskStatus(id,status){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.status=status;tk.updatedAt=new Date().toISOString();if(status==='已完成'){tk.completedAt=new Date().toISOString();spawnRecurrence(tk)}else{tk.completedAt='';tk.repeatSpawned=false}save();renderTasks();toast('任务状态已更新')}
 function taskDrop(e,status){e.preventDefault();e.currentTarget.classList.remove('dragover');const id=(e.dataTransfer&&e.dataTransfer.getData('text/plain'))||draggingTaskId;if(id)changeTaskStatus(id,status);draggingTaskId=''}
 function deleteTask(id){if(confirm('确认删除这个任务？')){db.tasks=db.tasks.filter(x=>x.id!==id);save()}}
-function archiveTask(id){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.archived=true;tk.archivedAt=new Date().toISOString();tk.updatedAt=new Date().toISOString();renderTasks();save();renderTasks();toast('任务已归档，可在本页底部的「已归档任务」中恢复')}
-function restoreTask(id){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.archived=false;tk.archivedAt='';tk.updatedAt=new Date().toISOString();renderArchive();save();renderArchive();toast('任务已恢复')}
+function archiveTask(id){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.archived=true;tk.archivedAt=new Date().toISOString();tk.updatedAt=new Date().toISOString();save();renderTasks();toast('任务已归档，可在本页底部的「已归档任务」中恢复')}
+function restoreTask(id){const tk=db.tasks.find(x=>x.id===id);if(!tk)return;tk.archived=false;tk.archivedAt='';tk.updatedAt=new Date().toISOString();save();renderArchive();toast('任务已恢复')}
 function curSym(){try{return (typeof db!=='undefined'&&db&&db.settings&&db.settings.currencySym==='$')?'$':'¥'}catch(e){return '¥'}}
 function money(n){return curSym()+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function openFinance(fid='',cid=''){fillServiceSelects();const f=db.finance.find(x=>x.id===fid)||{id:'',date:todayLocal(),type:'心理咨询',clientId:cid,amount:'',received:'',status:'已收款',method:'',description:'',notes:'',invoiceStatus:'无需开票',invoiceNo:''};fId.value=f.id;fDate.value=f.date;fType.value=f.type;fClient.value=f.clientId||'';fAmount.value=f.amount;fReceived.value=f.received;fStatus.value=f.status;fMethod.value=f.method;fDescription.value=f.description;fNotes.value=f.notes;fInvoiceStatus.value=f.invoiceStatus||'无需开票';fInvoiceNo.value=f.invoiceNo||'';if(!fid&&cid){const cl=db.clients.find(x=>x.id===cid);if(cl&&cl.defaultFee&&!f.amount)fAmount.value=cl.defaultFee}financeDialog.showModal()}
@@ -1301,7 +1301,7 @@ function saveFinance(){const _rc=Number(fReceived.value||0),_am=Number(fAmount.v
 function renderFinance(){let a=db.finance||[];const sf=finStatusFilter?.value||'',cf=finClientFilter?.value||'';if(sf)a=a.filter(f=>f.status===sf);if(cf)a=a.filter(f=>f.clientId===cf);a=[...a].sort((a,b)=>b.date.localeCompare(a.date));const paid=db.finance.filter(f=>f.status!=='已取消').reduce((n,f)=>n+Number(f.received||0),0),pending=db.finance.filter(f=>['待收款','部分收款'].includes(f.status)).reduce((n,f)=>n+Math.max(0,Number(f.amount||0)-Number(f.received||0)),0),month=todayLocal().slice(0,7),monthPaid=db.finance.filter(f=>f.date&&f.date.startsWith(month)&&f.status!=='已取消').reduce((n,f)=>n+Number(f.received||0),0);finPaid.textContent=money(paid);finPending.textContent=money(pending);finMonth.textContent=money(monthPaid);financeTable.innerHTML=a.length?`<table><tr><th>日期</th><th>来访者 / 来源</th><th>项目</th><th>应收</th><th>实收</th><th>状态</th><th>方式</th><th></th></tr>${a.map(f=>`<tr><td>${esc(f.date)}</td><td>${f.clientId?esc(cn(f.clientId)):'—'}</td><td>${esc(f.description||f.type)}</td><td>${money(f.amount)}</td><td>${money(f.received)}</td><td><span class="pill">${esc(f.status)}</span>${f.invoiceStatus&&f.invoiceStatus!=='无需开票'?` <span class="pill">${esc(f.invoiceStatus)}</span>`:''}</td><td>${esc(f.method||'—')}</td><td><a class="action" onclick="openFinance('${f.id}')">编辑</a> · <a class="action" onclick="deleteFinance('${f.id}')">删除</a>${['待收款','部分收款'].includes(f.status)&&f.clientId?` · <a class="action" onclick="openWxFinance('${f.id}')">脚本</a>`:''}</td></tr>`).join('')}</table>`:'<div class="empty"><div class="empty-title">暂无收费记录</div><div class="empty-desc">咨询结束后在这里记一笔收费，应收、实收与未结清金额会自动汇总。</div><div class="empty-action"><button class="primary" onclick="openFinance()">+ 记一笔收费</button></div></div>'}
 function deleteFinance(id){if(confirm('确认删除这条收费记录？')){const it=(db.finance||[]).find(f=>f.id===id);db.finance=db.finance.filter(f=>f.id!==id);const te=it?moveToTrash('finance',it):null;save();if(te)toastAction('已移到回收站','撤销',()=>undoTrash(te.id))}}
 function openGoal(gid=''){if(!db.clients.length)return alert('请先建立来访者档案。');const g=db.goals.find(x=>x.id===gid)||{id:'',clientId:'',type:'咨询目标',title:'',details:'',status:'待开始',due:''};gId.value=g.id;gClient.value=g.clientId;gType.value=g.type;gTitle.value=g.title;gDetails.value=g.details;gStatus.value=g.status;gDue.value=g.due;goalDialog.showModal()}
-function saveGoal(){gDue.value=normalizeDateValue(gDue.value);if(gDue.value&&!requireDate(gDue.value,'日期'))return;if(!gClient.value||!gTitle.value.trim())return alert('请选择来访者并填写标题。');const x={id:gId.value||uid(),clientId:gClient.value,type:gType.value,title:gTitle.value.trim(),details:gDetails.value,status:gStatus.value,due:gDue.value,updatedAt:new Date().toISOString()};const i=db.goals.findIndex(g=>g.id===x.id);i>=0?db.goals[i]={...db.goals[i],...x}:db.goals.push({...x,createdAt:new Date().toISOString()});goalDialog.close();renderGoals();save();renderGoals();toast('咨询目标 / 待办已保存')}
+function saveGoal(){gDue.value=normalizeDateValue(gDue.value);if(gDue.value&&!requireDate(gDue.value,'日期'))return;if(!gClient.value||!gTitle.value.trim())return alert('请选择来访者并填写标题。');const x={id:gId.value||uid(),clientId:gClient.value,type:gType.value,title:gTitle.value.trim(),details:gDetails.value,status:gStatus.value,due:gDue.value,updatedAt:new Date().toISOString()};const i=db.goals.findIndex(g=>g.id===x.id);i>=0?db.goals[i]={...db.goals[i],...x}:db.goals.push({...x,createdAt:new Date().toISOString()});goalDialog.close();save();renderGoals();toast('咨询目标 / 待办已保存')}
 function renderGoals(){goalsTable.innerHTML=db.goals.length?`<table><tr><th>来访者</th><th>类型</th><th>标题</th><th>状态</th><th>日期</th><th></th></tr>${db.goals.map(g=>`<tr><td>${esc(cn(g.clientId))}</td><td>${esc(g.type)}</td><td>${esc(g.title)}</td><td>${esc(g.status)}</td><td>${esc(g.due)}</td><td><a class="action" onclick="openGoal('${g.id}')">编辑</a> · <a class="action" onclick="del('goals','${g.id}')">删除</a></td></tr>`).join('')}</table>`:emptyState('◎','暂无目标或待办','为来访者设定咨询目标或待办事项后，会显示在这里。','新建目标',"openGoal()")}
 function clearRecentV3273(){db.recent=[];save();renderRecent()}function renderRecent(){recentList.innerHTML=db.recent.length?`<p class="between row" style="margin-top:0"><span class="muted">共 ${db.recent.length} 条</span><a class="action" onclick="clearRecentV3273()">清空</a></p>`+db.recent.map(r=>`<p class="between row"><span><b>${esc(r.name)}</b><br><span class="muted">${new Date(r.time).toLocaleString(i18nState.lang==='en'?'en-US':'zh-CN')}</span></span><a class="action" onclick="viewClient('${r.id}')">打开</a></p>`).join(''):emptyState('◷','还没有最近查看','打开任一来访者档案后，会自动显示在这里。','查看来访者',"showView('clients')")}
 function renderSearch(){const q=(globalSearch.value||'').trim().toLowerCase();if(!q){searchResults.innerHTML='<div class="empty">请输入关键词</div>';return}const CAP=20;const groups=[];const grp=(name,items)=>{if(items.length)groups.push(`<h4 style="margin:14px 0 4px">${name}（${items.length}）</h4>`+items.slice(0,CAP).join('')+(items.length>CAP?'<p class="muted">仅显示前 20 条，请缩小关键词范围。</p>':''))};
@@ -6768,5 +6768,147 @@ document.addEventListener('keydown',function(e){
 },true);
 </script>
 
+<script>
+/* ================= V3.37.0: 渲染瘦身 — 脏标记按需渲染（提案第 3 条） =================
+ * Dirty-flag rendering layer. Design:
+ * - __dirty337 holds RENDERER names whose underlying data changed since they
+ *   last rendered. A view is dirty iff any of its renderers is dirty; a
+ *   renderAll label is dirty iff any of its renderers is dirty.
+ * - Conservative marking: every workspace persist (persistWorkspace wrapper,
+ *   desktopDB.setState wrapper), every renderAllFull, and any change in the
+ *   data fingerprint marks EVERYTHING dirty. When in doubt, dirty.
+ * - Fingerprint: a double hash of JSON.stringify(db) + UI language, checked
+ *   on entry to showView / renderAll / options (memoized per call stack).
+ *   This catches mutations that bypass the persist path (in-place db edits
+ *   followed by renderAll(), db object replacement on login/import) — the
+ *   established escape-hatch call sites keep working.
+ * - showView wrapper (outermost): switching to a CLEAN view stubs that view's
+ *   renderers for the duration of the inner (unchanged) showView chain, so
+ *   the active-class switch, nav state, V3.36.0 scroll restore and the 3261
+ *   language rewalk all still run, but no renderer re-runs. Switching to a
+ *   DIRTY view runs the inner chain untouched: the view renders once via the
+ *   original showView body, and the renderAll that follows in the chain sees
+ *   the view clean and skips it (no double render).
+ * - renderAll wrapper: if the active view's labels, the header stats (db
+ *   fingerprint covers them) and options() are all clean, the full pass is
+ *   skipped. Otherwise the inner renderAll runs with the CLEAN labels' map
+ *   entries temporarily stubbed, so only dirty surfaces re-render.
+ * - renderAllFull wrapper: marks everything dirty first, then runs the
+ *   original full pass — it stays the reliable full-refresh escape hatch
+ *   (login/unlock, import, backup restore, language/module changes).
+ * - options() wrapper: rebuilds the dropdowns only when data changed since
+ *   the last build (options reads db.clients + db.templates only; any data
+ *   change marks it dirty — conservative superset of its real inputs).
+ * - Via-coalescing: a renderer invoked inside the showView/renderAll dynamic
+ *   scope records a same-stack receipt; a second invocation of the same
+ *   renderer in the same synchronous stack (the old renderX(); save();
+ *   renderX() tail call, or showView's render followed by renderAll's) is
+ *   coalesced away. Direct calls from a fresh stack always run, so filter /
+ *   tab / calendar-navigation re-renders are unaffected.
+ * - Security view is never skip-gated (audit log / user list read live
+ *   backend state, not db). Client detail (viewClient) is an entry action,
+ *   not a showView renderer, and is left completely unwrapped.
+ * Stats for the smoke probe: window.__renderStats337.
+ */
+var __dirty337=new Set();
+var __optionsDirty337=true;
+var __fp337=null,__fpChecked337=false,__fpStale337=true;
+var __via337=0,__viaRecent337={};
+var __renderStats337={counts:{},viaSkips:0,showViewSkips:0,renderAllSkips:0,optionsSkips:0,optionsRuns:0};
+window.__renderStats337=__renderStats337;
+var VIEW_RENDERERS337={
+  dashboard:['renderBackupReminder','renderBackupHealth','renderTodayWorkspace','renderToday','renderRecentSessions','renderRecent'],
+  clients:['renderClients'],sessions:['renderSessions'],calendar:['renderCalendar'],templates:['renderTemplates'],
+  quicknotes:['renderQuick'],tasks:['renderTasks'],finance:['renderFinance','renderBilling328'],goals:['renderGoals'],
+  recent:['renderRecent'],referrals:['renderReferrals'],search:['renderSearch'],
+  datacenter:['storage','renderTrash','renderBackupStatus'],settings:['renderSettings','renderServices','renderBackupStatus'],
+  privacy:['renderPrivacyNotice'],groups:['renderGroups'],assessments:['renderAssessments','renderCrises'],
+  waitlist:['renderWaitlist'],forms:['renderForms'],supervision:['renderSupervisions'],insights:['renderInsights'],
+  statement:['initStatement'],archive:['renderArchive']
+};
+var LABEL_RENDERERS337={'备份状态':['renderBackupStatus'],'备份提醒':['renderBackupReminder'],'备份健康':['renderBackupHealth'],'今日工作台':['renderTodayWorkspace'],'今日':['renderToday'],'最近咨询':['renderRecentSessions'],'最近查看':['renderRecent'],'来访者':['renderClients'],'咨询记录':['renderSessions'],'随手记':['renderQuick'],'任务':['renderTasks'],'收费':['renderFinance'],'模板':['renderTemplates'],'目标':['renderGoals'],'归档':['renderArchive'],'转介网络':['renderReferrals'],'日程':['renderCalendar'],'设置':['renderSettings'],'存储':['storage'],'表单中心':['renderForms'],'受督记录':['renderSupervisions'],'服务项目':['renderServices'],'回收站':['renderTrash']};
+var ALL_RENDERERS337=[];Object.keys(VIEW_RENDERERS337).forEach(function(v){VIEW_RENDERERS337[v].forEach(function(fn){if(ALL_RENDERERS337.indexOf(fn)<0)ALL_RENDERERS337.push(fn)})});
+Object.keys(LABEL_RENDERERS337).forEach(function(l){LABEL_RENDERERS337[l].forEach(function(fn){if(ALL_RENDERERS337.indexOf(fn)<0)ALL_RENDERERS337.push(fn)})});
+ALL_RENDERERS337.forEach(function(fn){__dirty337.add(fn)});
+function markAllDirty337(){ALL_RENDERERS337.forEach(function(fn){__dirty337.add(fn)});__optionsDirty337=true;__fpStale337=true;__fpChecked337=false}
+function uiFp337(){var p=[];try{p.push(typeof sessionTab!=='undefined'?sessionTab:'')}catch(e){}try{p.push(typeof calendarView!=='undefined'?calendarView:'')}catch(e){}try{p.push(typeof calDate!=='undefined'&&calDate?calDate.getTime():'')}catch(e){}try{p.push(typeof taskQuick!=='undefined'?taskQuick:'')}catch(e){}try{p.push(typeof settingsTab!=='undefined'?settingsTab:'')}catch(e){}try{p.push(typeof insPeriod!=='undefined'?insPeriod:'')}catch(e){}try{p.push(typeof __billTab328!=='undefined'?__billTab328:'')}catch(e){}try{p.push(typeof __formsSeg332!=='undefined'?__formsSeg332:'')}catch(e){}try{p.push(typeof __clientStatusFilter3341!=='undefined'?__clientStatusFilter3341:'')}catch(e){}try{p.push(typeof sessLimit320!=='undefined'?sessLimit320:'')}catch(e){}try{var gs=document.getElementById('globalSearch');p.push(gs?gs.value:'')}catch(e){}try{var cs=document.getElementById('clientSearch');p.push(cs?cs.value:'')}catch(e){}return p.join('|')}
+function fp337(){try{var s=JSON.stringify(db);var h1=0,h2=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=(h1*31+c)|0;h2=(h2*131+c)|0}return s.length+':'+h1+':'+h2+':'+((typeof i18nState!=='undefined'&&i18nState)?i18nState.lang:'')+':'+uiFp337()}catch(e){return 'fp-err'}}
+function epochCheck337(){if(__fpChecked337)return;__fpChecked337=true;var f=fp337();if(__fp337!==null&&f!==__fp337)markAllDirty337();__fp337=f;__fpStale337=false}
+function syncFp337(){__fpChecked337=false;if(__fpStale337){__fp337=fp337();__fpStale337=false}}
+/* --- renderer counting / clean-marking / via-coalescing wrappers --- */
+ALL_RENDERERS337.forEach(function(name){
+  var orig=window[name];if(typeof orig!=='function')return;
+  window[name]=function(){
+    if(__viaRecent337[name]!==undefined){
+      if(__viaRecent337[name]===fp337()){__renderStats337.viaSkips++;return}
+      delete __viaRecent337[name];
+    }
+    __renderStats337.counts[name]=(__renderStats337.counts[name]||0)+1;
+    var via=__via337>0;
+    var r=orig.apply(null,arguments);
+    __dirty337.delete(name);
+    if(via){__viaRecent337[name]=fp337();queueMicrotask(function(){delete __viaRecent337[name]})}
+    return r;
+  };
+});
+/* --- options(): rebuild dropdowns only when its actual inputs changed.
+ * options() reads exactly two collections — db.clients and db.templates
+ * (audited: every select it fills is built from those two, via clientLabel) —
+ * so its dirty key is a fingerprint of those two collections alone, NOT of
+ * the whole workspace. A task/event/session save no longer rebuilds the
+ * 500-client dropdowns; a client or template change always does. --- */
+var __optFp337=null;
+function optFp337(){try{var s=JSON.stringify([db.clients,db.templates]);var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return s.length+':'+h}catch(e){return null}}
+function optionsStale337(){var f=optFp337();return f===null||f!==__optFp337}
+(function(){var _opt337=options;options=function(){epochCheck337();var f=optFp337();if(f!==null&&f===__optFp337){__renderStats337.optionsSkips++;return}__renderStats337.optionsRuns++;var r=_opt337.apply(null,arguments);__optFp337=f;return r}})();
+/* --- persist paths mark everything dirty (conservative) --- */
+(function(){if(typeof persistWorkspace==='function'){var _pw337=persistWorkspace;persistWorkspace=function(){markAllDirty337();return _pw337.apply(null,arguments)}}})();
+try{if(window.desktopDB&&typeof window.desktopDB.setState==='function'){var _ss337=window.desktopDB.setState.bind(window.desktopDB);window.desktopDB.setState=function(){markAllDirty337();return _ss337.apply(null,arguments)}}}catch(e){}
+/* --- renderAll: skip when the active view + header + options are clean --- */
+(function(){var _ra337=renderAll;renderAll=function(){
+  epochCheck337();
+  var av=(document.querySelector('.view.active')||{}).id||'dashboard';
+  var labels=[];['归档'].concat((typeof V39_VIEW_LABELS!=='undefined'&&V39_VIEW_LABELS[av])||[]).forEach(function(l){if(labels.indexOf(l)<0)labels.push(l)});
+  var dirtyLabels=labels.filter(function(l){return (LABEL_RENDERERS337[l]||[]).some(function(fn){return __dirty337.has(fn)})});
+  if(!dirtyLabels.length&&!optionsStale337()){__renderStats337.renderAllSkips++;syncFp337();return}
+  var saved={};
+  if(typeof V39_RENDER_MAP!=='undefined'){labels.forEach(function(l){if(dirtyLabels.indexOf(l)<0&&V39_RENDER_MAP[l]){saved[l]=V39_RENDER_MAP[l];V39_RENDER_MAP[l]=function(){}}})}
+  __via337++;
+  try{var r=_ra337.apply(null,arguments)}finally{__via337--;Object.keys(saved).forEach(function(l){V39_RENDER_MAP[l]=saved[l]})}
+  dirtyLabels.forEach(function(l){(LABEL_RENDERERS337[l]||[]).forEach(function(fn){__dirty337.delete(fn)})});
+  syncFp337();
+  return r;
+}})();
+/* --- renderAllFull: the full-refresh escape hatch — always a full pass --- */
+(function(){var _raf337=renderAllFull;renderAllFull=function(){
+  markAllDirty337();
+  __via337++;
+  try{var r=_raf337.apply(null,arguments)}finally{__via337--}
+  Object.keys(LABEL_RENDERERS337).forEach(function(l){LABEL_RENDERERS337[l].forEach(function(fn){__dirty337.delete(fn)})});
+  syncFp337();
+  return r;
+}})();
+/* --- showView: clean views switch without re-rendering --- */
+(function(){var _sv337=showView;showView=function(v){
+  epochCheck337();
+  var eff=(v==='goals')?'tasks':((v==='quicknotes'||v==='supervision')?'dashboard':v);
+  var fns=VIEW_RENDERERS337[eff]||[];
+  var canSkip=fns.length>0&&eff!=='security'&&fns.every(function(fn){return !__dirty337.has(fn)});
+  if(canSkip){
+    __renderStats337.showViewSkips++;
+    var savedFns={};
+    fns.forEach(function(fn){if(typeof window[fn]==='function'){savedFns[fn]=window[fn];window[fn]=function(){}}});
+    try{var r=_sv337.apply(null,arguments)}finally{Object.keys(savedFns).forEach(function(fn){window[fn]=savedFns[fn]})}
+    syncFp337();
+    return r;
+  }
+  __via337++;
+  try{var r2=_sv337.apply(null,arguments)}finally{__via337--}
+  syncFp337();
+  return r2;
+}})();
+/* Probe / debugging surface for the smoke suite. */
+window.__dirtyProbe337={isViewDirty:function(v){var eff=(v==='goals')?'tasks':((v==='quicknotes'||v==='supervision')?'dashboard':v);var fns=VIEW_RENDERERS337[eff]||[];return fns.some(function(fn){return __dirty337.has(fn)})},markAll:markAllDirty337,stats:__renderStats337};
+</script>
 </body>
 </html>
