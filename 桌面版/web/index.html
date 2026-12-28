@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.1</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.2</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -1182,7 +1182,7 @@ function renderCalendar(){
  if(calendarView==='month'){
   const y=calDate.getFullYear(),m=calDate.getMonth();calendarTitle.textContent=L3341(`${y}年 ${m+1}月`,['January','February','March','April','May','June','July','August','September','October','November','December'][m]+' '+y);calPrevBtn.title=L3341('上个月','Previous month');calNextBtn.title=L3341('下个月','Next month');
   const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);let h='';
-  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=dateStr(d),es=db.events.filter(e=>e.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));h+=`<div class="day ${d.getMonth()!==m?'other':''} ${ds===today?'today':''}" onclick="goDay336('${ds}')" ondblclick="openEvent('','', '${ds}')" ondragover="event.preventDefault()" ondrop="dropEventOn(event,'${ds}')"><div class="daynum">${d.getDate()}<button type="button" class="cal-add336" aria-label="${L3341('新建日程','New event')}" onclick="event.stopPropagation();openEvent('','', '${ds}')">+</button></div>${es.slice(0,4).map(e=>`<div class="event" draggable="true" ondragstart="dragEventStart(event,'${e.id}')" style="border-left:3px solid ${eventStatusColor(e)}${e.status==='已取消'?';opacity:.55':''}" onclick="event.stopPropagation();openEventDetail('${e.id}')">${esc(e.time||'')} ${esc(e.title)}${e.status==='爽约'?L3341('（爽约）','(No-show)'):''}</div>`).join('')}${es.length>4?`<div class="muted cal-more336" onclick="event.stopPropagation();goDay336('${ds}')">+${es.length-4}</div>`:''}</div>`}calendarGrid.innerHTML=h;
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=dateStr(d),es=db.events.filter(e=>e.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));h+=`<div class="day ${d.getMonth()!==m?'other':''} ${ds===today?'today':''}" onclick="goDay336('${ds}')" ondblclick="openEvent('','', '${ds}')" ondragover="event.preventDefault()" ondrop="dropEventOn(event,'${ds}')"><div class="daynum">${d.getDate()}<button type="button" class="cal-add336" aria-label="${L3341('新建日程','New event')}" onclick="event.stopPropagation();openEvent('','', '${ds}')">+</button></div>${es.slice(0,4).map(e=>`<div class="event" draggable="true" ondragstart="dragEventStart(event,'${e.id}')" style="border-left:3px solid ${eventStatusColor(e)}${e.status==='已取消'?';opacity:.55':''}" onclick="event.stopPropagation();openEventDetail('${e.id}')">${esc(e.time||'')} ${esc(maskTitle(e))}${e.status==='爽约'?L3341('（爽约）','(No-show)'):''}</div>`).join('')}${es.length>4?`<div class="muted cal-more336" onclick="event.stopPropagation();goDay336('${ds}')">+${es.length-4}</div>`:''}</div>`}calendarGrid.innerHTML=h;
  }else if(calendarView==='week'){
   const start=mondayOf(calDate),end=new Date(start);end.setDate(start.getDate()+6);calendarTitle.textContent=L3341(`${start.getMonth()+1}月${start.getDate()}日 — ${end.getMonth()+1}月${end.getDate()}日`,['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][start.getMonth()]+' '+start.getDate()+' – '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][end.getMonth()]+' '+end.getDate());calPrevBtn.title=L3341('上一周','Previous week');calNextBtn.title=L3341('下一周','Next week');
   const names=L3341(['周一','周二','周三','周四','周五','周六','周日'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);let h='';
@@ -1190,7 +1190,7 @@ function renderCalendar(){
  }else if(calendarView==='day'){renderCalendarDayV310()}else{
   calPrevBtn.title=L3341('向前 14 天','Back 14 days');calNextBtn.title=L3341('向后 14 天','Forward 14 days');const includePast=showPastEvents.checked,start=includePast?new Date(calDate):new Date(Math.max(new Date(calDate).setHours(0,0,0,0),new Date().setHours(0,0,0,0))),end=new Date(start);end.setDate(start.getDate()+13);calendarTitle.textContent=L3341(`${start.getMonth()+1}月${start.getDate()}日 — ${end.getMonth()+1}月${end.getDate()}日`,['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][start.getMonth()]+' '+start.getDate()+' – '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][end.getMonth()]+' '+end.getDate());
   const events=db.events.filter(e=>e.date>=dateStr(start)&&e.date<=dateStr(end)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(!events.length){calendarList.innerHTML=emptyState('◷',L3341('这段时间没有日程','No events in this period'),L3341('可以新建咨询、督导、行政或个人安排。','You can create counseling, supervision, administrative, or personal events.'),L3341('新建日程','New event'),"openEvent()");return}
-  let last='';calendarList.innerHTML=events.map(e=>{let head='';if(e.date!==last){last=e.date;const d=new Date(e.date+'T00:00:00'),names=['日','一','二','三','四','五','六'];head=`<div class="list-date">${L3341(`${d.getMonth()+1}月${d.getDate()}日 · 周${names[d.getDay()]}`,['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()])}</div>`}return head+`<div class="list-event" onclick="openEventDetail('${e.id}')"><div class="list-time">${esc(e.time||'—')}</div><div><b>${esc(e.title)}</b><div class="muted">${e.clientId?esc(cn(e.clientId))+' · ':''}${esc(e.notes||'')}</div></div><span><span class="pill">${esc(e.type||'日程')}</span>${eventRecordAction(e)?'<br>'+eventRecordAction(e):''}</span></div>`}).join('');
+  let last='';calendarList.innerHTML=events.map(e=>{let head='';if(e.date!==last){last=e.date;const d=new Date(e.date+'T00:00:00'),names=['日','一','二','三','四','五','六'];head=`<div class="list-date">${L3341(`${d.getMonth()+1}月${d.getDate()}日 · 周${names[d.getDay()]}`,['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()])}</div>`}return head+`<div class="list-event" onclick="openEventDetail('${e.id}')"><div class="list-time">${esc(e.time||'—')}</div><div><b>${esc(maskTitle(e))}</b><div class="muted">${e.clientId?esc(maskName(e.clientId))+' · ':''}${esc(e.notes||'')}</div></div><span><span class="pill">${esc(e.type||'日程')}</span>${eventRecordAction(e)?'<br>'+eventRecordAction(e):''}</span></div>`}).join('');
  }
 }
 function openQuick(qid=''){let q=db.quickNotes.find(x=>x.id===qid)||{id:'',clientId:'',title:'',body:'',tags:[],pinned:false};const d=draftGet('quick',qid||'new');if(d&&!qid)q={...q,...d,tags:String(d.tags||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean)};qId.value=q.id||'';qClient.value=q.clientId||'';qTitle.value=q.title||'';qBody.value=q.body||'';qTags.value=Array.isArray(q.tags)?q.tags.join(', '):(q.tags||'');qPinned.checked=!!q.pinned;quickDraftStatus.textContent=d&&!qid?'已恢复自动保存的草稿':'尚未自动保存';quickDialog.showModal()}
@@ -8683,6 +8683,71 @@ renderDocs332=renderDocs342;
   }
 })();
 </script>
+
+<script>
+/* ===== V3.42.2 (2): chart Summary right rail — insights / billing / upcoming / attention / documents / contacts ===== */
+function chartRailHtml3422(c){
+  var cid=c.id, T=todayLocal();
+  var sess=(db.sessions||[]).filter(function(x){return x.clientId===cid});
+  var evs=(db.events||[]).filter(function(x){return x.clientId===cid});
+  var done=evs.filter(function(e){return e.status==='已完成'}).length;
+  var canc=evs.filter(function(e){return ['已取消','迟到取消','爽约'].indexOf(e.status)>=0}).length;
+  var bal=0; bills328().forEach(function(b){ if(b.clientId===cid&&b.status!=='已结清') bal+=billTotals328(b).balance; });
+  var ubSessions=unbilled328(cid), ubSum=0; ubSessions.forEach(function(s){ var p=sessPrice328(s,c); if(p>0) ubSum+=p; });
+  var next=evs.filter(function(e){return e.date>=T&&e.status!=='已取消'}).sort(function(a,b){return (a.date+(a.time||'')).localeCompare(b.date+(b.time||''))}).slice(0,3);
+  var unsigned=sess.filter(function(x){return !x.signedAt}).length;
+  var pf=(db.formRecords||[]).filter(function(r){return r.clientId===cid&&r.status==='待填写'}).length;
+  var futureN=evs.filter(function(e){return e.date>=T&&e.status!=='已取消'}).length;
+  var h='<div class="cip-card"><h3>'+L342('概览数据','Insights')+'</h3>'
+    +'<div class="cip-row"><span>'+L342('咨询记录','Session notes')+'</span><b>'+sess.length+'</b></div>'
+    +'<div class="cip-row"><span>'+L342('已完成日程','Completed appointments')+'</span><b>'+done+'</b></div>'
+    +'<div class="cip-row"><span>'+L342('取消 / 爽约','Cancellations / no-shows')+'</span><b>'+canc+'</b></div></div>';
+  h+='<div class="cip-card"><h3>'+L342('收费概览','Billing overview')+'</h3>'
+    +'<div class="cip-row"><span>'+L342('未结清余额','Current balance')+'</span><b>'+money(bal)+'</b></div>'
+    +'<div class="cip-row"><span>'+L342('未出账金额','Unbilled')+'</span><b>'+money(ubSum)+'</b></div>'
+    +'<span class="no-print"><button class="primary" style="width:100%;margin-top:10px" onclick="openFinance(\'\',\''+cid+'\')">'+L342('记录收费','Add payment')+'</button></span></div>';
+  h+='<div class="cip-card"><h3>'+L342('即将到来的日程','Upcoming appointments')+'</h3>'
+    +(next.length?next.map(function(e){return '<div class="cip-row" style="cursor:pointer" onclick="openEventDetail(\''+e.id+'\')"><span>'+esc(e.date+' '+(e.time||''))+'</span><span>'+esc(maskTitle(e)||e.type||'')+'</span></div>'}).join(''):'<p class="muted">'+L342('暂无','None')+'</p>')+'</div>';
+  h+='<div class="cip-card"><h3>'+L342('需要关注','Needs attention')+'</h3>'
+    +'<div class="cip-row"><span>'+L342('未签名记录','Unsigned notes')+'</span><b>'+unsigned+'</b></div>'
+    +'<div class="cip-row"><span>'+L342('待填写表单','Forms to complete')+'</span><b>'+pf+'</b></div>'
+    +'<div class="cip-row"><span>'+L342('已排日程（未来）','Scheduled (future)')+'</span><b>'+futureN+'</b></div></div>';
+  var recs=(db.formRecords||[]).filter(function(r){return r.clientId===cid}).sort(function(a,b){return String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||''))});
+  var pendM=(db.measureAssignments||[]).filter(function(a){return a.clientId===cid&&a.status==='已指派'});
+  h+='<div class="cip-card"><h3>'+L342('文书与表单','Forms & documents')+'</h3>'
+    +(recs.length?recs.slice(0,5).map(function(r){ var f=(db.forms||[]).find(function(x){return x.id===r.formId}); return '<div class="cip-row"><span>'+esc(f?f.name:L342('表单','Form'))+'</span><span class="pill">'+esc(r.status||'')+'</span></div>'; }).join('')+(recs.length>5?'<p class="muted">'+L342('共 ','Total ')+recs.length+L342(' 份',' forms')+'</p>':''):'<p class="muted">'+L342('暂无文书记录','No documents yet')+'</p>')
+    +(pendM.length?'<p class="muted" style="margin-top:8px">'+L342('待完成量表：','Measures pending: ')+pendM.map(function(a){return esc(a.scale||'')}).join('、')+'</p>':'')
+    +'</div>';
+  var cts=(c.contacts||[]).filter(function(x){return x&&(x.name||x.phone||x.email)});
+  var hasG=c.isMinor&&(c.guardianName||c.guardianContact);
+  h+='<div class="cip-card"><h3>'+L342('联系人','Contacts')+'</h3>'
+    +(hasG?'<div class="cip-row"><span>'+L342('监护人','Guardian')+'：'+esc(c.guardianName||'')+(c.guardianRelation?'（'+esc(c.guardianRelation)+'）':'')+'</span><span>'+esc(c.guardianContact||'')+'</span></div>':'')
+    +cts.slice(0,4).map(function(x){return '<div class="cip-row"><span>'+esc(x.name||'')+(x.rel?'（'+esc(x.rel)+'）':'')+'</span><span>'+esc(x.phone||x.email||'')+'</span></div>'}).join('')
+    +(!hasG&&!cts.length?'<p class="muted">'+L342('暂无联系人','No contacts yet')+'</p>':'')
+    +(c.referralSource?'<p class="muted" style="margin-top:8px">'+L342('转介来源：','Referred by: ')+esc(c.referralSource)+'</p>':'')
+    +'</div>';
+  return h;
+}
+function buildChartRail3422(cid){
+  var sum=document.getElementById('chartTabSummary'); if(!sum||sum.querySelector('.chart-rail3422')) return;
+  var c=(db.clients||[]).find(function(x){return x.id===cid}); if(!c) return;
+  var wrap=document.createElement('div'); wrap.className='chart-sum3422';
+  var main=document.createElement('div'); main.className='chart-main3422';
+  while(sum.firstChild) main.appendChild(sum.firstChild);
+  var rail=document.createElement('div'); rail.className='chart-rail3422';
+  rail.innerHTML=chartRailHtml3422(c);
+  wrap.appendChild(main); wrap.appendChild(rail); sum.appendChild(wrap);
+}
+(function(){ var _ec=enhanceChartV311; enhanceChartV311=function(cid){ _ec(cid); try{ buildChartRail3422(cid); }catch(e){} }; })();
+</script>
+<style>
+.chart-sum3422{display:flex;gap:14px;align-items:flex-start}
+.chart-main3422{flex:1;min-width:0}
+.chart-main3422>.card:first-child{margin-top:0}
+.chart-rail3422{width:320px;flex:none;display:flex;flex-direction:column;gap:14px}
+.chart-rail3422 .cip-card{margin:0}
+@media(max-width:900px){.chart-sum3422{flex-direction:column}.chart-rail3422{width:100%}}
+</style>
 
 </body>
 </html>
