@@ -1573,12 +1573,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.35.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.36.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.35.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.36.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2514,6 +2514,133 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.35.0 merged backup card hides when the last backup is fresh', w.eval(`document.getElementById('backupReminder').innerHTML`) === '' && w.eval(`document.getElementById('backupHealth').innerHTML`) === '');
     w.eval(`db.settings.lastBackup=''; renderBackupReminder()`);
   } catch (e) { console.error('V350 TEST ERROR', e); check('V3.35.0 block completed without exception', false); }
+
+  /* ---------- V3.36.0: UI polish batch 2 — calendar gestures (6), search convergence (7), scroll memory (9), settings nav (10), forms empty categories (11), emptyState unification (12), table pack (14), calendar overflow CSS (15), keyboard shortcuts ---------- */
+  try {
+    const kd = (target, init) => target.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, init)));
+    const firstClientId = w.eval(`db.clients[0] && db.clients[0].id`);
+
+    // 15) calendar overflow root-cause CSS present in the served file; "+" button carries no title (no data-tip tooltip to overflow the cell)
+    check('V3.36.0 calendar grid items can shrink (min-width:0 root-cause fix, no overflow-x masking)', html.includes('.calendar>.day{min-width:0}') && html.includes('#weekGrid>.week-day{min-width:0}') && !html.includes('#calendarGrid{overflow-x:hidden'));
+    w.eval(`calDate=new Date(2026,11,1); setCalendarView('month')`);
+    check('V3.36.0 month "+" button has no title/data-tip (tooltip ::after cannot overflow the cell)', w.eval(`(()=>{const b=document.querySelector('#calendarGrid .cal-add336');return !!b&&!b.hasAttribute('title')&&!b.getAttribute('data-tip')})()`));
+
+    // 6) month gestures: single click -> day view; "+" button and double-click create; "+N" chip -> day view; event click still opens detail
+    const cell15 = `(()=>{const cells=[...document.querySelectorAll('#calendarGrid .day')];return cells.findIndex(d=>!d.classList.contains('other')&&d.querySelector('.daynum').textContent.trim().startsWith('15'))})()`;
+    const idx15 = w.eval(cell15);
+    check('V3.36.0 month cell for the 15th exists', idx15 >= 0);
+    w.eval(`document.querySelectorAll('#calendarGrid .day')[${idx15}].click()`);
+    check('V3.36.0 month single-click goes to that day view (no new-event dialog)', w.eval(`calendarView`) === 'day' && w.eval(`dateStr(calDate)`) === '2026-12-15' && !w.eval(`document.getElementById('eventDialog').open`));
+    w.eval(`setCalendarView('month')`);
+    w.eval(`document.querySelectorAll('#calendarGrid .day')[${idx15}].querySelector('.cal-add336').click()`);
+    check('V3.36.0 month "+" button opens new-event dialog prefilled with the date', !!w.eval(`document.getElementById('eventDialog').open`) && w.eval(`document.getElementById('eDate').value`) === '2026-12-15');
+    w.eval(`eventDialog.close()`);
+    w.eval(`document.querySelectorAll('#calendarGrid .day')[${idx15}].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);
+    check('V3.36.0 month double-click opens new-event dialog prefilled with the date', !!w.eval(`document.getElementById('eventDialog').open`) && w.eval(`document.getElementById('eDate').value`) === '2026-12-15');
+    w.eval(`eventDialog.close()`);
+    w.eval(`for(let k=0;k<6;k++)db.events.push({id:'ev336_'+k,date:'2026-12-16',time:'0'+(k+8)+':00',type:'心理咨询',clientId:'${firstClientId}',title:'日程336_'+k,status:'已确认',notes:'',mode:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}); renderCalendar()`);
+    check('V3.36.0 month "+N" overflow chip renders when a day has >4 events', w.eval(`!!document.querySelector('#calendarGrid .cal-more336')`));
+    w.eval(`document.querySelector('#calendarGrid .cal-more336').click()`);
+    check('V3.36.0 "+N" chip goes to that day view', w.eval(`calendarView`) === 'day' && w.eval(`dateStr(calDate)`) === '2026-12-16');
+    w.eval(`db.events=db.events.filter(e=>!e.id.startsWith('ev336_')); setCalendarView('month'); renderCalendar()`);
+    w.eval(`document.querySelector('#calendarGrid .event').click()`);
+    check('V3.36.0 clicking an existing month event still opens its detail dialog', w.eval(`!!document.querySelector('dialog[open]')`));
+    w.eval(`document.querySelectorAll('dialog[open]').forEach(d=>d.close())`);
+
+    // 7) search convergence
+    check('V3.36.0 Ctrl+K badge and "?" shortcuts button render in the sidebar search box', w.eval(`!!document.getElementById('kbd336')&&document.getElementById('kbd336').textContent==='Ctrl+K'&&!!document.getElementById('scHelp336')`));
+    w.eval(`navSearch.value='测试'; navSearch.dispatchEvent(new Event('focus'))`);
+    check('V3.36.0 focusing the sidebar search opens quick-jump carrying the typed text', !!w.eval(`document.getElementById('quickJumpDialog').open`) && w.eval(`document.getElementById('qjInput').value`) === '测试');
+    check('V3.36.0 quick-jump footer offers view-all-results', w.eval(`document.getElementById('qjFoot336').textContent`).includes('查看全部结果'));
+    w.eval(`qjInput.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}))`);
+    check('V3.36.0 quick-jump ArrowDown still moves the selection', w.eval(`qjSel`) >= 1);
+    w.eval(`document.getElementById('qjFoot336').click()`);
+    check('V3.36.0 view-all-results closes the panel and lands on the full results page with the query', !w.eval(`document.getElementById('quickJumpDialog').open`) && w.eval(`document.getElementById('search').classList.contains('active')`) && w.eval(`document.getElementById('globalSearch').value`) === '测试');
+    kd(w.document.body, { key: 'k', ctrlKey: true });
+    check('V3.36.0 Ctrl+K opens quick-jump', !!w.eval(`document.getElementById('quickJumpDialog').open`));
+    w.eval(`quickJumpDialog.close()`);
+
+    // 9) per-view scroll memory (jsdom has no layout: assert the memory map + restore bookkeeping)
+    w.eval(`scrollMem336={}; showView('clients')`);
+    w.eval(`Object.defineProperty(window,'scrollY',{configurable:true,get:()=>240}); showView('dashboard')`);
+    check('V3.36.0 leaving a view records its scrollTop', w.eval(`scrollMem336.clients`) === 240);
+    w.eval(`showView('clients')`);
+    check('V3.36.0 returning to a visited view keeps its memory entry (restore path runs)', w.eval(`scrollMem336.clients`) === 240 && w.eval(`curView336`) === 'clients');
+    w.eval(`Object.defineProperty(window,'scrollY',{configurable:true,get:()=>0})`);
+
+    // 10) settings sticky tabs + general anchors + shortcuts block
+    w.eval(`showView('settings')`);
+    check('V3.36.0 settings tab bar is sticky (served CSS)', html.includes('#settingsTabs{position:sticky'));
+    check('V3.36.0 general tab shows one anchor per section, incl. account section', w.eval(`(()=>{const bar=document.getElementById('setAnchors336');if(!bar)return false;const labels=[...bar.querySelectorAll('button')].map(b=>b.textContent);return labels.length>=5&&labels.includes('账户与自动锁定')&&labels.includes('工作台')})()`));
+    check('V3.36.0 settings cards carry scroll-margin for the sticky bar', html.includes('#settings .card{scroll-margin-top:64px}'));
+    check('V3.36.0 shortcuts block listed in the account section of settings', w.eval(`(()=>{const b=document.getElementById('shortcutsBlock336');return !!b&&b.textContent.includes('Ctrl+K')&&b.textContent.includes('Alt+1')})()`));
+
+    // 11) forms empty categories + segment memory
+    w.eval(`showView('forms'); setFormsSeg332('mine')`);
+    check('V3.36.0 empty category in My Forms shows copy/new actions instead of bare text', w.eval(`(()=>{const r=document.querySelector('.f336-emptyrow');return !!r&&r.textContent.includes('暂无表单')&&r.textContent.includes('从系统模板复制')&&r.textContent.includes('新建')})()`));
+    w.eval(`[...document.querySelectorAll('.f336-emptyrow button')].find(b=>b.textContent.includes('从系统模板复制')).click()`);
+    check('V3.36.0 "copy from system templates" switches to the system segment', w.eval(`__formsSeg332`) === 'system');
+    await flush();
+    check('V3.36.0 forms segment persists through persistWorkspace (workspace prefs)', savedState().settings.formsSeg336 === 'system');
+    w.eval(`showView('dashboard'); showView('forms')`);
+    check('V3.36.0 re-entering Forms restores the last-used segment', w.eval(`__formsSeg332`) === 'system');
+    w.eval(`setFormsSeg332('mine')`);
+    w.eval(`[...document.querySelectorAll('.f336-emptyrow button')].filter(b=>b.textContent.trim()==='新建')[0].click()`);
+    check('V3.36.0 empty-category "new" opens the same add flow as the category + button', w.eval(`!!document.querySelector('dialog[open]')`));
+    w.eval(`document.querySelectorAll('dialog[open]').forEach(d=>d.close())`);
+    await flush();
+
+    // 12) emptyState unification
+    w.eval(`db.tasks.forEach(t=>{t.status='已完成'}); renderTasks()`);
+    check('V3.36.0 empty task column uses emptyState with a new-task action', w.eval(`document.getElementById('tasks').innerHTML.includes('empty-state')&&document.getElementById('tasks').innerHTML.includes('暂无任务')`));
+    w.eval(`[...document.querySelectorAll('#tasks .empty-state button')][0].click()`);
+    check('V3.36.0 empty-column action opens the task dialog with that column status preset', !!w.eval(`document.getElementById('taskDialog').open`) && w.eval(`document.getElementById('tStatus').value`) === '待处理');
+    w.eval(`taskDialog.close()`);
+    w.eval(`calDate=new Date(2026,11,1); setCalendarView('week')`);
+    check('V3.36.0 empty week day uses the compact emptyState with a new-event action', w.eval(`weekGrid.innerHTML.includes('empty-state')&&weekGrid.innerHTML.includes('新建日程')`));
+    const wlBak = w.eval(`JSON.stringify(db.waitlist)`); w.eval(`db.waitlist=[]; renderWaitlist()`);
+    check('V3.36.0 empty waitlist uses emptyState with an add action', w.eval(`waitlistBoard.innerHTML.includes('empty-state')&&waitlistBoard.innerHTML.includes('新增候补')`));
+    w.eval(`db.waitlist=JSON.parse(${JSON.stringify(wlBak)}); renderWaitlist()`);
+    const grBak = w.eval(`JSON.stringify(db.groups||[])`); w.eval(`db.groups=[]; renderGroups()`);
+    check('V3.36.0 empty groups list uses emptyState with a new-group action', w.eval(`groupList.innerHTML.includes('empty-state')&&groupList.innerHTML.includes('新建团体')`));
+    w.eval(`db.groups=JSON.parse(${JSON.stringify(grBak)}); renderGroups()`);
+
+    // 14) table consistency pack
+    check('V3.36.0 session topic cell uses the 2-line clamp span', w.eval(`showView('sessions'); document.getElementById('sessionsTable').innerHTML`).includes('topic-clamp336'));
+    check('V3.36.0 topic clamp CSS is the 2-line -webkit-line-clamp rule', html.includes('.topic-clamp336{display:-webkit-box;-webkit-line-clamp:2'));
+    const asBak = w.eval(`JSON.stringify(db.assessments||[])`);
+    w.eval(`db.assessments.push({id:'a336',clientId:'${firstClientId}',date:'2026-12-01',scale:'PHQ-9',total:20,severity:'中重度',flag:true,detail:'',answers:[]}); showView('assessments'); renderAssessments()`);
+    check('V3.36.0 measures render as a table with the notes-table columns', w.eval(`(()=>{const h=document.getElementById('assessmentList').innerHTML;return h.includes('<table')&&h.includes('较上次变化')&&h.includes('总分')&&h.includes('分级')})()`));
+    check('V3.36.0 risk-flag assessment row stays prominent (risk row class + marker + flag text)', w.eval(`(()=>{const h=document.getElementById('assessmentList').innerHTML;return h.includes('assess-risk336')&&h.includes('assess-flag336')&&h.includes('自伤意念条目阳性')})()`));
+    w.eval(`db.assessments=[]; renderAssessments()`);
+    check('V3.36.0 empty measures list uses emptyState with a new-assessment action', w.eval(`document.getElementById('assessmentList').innerHTML.includes('empty-state')&&document.getElementById('assessmentList').innerHTML.includes('新增评估')`));
+    w.eval(`db.assessments=JSON.parse(${JSON.stringify(asBak)}); renderAssessments()`);
+    check('V3.36.0 income primary button sits in the standard right-aligned page-head row', html.includes('<div class="row"><button class="primary" onclick="openFinance()">+ 新建收费记录</button><button class="secondary" onclick="showView(\'statement\')">生成对账单</button></div>'));
+
+    // Shortcuts: "?" dialog, Ctrl+S, Alt+number, typing guard
+    w.eval(`document.getElementById('scHelp336').click()`);
+    check('V3.36.0 "?" button opens the shortcuts reference dialog (bilingual rows)', !!w.eval(`document.getElementById('shortcutsDialog336').open`) && w.eval(`document.getElementById('shortcutsDialog336').textContent`).includes('Ctrl+Shift+L'));
+    w.eval(`shortcutsDialog336.close()`);
+    w.eval(`openEvent('','','2026-12-20')`);
+    let clicks336 = 0;
+    w.eval(`window.__b336=document.querySelector('#eventDialog button.primary'); window.__n336=0; window.__b336.addEventListener('click',()=>{window.__n336++})`);
+    const notPrevented = kd(w.document.body, { key: 's', ctrlKey: true });
+    clicks336 = w.eval(`window.__n336`);
+    check('V3.36.0 Ctrl+S triggers the open dialog primary save and is always preventDefaulted', clicks336 === 1 && notPrevented === false);
+    w.eval(`document.querySelectorAll('dialog[open]').forEach(d=>d.close())`);
+    check('V3.36.0 Ctrl+S with nothing open still never reaches the browser save dialog', kd(w.document.body, { key: 's', ctrlKey: true }) === false);
+    kd(w.document.body, { key: '1', altKey: true });
+    check('V3.36.0 Alt+1 switches to the first visible sidebar view', w.eval(`document.querySelector('.view.active').id`) === w.eval(`visibleNav336()[0].dataset.view`));
+    kd(w.document.body, { key: '2', altKey: true });
+    const viewAfterAlt2 = w.eval(`document.querySelector('.view.active').id`);
+    check('V3.36.0 Alt+2 switches to the second visible sidebar view', viewAfterAlt2 === w.eval(`visibleNav336()[1].dataset.view`));
+    kd(w.document.getElementById('navSearch'), { key: '3', altKey: true });
+    check('V3.36.0 Alt+number does not fire while typing in an input', w.eval(`document.querySelector('.view.active').id`) === viewAfterAlt2);
+    // Ctrl+Shift+L last: it locks the workspace for real
+    kd(w.document.body, { key: 'L', ctrlKey: true, shiftKey: true });
+    await tick(); await tick();
+    check('V3.36.0 Ctrl+Shift+L locks the workspace', w.eval(`document.getElementById('lockScreen').classList.contains('show')`));
+  } catch (e) { console.error('V336 TEST ERROR', e); check('V3.36.0 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
