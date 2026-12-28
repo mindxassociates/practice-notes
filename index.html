@@ -754,6 +754,10 @@
       body.motion-ready .reveal { opacity: 1; transform: none; }
       .window-frame, .feature-card { transform: none !important; }
     }
+  
+    /* Mobile overflow guard: decorative orbits/glows must never widen the page */
+    html, body { overflow-x: clip; }
+    .hero { overflow: clip; }
   </style>
 </head>
 <body>
@@ -1148,6 +1152,18 @@
         });
       }
     })();
+  </script>
+
+  <!-- Charla · Provider Support -->
+  <script type="text/javascript" charset="utf-8">
+    window.addEventListener('load', () => {
+      const widgetElement = document.createElement('charla-widget');
+      widgetElement.setAttribute("p", "0bc0810f-6d57-4922-97a6-b65779aff703");
+      document.body.appendChild(widgetElement);
+      const widgetCode = document.createElement('script');
+      widgetCode.src = 'https://app.getcharla.com/widget/widget.js';
+      document.body.appendChild(widgetCode);
+    });
   </script>
 </body>
 </html>
