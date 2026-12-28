@@ -409,7 +409,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.3</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.42.4</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -8436,7 +8436,7 @@ renderDocs332=renderDocs342;
       for(var i=0;i<live.length;i++){ var el=live[i]; if(el===d.item) continue; var r=el.getBoundingClientRect(); if(y<r.top+r.height/2){ target=el; break; } }
       var before=d.item.previousElementSibling, after=d.item.nextElementSibling;
       if(target){ if(target!==after) d.container.insertBefore(d.item,target); }
-      else { d.container.appendChild(d.item); }
+      else if(d.item!==d.container.lastElementChild) { d.container.appendChild(d.item); } /* V3.42.4: already-last item must not be re-appended \u2014 the remove+insert between pointerdown and click drops the click entirely, which is why the last shortcut row never opened */
       var newBefore=d.item.previousElementSibling, newAfter=d.item.nextElementSibling;
       if(before!==newBefore||after!==newAfter) commitDrag342(d);
     }catch(e){}
@@ -8757,5 +8757,57 @@ function buildChartRail3422(cid){
 #scAddBtn332[data-tip]::after{left:auto;right:-2px;transform:translateY(3px)}
 #scAddBtn332[data-tip]:hover::after,#scAddBtn332[data-tip]:focus-visible::after{transform:translateY(0)}
 </style>
+
+<style id="v3424css">
+/* V3.42.4: 快捷入口钉在侧栏底部固定区（移出滚动区），列表限高自带滚动，行永远完整可点 */
+#scPin3424{flex:none;border-top:1px solid rgba(255,255,255,.14);padding-bottom:2px}
+#scPin3424 #scList332{max-height:204px;overflow-y:auto;overflow-x:hidden}
+</style>
+<script>
+/* V3.42.4: (1) 快捷入口移出侧边栏滚动区——滚动区底边会裁掉行的点击层，行看着完整却点不动
+   （实机+真实浏览器量测坐实：行中心落到滚动区底边之下时 pointerdown 根本到不了按钮）；
+   钉到「程序开发」之上的固定区后行永远完整可点。(2) 快捷方式点击给反馈：打开弹提示、
+   失败显形、没填网址改为打开编辑框补填，不再无声返回。(3) 左下角 Mind X社区 链接改指产品页。 */
+(function(){
+  function L3424(zh,en){ try{ return (typeof i18nState!=='undefined'&&i18nState&&i18nState.lang==='en')?en:zh; }catch(e){ return zh; } }
+  function elx3424(id){ return document.getElementById(id); }
+  function pinShortcuts3424(){
+    var nav=document.querySelector('nav'); if(!nav) return;
+    var g=elx3424('scGroup332'), list=elx3424('scList332'); if(!g||!list) return;
+    var pin=elx3424('scPin3424');
+    if(!pin){
+      pin=document.createElement('div'); pin.id='scPin3424';
+      var dev=nav.querySelector('.nav-developer');
+      if(dev&&dev.parentElement===nav) nav.insertBefore(pin,dev); else nav.appendChild(pin);
+    }
+    if(list.parentElement!==pin){ pin.appendChild(g); pin.appendChild(list); }
+  }
+  var __renderSc332=window.renderShortcuts332;
+  if(typeof __renderSc332==='function'){
+    window.renderShortcuts332=function(){ var r=__renderSc332.apply(this,arguments); try{ pinShortcuts3424(); }catch(e){} return r; };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ try{ pinShortcuts3424(); }catch(e){} });
+  else try{ pinShortcuts3424(); }catch(e){}
+  var __openSc332=window.openShortcut332;
+  if(typeof __openSc332==='function'){
+    window.openShortcut332=function(id){
+      var s=null; try{ s=(scList332()||[]).find(function(x){ return x.id===id; }); }catch(e){}
+      if(s&&!String(s.url||'').trim()){
+        try{ toast(L3424('这个快捷方式还没有填写网址，已为你打开编辑。','This shortcut has no URL yet \u2014 opening the editor.'),'warn'); }catch(e){}
+        try{ openShortcutDialog332(id); }catch(e){}
+        return;
+      }
+      if(!(window.desktopDB&&desktopDB.openExternal)){
+        try{ toast(L3424('当前环境无法打开浏览器。','No browser bridge is available here.'),'warn'); }catch(e){}
+        return;
+      }
+      try{ __openSc332.apply(this,arguments); }
+      catch(e){ try{ toast(L3424('打开失败：','Could not open: ')+(e&&e.message?e.message:e),'warn'); }catch(_){} return; }
+      if(s){ try{ toast(L3424('已在浏览器打开：'+s.name,'Opened in your browser: '+s.name)); }catch(e){} }
+    };
+  }
+  window.openMindX=function(){ if(window.desktopDB&&desktopDB.openExternal) desktopDB.openExternal('https://app.mindx.us/practice-notes/'); };
+})();
+</script>
 </body>
 </html>

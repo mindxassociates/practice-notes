@@ -1576,12 +1576,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.3');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.4');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.3');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.4');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -3263,6 +3263,21 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
      // V3.42.3: right-edge sidebar buttons right-align their data-tip bubbles (the nav left:-2px default clipped the ? tip at the sidebar edge)
      check('V3.42.3 help-button tip right-aligned inside the sidebar', (w.document.getElementById('v3423css')||{textContent:''}).textContent.includes('#scHelp336[data-tip]::after{left:auto;right:-2px'));
      check('V3.42.3 add-shortcut tip right-aligned inside the sidebar', (w.document.getElementById('v3423css')||{textContent:''}).textContent.includes('#scAddBtn332[data-tip]::after{left:auto;right:-2px'));
+    // V3.42.4: shortcuts pinned outside the nav scroll region + click feedback + product-page link
+    check('V3.42.4 shortcuts block is pinned outside the scroll region', w.eval(`(function(){var l=document.getElementById('scList332');var p=document.getElementById('scPin3424');return !!l&&!!p&&l.parentElement===p&&!p.closest('.nav-scroll3341')&&p.parentElement===document.querySelector('nav')})()`));
+    check('V3.42.4 pin stylesheet caps the list height', (w.document.getElementById('v3424css')||{textContent:''}).textContent.includes('#scPin3424 #scList332{max-height:204px'));
+    check('V3.42.4 developer link points to the product page', w.eval(`openMindX.toString().includes('app.mindx.us/practice-notes')`));
+    check('V3.42.4 drag release no longer re-appends an already-last item', w.eval(`document.documentElement.innerHTML.includes('d.item!==d.container.lastElementChild')`));
+    w.eval(`window.__ext3424=[]; window.__origExt3424=desktopDB.openExternal; desktopDB.openExternal=function(u){window.__ext3424.push(u); return Promise.resolve(true)}`);
+    w.eval(`openShortcutDialog332('');document.getElementById('scName332').value='末行3424';document.getElementById('scUrl332').value='https://last.example.com';scSave332()`);
+    w.eval(`(function(){var bs=document.querySelectorAll('#scList332 .sc-open332');bs[bs.length-1].click()})()`);
+    check('V3.42.4 clicking the last shortcut row opens its URL', w.eval(`window.__ext3424.includes('https://last.example.com')`));
+    w.eval(`desktopDB.openExternal=window.__origExt3424; db.settings.shortcuts332=db.settings.shortcuts332.filter(function(x){return x.name!=='末行3424'}); renderShortcuts332()`);
+    w.eval(`db.settings.shortcuts332.push({id:'sc-empty-3424',name:'空网址3424',url:'',icon:'link'});renderShortcuts332()`);
+    w.eval(`openShortcut332('sc-empty-3424')`);
+    check('V3.42.4 empty-url shortcut opens its editor dialog', w.eval(`!!document.querySelector('dialog[open]') && document.getElementById('scName332').value==='空网址3424'`));
+    w.eval(`var d3424=document.querySelector('dialog[open]'); if(d3424) d3424.close()`);
+    w.eval(`db.settings.shortcuts332=db.settings.shortcuts332.filter(function(x){return x.id!=='sc-empty-3424'});renderShortcuts332()`);
 
     // Forms: upload element type + preview
     check('V3.42 file-upload is the 15th element type', w.eval(`FE_TYPES_332.some(t=>t[0]==='upload')`) && w.eval(`FE_TYPES_332.length`) >= 15);
