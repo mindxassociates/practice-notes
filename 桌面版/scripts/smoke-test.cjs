@@ -1575,12 +1575,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.40.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.40.1');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.40.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.40.1');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2816,6 +2816,15 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`(()=>{const f=db.forms.find(x=>x.name==='社交媒体政策同意书');window.__keep340={rt:f.richText,rz:f.richTextZh};f.richText='USER EDITED BODY';f.richTextZh=null;window.__formHealed340=false;healForms340()})()`);
     check('V3.40.0 heal skips a user-modified builtin and reports it', w.eval(`(window.__formHealSkipped340||[]).includes('社交媒体政策同意书')`) && w.eval(`db.forms.find(x=>x.name==='社交媒体政策同意书').richTextZh`) == null);
     w.eval(`(()=>{const f=db.forms.find(x=>x.name==='社交媒体政策同意书');f.richText=window.__keep340.rt;f.richTextZh=window.__keep340.rz;save()})()`);
+    // V3.40.1: coaching agreement de-branded in both languages; heal recognizes the old branded shapes
+    check('V3.40.1 no builtin template body contains the vendor brand in either language', w.eval(`(()=>{const bad=[];const scan=(n,t)=>{if(t&&/mind x/i.test(t))bad.push(n)};(V317_FORMS||[]).forEach(d=>scan(d.name,d.richText));Object.keys(FORM_RICH_ZH340).forEach(n=>scan(n,FORM_RICH_ZH340[n]));if(typeof V317_CONSENT!=='undefined')scan(V317_CONSENT.name,V317_CONSENT.richText);if(typeof SAFETY_PLAN_322!=='undefined')scan('安全计划',SAFETY_PLAN_322);(db.forms||[]).filter(f=>typeof formIsBuiltin332==='function'&&formIsBuiltin332(f)).forEach(f=>{scan(f.name,f.richText);scan(f.name,f.richTextZh);scan(f.name,f.richTextEn)});return bad.length===0})()`));
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');window.__keep341={rt:f.richText,rz:f.richTextZh};const sd=(V317_FORMS||[]).find(d=>d.name==='生活教练服务协议');f.richText=sd.richText.replace('COACHING AT THIS PRACTICE','COACHING AT MIND X ASSOCIATES');f.richTextZh=null;window.__formHealed340=false;healForms340()})()`);
+    check('V3.40.1 heal de-brands a pristine old branded stacked seed', w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');return f.richText.includes('COACHING AT THIS PRACTICE')&&!/mind x/i.test(f.richText)&&!!f.richTextZh&&f.richTextZh.includes('在本机构接受教练服务')&&!/mind x/i.test(f.richTextZh)})()`));
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');f.richText=f.richText.replace('COACHING AT THIS PRACTICE','COACHING AT MIND X ASSOCIATES');f.richTextZh=f.richTextZh.replace('在本机构接受教练服务','在 MIND X ASSOCIATES 接受教练服务');window.__formHealed340=false;healForms340()})()`);
+    check('V3.40.1 heal de-brands the V3.40 split branded state', w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');return f.richText.includes('COACHING AT THIS PRACTICE')&&!/mind x/i.test(f.richText)&&f.richTextZh.includes('在本机构接受教练服务')&&!/mind x/i.test(f.richTextZh)})()`));
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');f.richText=f.richText+'<p>USER EDIT 341</p>';f.richTextZh=null;window.__formHealed340=false;healForms340()})()`);
+    check('V3.40.1 heal skips a user-modified coaching body and reports it', w.eval(`(window.__formHealSkipped340||[]).includes('生活教练服务协议')`) && w.eval(`db.forms.find(x=>x.name==='生活教练服务协议').richTextZh`) == null && w.eval(`db.forms.find(x=>x.name==='生活教练服务协议').richText.includes('USER EDIT 341')`));
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='生活教练服务协议');f.richText=window.__keep341.rt;f.richTextZh=window.__keep341.rz;save()})()`);
     // field labels healed for field-based builtins
     check('V3.40.0 intake questionnaire fields gained English labels', w.eval(`(db.forms.find(x=>x.name==='接待访谈问卷').fields[0].labelEn||'').startsWith('Presenting problem')`));
     check('V3.40.0 registration form gender options gained English labels', JSON.stringify(w.eval(`db.forms.find(x=>x.name==='来访者登记表').fields[1].optionsEn`)) === JSON.stringify(['Male', 'Female', 'Other']));
