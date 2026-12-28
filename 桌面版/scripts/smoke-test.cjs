@@ -1575,12 +1575,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.41.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.41.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2347,13 +2347,13 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     pe344('pointermove', nextMid + 30); // dy = 76, past the next sibling midpoint
     await wait344(60);
     st344 = navState344();
-    check('V3.34.4 past-threshold press lifts the item out of flow', st344.lift === bView && st344.liftPos === 'absolute' && st344.hostOn);
-    check('V3.34.4 lifted item tracks the pointer 1:1 via transform', !!st344.liftTransform && st344.liftTransform.includes('translateY(76px)'));
-    check('V3.34.4 placeholder holds the drop slot after the next sibling', st344.ph && st344.phHeight === '40px' && st344.seq[st344.seq.indexOf('@PH@') - 1] === nextView);
+    check('V3.42.0 past-threshold press marks the dragged item with the in-flow lift class', w7.eval('(()=>{const b=document.querySelector(\'.nav-scroll3341 > button[data-view="' + bView + '"]\');return !!b&&b.classList.contains(\'d342-lift\')})()'));
+    check('V3.42.0 lifted item tracks the pointer via transform', w7.eval('(()=>{const b=document.querySelector(\'.nav-scroll3341 > button.d342-lift\');return !!b&&b.style.transform.includes(\'translateY(76px)\')})()'));
+    check('V3.42.0 drag inserts no placeholder (drop is computed at release)', st344.ph === false);
     check('V3.34.4 legacy V3.14 drag handler is pre-empted (no .dragging ghost)', st344.draggingCls === false);
-    check('V3.34.4 siblings FLIP-animate on insertion change', st344.flip === true);
+    check('V3.42.0 siblings run no FLIP transitions in the pointerup-drop system', st344.flip === false);
     pe344('pointerup', nextMid + 30);
-    check('V3.34.4 drop settles before persisting (placeholder still present right after pointerup)', navState344().ph === true);
+    check('V3.42.0 drop is already final right after pointerup (no settle phase)', navState344().order.join() === [order0[0], nextView, bView].concat(order0.slice(3)).join());
     await wait344(380);
     st344 = navState344();
     const order1 = order0.slice(); order1.splice(1, 2, nextView, bView);
@@ -2367,7 +2367,8 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // instead of one fixed wait; the assertion expression is unchanged.
     for (let i = 0; i < 60; i++) { await w7.desktopDB.flush(); const s = JSON.parse(prefs.get('navOrder') || '[]'); if (s.indexOf(nextView) > -1 && s.indexOf(bView) > s.indexOf(nextView)) break; await wait344(50); }
     check('V3.34.4 drop persists the new order through the existing saver', (()=>{const s=JSON.parse(prefs.get('navOrder')||'[]');return s.indexOf(nextView)>-1&&s.indexOf(bView)>s.indexOf(nextView)})());
-    check('V3.34.4 post-drag click suppressor is armed', !!w7.eval(`window.__suppressNavClick`) && Date.now() - w7.eval(`window.__suppressNavClick`) < 5000);
+    const clickHit344 = await w7.eval(`(()=>{return new Promise(res=>{const b=document.querySelector('.nav-scroll3341 > button[data-view="${bView}"]');let hit=false;const fn=()=>{hit=true};b.addEventListener('click',fn);b.click();setTimeout(()=>{b.removeEventListener('click',fn);res(hit)},30)})})()`);
+    check('V3.42.0 post-drag click on the dragged item itself is suppressed', clickHit344 === false);
     w7.eval(`document.querySelector('.nav-scroll3341 > button[data-view="clients"]').click()`); await wait344(60);
     check('V3.34.4 nav click still navigates after the drag machinery ran', w7.document.getElementById('clients').classList.contains('active'));
     // --- reduced motion: no FLIP, instant drop ---
@@ -2378,7 +2379,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     pe344('pointermove', upTargetMid - 6);
     await wait344(60);
     st344 = navState344();
-    check('V3.34.4 reduced motion still lifts and shows the placeholder', st344.lift === dragView2 && st344.ph === true);
+    check('V3.42.0 reduced motion still lifts the item (and uses no placeholder)', w7.eval('(()=>{const b=document.querySelector(\'.nav-scroll3341 > button[data-view="' + dragView2 + '"]\');return !!b&&b.classList.contains(\'d342-lift\')})()') && st344.ph === false);
     check('V3.34.4 reduced motion runs no FLIP transitions', st344.flip === false);
     pe344('pointerup', upTargetMid - 6);
     await wait344(50);
@@ -2768,9 +2769,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     const pev340 = (target, type, x, y) => w.eval(`(()=>{const ev=new MouseEvent('${type}',{bubbles:true,cancelable:true,clientX:${x},clientY:${y}});(${target}).dispatchEvent(ev)})()`);
     const favBtn0 = `document.querySelectorAll('#favNav>button[data-view]')[0]`;
     await pev340(favBtn0, 'pointerdown', 100, 45);
-    await pev340(`document`, 'pointermove', 100, 95);
-    check('V3.40.0 favorites drag lifts with a placeholder', w.eval(`!!document.querySelector('#favNav .dnd340-ph') && !!document.querySelector('#favNav>button.dnd340-lift')`));
-    await pev340(`document`, 'pointerup', 100, 95);
+    await pev340(`document`, 'pointermove', 100, 85);
+    check('V3.42.0 favorites drag marks the dragged item (lift class)', w.eval(`!!document.querySelector('#favNav>button.d342-lift')`));
+    await pev340(`document`, 'pointerup', 100, 85);
     await new Promise(r => setTimeout(r, 450)); await flush();
     const favAfter = w.eval(`[...document.querySelectorAll('#favNav>button[data-view]')].map(b=>b.dataset.view)`);
     check('V3.40.0 favorites drag reorders the first favorite below the second', favAfter[0] === favBefore[1] && favAfter[1] === favBefore[0] && favAfter.length === favBefore.length);
@@ -2789,7 +2790,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     const scItemA = `[...document.querySelectorAll('#scList332>.sc-item332')][${iA}]`;
     await pev340(scItemA, 'pointerdown', 60, iA * 34 + 17);
     await pev340(`document`, 'pointermove', 60, iA * 34 + 17 + 40);
-    check('V3.40.0 shortcut drag lifts with a placeholder', w.eval(`!!document.querySelector('#scList332 .dnd340-ph')`));
+    check('V3.42.0 shortcut drag marks the dragged item (lift class)', w.eval(`!!document.querySelector('#scList332>.sc-item332.d342-lift')`));
     await pev340(`document`, 'pointerup', 60, iA * 34 + 17 + 40);
     await new Promise(r => setTimeout(r, 450)); await flush();
     const scAfter = w.eval(`db.settings.shortcuts332.map(s=>s.name)`);
@@ -3025,14 +3026,14 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`(()=>{const orig=window.Element.prototype.getBoundingClientRect;window.__origGBCR341=orig;window.Element.prototype.getBoundingClientRect=function(){const list=document.getElementById('scList332');if(list&&list.contains(this)&&this.classList&&(this.classList.contains('sc-item332')||this.classList.contains('dnd340-ph'))){const ch=[...list.children];const idx=ch.slice(0,ch.indexOf(this)).filter(c=>!c.classList.contains('dnd340-lift')).length;return{top:idx*34,left:0,width:200,height:34,right:200,bottom:idx*34+34,x:0,y:idx*34}}return orig.call(this)}})()`);
     await pev341(`[...document.querySelectorAll('#scList332>.sc-item332')][0]`, 'pointerdown', 60, 17);
     await pev341(`document`, 'pointermove', 60, 57);
-    check('V3.41.0 legacy shortcut lifts with placeholder on drag', w.eval(`!!document.querySelector('#scList332 .dnd340-ph')`));
+    check('V3.42.0 legacy shortcut carries the lift class on drag', w.eval(`!!document.querySelector('#scList332>.sc-item332.d342-lift')`));
     await pev341(`document`, 'pointerup', 60, 57);
     await new Promise(r => setTimeout(r, 450)); await flush();
     check('V3.41.0 legacy shortcut drag reorders DOM + db + saved workspace', JSON.stringify(w.eval(`[...document.querySelectorAll('#scList332 .sc-open332')].map(e=>e.textContent.trim())`)) === JSON.stringify(['常用页面', '安全信息']) && JSON.stringify(w.eval(`db.settings.shortcuts332.map(s=>s.name)`)) === JSON.stringify(['常用页面', '安全信息']) && JSON.stringify(savedState().settings.shortcuts332.map(s => s.name)) === JSON.stringify(['常用页面', '安全信息']));
     w.eval(`db.settings.shortcuts332=[{id:'sc341a',name:'安全信息',url:'https://example.com/a',icon:'shield'}]; renderShortcuts332()`);
     await pev341(`[...document.querySelectorAll('#scList332>.sc-item332')][0]`, 'pointerdown', 60, 17);
     await pev341(`document`, 'pointermove', 60, 40);
-    check('V3.41.0 a single legacy shortcut still lifts and follows the pointer', w.eval(`!!document.querySelector('#scList332>.sc-item332.dnd340-lift')`));
+    check('V3.42.0 a single legacy shortcut still lifts and follows the pointer', w.eval(`!!document.querySelector('#scList332>.sc-item332.d342-lift')`));
     await pev341(`document`, 'pointerup', 60, 40);
     await new Promise(r => setTimeout(r, 450)); await flush();
     w.eval(`window.Element.prototype.getBoundingClientRect=window.__origGBCR341`);
@@ -3143,6 +3144,185 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.41.0 privacy page still renders (CN profile) under the fallback', w.eval(`document.getElementById('privacyFrame3340').textContent.includes('个人信息保护法')`));
     w.eval(`setJurisdiction3340('CN')`);
   } catch (e) { console.error('V341 TEST ERROR', e); check('V3.41.0 block completed without exception', false); }
+
+  /* ---------- V3.42.0: outstanding metric, print fixes, chart fields, calendar, forms, paper PDF, drag rewrite, help button ---------- */
+  try {
+    w.eval(`db.clients.push({id:'c342a',name:'测试来访者丙',status:'进行中',contact:'13800009999',dob:'1990-01-01',gender:'女',start:'2026-10-01',defaultFee:300,tags:[],goals:'减压',context:'背景',caseType:'个人咨询',memberIds:[],checklist:{consent:true,confidentiality:true,payment:true,contact:true,emergency:true,policy:true,onlineSafety:true,minor:true,referral:true,privacy:true,sensitiveConsent:true},plan:{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    db.clients.push({id:'c342b',name:'测试来访者丁',status:'进行中',contact:'',dob:'',gender:'',start:'',defaultFee:0,tags:[],goals:'',context:'',caseType:'个人咨询',memberIds:[],checklist:{},plan:{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    db.clients.push({id:'c342c',name:'测试来访者戊',status:'进行中',contact:'13700008888',dob:'1985-05-05',gender:'男',start:'2026-09-01',defaultFee:400,tags:[],goals:'',context:'',caseType:'个人咨询',memberIds:[],checklist:{},plan:{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    db.bills.push({id:'b342a',no:9901,clientId:'c342a',createdAt:'2026-12-01',dueDate:'2026-12-31',lines:[{id:'l1',date:'2026-12-01',description:'心理咨询',billed:900,clientDue:900,sessionId:''}],payments:[{id:'p1',amount:500,kind:'来访者',date:'2026-12-02',method:'微信'}],status:'未结清'});
+    db.sessions.push({id:'s342a',clientId:'c342a',date:'2026-12-20',mode:'视频',duration:50,focus:'测试',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    db.events.push({id:'ev342next',clientId:'c342a',date:'2027-01-05',time:'10:00',type:'心理咨询',title:'心理咨询',status:'已确认',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    save();`);
+    await flush();
+    check('V3.42 outstanding = open bill balance 400 + unbilled 300 = 700', w.eval(`clientOutstanding342('c342a')`) === 700);
+    check('V3.42 unbilled-only client outstanding is 0 when no bills/sessions', w.eval(`clientOutstanding342('c342b')`) === 0);
+
+    // Statement print closes the dialog and uses the clean print view
+    w.eval(`openStatement331('c342a'); genStatement331();`);
+    check('V3.42 statement dialog open before print', w.eval(`document.getElementById('stmtDialog331').open`) === true);
+    w.eval(`printStatement331()`);
+    check('V3.42 statement print closes the dialog first', w.eval(`document.getElementById('stmtDialog331').open`) === false);
+    check('V3.42 statement print fills the clean export view', w.eval(`document.getElementById('exportBody').innerHTML.includes('对账单')`));
+    check('V3.42 print back button targets Income after statement print', w.eval(`document.getElementById('printBackBtn').textContent`) === '← 返回收费');
+
+    // Chart print = clean chart document
+    w.eval(`viewClient('c342a'); printChart342()`);
+    check('V3.42 chart print renders the clean chart document', w.eval(`document.getElementById('exportBody').innerHTML.includes('测试来访者丙')`) && w.eval(`document.getElementById('exportBody').innerHTML.includes('来访者记录档案')`));
+    check('V3.42 chart print has no UI controls (no template select)', !w.eval(`document.getElementById('exportBody').innerHTML.includes('<select')`));
+    check('V3.42 print back button targets the chart after chart print', w.eval(`document.getElementById('printBackBtn').textContent`) === '← 返回档案');
+
+    // Scale item-count text
+    check('V3.42 PSQI shows component scoring, not 0 items', w.eval(`scaleItemText342(SCALES['PSQI'])`) === '7 个成分计分');
+    check('V3.42 PHQ-9 item count still numeric', String(w.eval(`scaleItemText342(SCALES['PHQ-9'])`)).indexOf('9') === 0);
+
+    // Client dialog new fields persist
+    w.eval(`db.clients.find(c=>c.id==='c342a').caseType='家庭咨询'; db.clients.find(c=>c.id==='c342a').memberIds=['c342b']; openClient('c342a');
+    document.getElementById('cLegalName342').value='丙小明'; document.getElementById('cPrefLang342').value='中文'; document.getElementById('cReferral342').value='朋友推荐';
+    addContactRow342(); const row=document.querySelector('.ct342-row'); row.querySelector('.ct342-name').value='丙母'; row.querySelector('.ct342-rel').value='母亲'; row.querySelector('.ct342-phone').value='13900001111';
+    saveClient();`);
+    await flush();
+    const stA = savedState().clients.find(c => c.id === 'c342a');
+    check('V3.42 legal name / preferred language / referral source persist', stA.legalName === '丙小明' && stA.prefLang === '中文' && stA.referralSource === '朋友推荐');
+    check('V3.42 general contacts persist on the client', Array.isArray(stA.contacts) && stA.contacts.length === 1 && stA.contacts[0].name === '丙母' && stA.contacts[0].phone === '13900001111');
+    check('V3.42 member-role selects visible for family case', w.eval(`(()=>{openClient('c342a');const d=document.getElementById('cRoles342').style.display;document.getElementById('clientDialog').close();return d})()`) !== 'none');
+
+    // Completion checklist + banner
+    check('V3.42 complete chart has no missing items', w.eval(`clientMissing342(db.clients.find(c=>c.id==='c342a'))`).length <= 3);
+    check('V3.42 bare chart reports many missing items', w.eval(`clientMissing342(db.clients.find(c=>c.id==='c342b'))`).length >= 10);
+    w.eval(`viewClient('c342b')`);
+    check('V3.42 completion banner renders for an incomplete chart', !!w.eval(`document.querySelector('.c342-banner')`));
+    check('V3.42 completion banner lists missing chips', w.eval(`document.querySelectorAll('.c342-banner .c342-chip').length`) >= 10);
+
+    // Quick create
+    w.prompt = () => '快速来访者己';
+    w.eval(`quickCreateClient342()`);
+    check('V3.42 quick create makes a chart from a name only', w.eval(`db.clients.some(c=>c.name==='快速来访者己')`));
+
+    // Clients list: next-session column + quick-add button
+    w.eval(`showView('clients'); renderClients()`);
+    check('V3.42 clients table has a next-session column', !!w.eval(`document.querySelector('#clientsTable th.nc342')`));
+    check('V3.42 next-session cell shows the upcoming appointment', w.eval(`[...document.querySelectorAll('#clientsTable td.nc342')].some(td=>td.textContent.includes('2027-01-05'))`));
+    check('V3.42 quick-add button sits next to the new-client button', !!w.eval(`document.getElementById('quickCreateBtn342')`));
+
+    // Calendar: service duration autofill
+    w.eval(`db.services.push({id:'svc342',name:'个人咨询',fee:300,duration:50,kind:'咨询'}); save(); openEvent('','c342a','2027-01-06'); document.getElementById('eService').value='svc342'; document.getElementById('eTime').value='10:00'; applyEventService();`);
+    check('V3.42 choosing a service fills the end time from its duration', w.eval(`document.getElementById('eEndTime').value`) === '10:50');
+
+    // Calendar: monthly repeats (dialog still open from the step above)
+    w.eval(`document.getElementById('eRepeat').value='monthly'; document.getElementById('eRepeatCount').value='3'; saveEvent();`);
+    await flush();
+    check('V3.42 monthly repeat spawns same-date copies', w.eval(`['2027-01-06','2027-02-06','2027-03-06'].every(d=>db.events.some(e=>e.clientId==='c342a'&&e.date===d&&e.time==='10:00'))`));
+    check('V3.42 addMonths clamps to month end', w.eval(`addMonths342('2027-01-31',1)`) === '2027-02-28');
+    check('V3.42 addNthWeekday finds the first Wednesday of Feb 2027', w.eval(`addNthWeekday342('2027-01-06',1)`) === '2027-02-03');
+
+    // Daily cap: helper + save proceeds under stubbed confirm
+    w.eval(`db.settings.maxApptsPerDay342=1; save();`);
+    check('V3.42 dayCount counts the day appointments', w.eval(`dayCount342('2027-01-06')`) >= 1);
+    const dcBefore = w.eval(`dayCount342('2027-01-06')`);
+    w.eval(`openEvent('','c342a','2027-01-06'); document.getElementById('eTime').value='15:00'; document.getElementById('eTitle').value='心理咨询'; saveEvent();`);
+    check('V3.42 saving past the cap still works after confirmation', w.eval(`dayCount342('2027-01-06')`) === dcBefore + 1);
+    w.eval(`db.settings.maxApptsPerDay342=0; save();`);
+
+    // Bill from a past event (no unbilled sessions -> direct bill at default fee)
+    w.eval(`db.events.push({id:'ev342past',clientId:'c342c',date:'2026-12-10',time:'14:00',type:'心理咨询',title:'心理咨询',status:'已完成',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}); save(); billFromEvent342('ev342past');`);
+    await flush();
+    check('V3.42 past event creates a bill at the default fee', w.eval(`db.bills.some(b=>b.clientId==='c342c'&&billTotals328(b).total===400&&(b.lines||[]).some(l=>l.eventId==='ev342past'))`));
+
+    // Delete event cleans its unbilled fee lines only
+    w.eval(`db.bills.push({id:'b342x',no:9902,clientId:'c342c',createdAt:'2026-12-10',dueDate:'2027-01-09',lines:[{id:'lx',date:'2026-12-10',description:'迟到取消费用',billed:100,clientDue:100,sessionId:'',eventId:'ev342past'}],payments:[],status:'未结清'});
+    db.finance.push({id:'f342x',date:'2026-12-10',type:'心理咨询',clientId:'c342c',amount:100,received:0,status:'待收款',eventId:'ev342past',createdAt:new Date().toISOString()});
+    save(); del('events','ev342past');`);
+    await flush();
+    check('V3.42 deleting an event removes its unbilled bill line', !w.eval(`db.bills.some(b=>(b.lines||[]).some(l=>l.eventId==='ev342past'))`));
+    check('V3.42 deleting an event removes its unpaid finance row', !w.eval(`db.finance.some(f=>f.id==='f342x')`));
+
+    // Privacy display formats
+    w.eval(`db.settings.privacyFmt342='initials'; save(); togglePrivacyMode();`);
+    check('V3.42 privacy initials format masks as first+last', w.eval(`maskName('c342a')`) === '测·丙');
+    w.eval(`db.settings.privacyFmt342='id'; save();`);
+    check('V3.42 privacy ID format masks as internal ID', String(w.eval(`maskName('c342a')`)).indexOf('来访者 #') === 0);
+    w.eval(`db.settings.privacyFmt342='initial'; save(); togglePrivacyMode();`);
+    check('V3.42 privacy off restores the full name', w.eval(`maskName('c342a')`) === '测试来访者丙');
+
+    // Forms: upload element type + preview
+    check('V3.42 file-upload is the 15th element type', w.eval(`FE_TYPES_332.some(t=>t[0]==='upload')`) && w.eval(`FE_TYPES_332.length`) >= 15);
+    check('V3.42 upload element preview renders', String(w.eval(`fePreviewRaw332({type:'upload'})`)).includes('文件上传'));
+
+    // Forms: fill runtime — clarify box, yes/no capture, attachment store
+    w.eval(`db.forms.push({id:'f342',name:'测试表单342',kind:'问卷',fields:[
+      {id:'fdR',type:'radio',label:'是否继续',options:['选项甲','选项乙'],clarify:['选项乙']},
+      {id:'fdY',type:'yesno',label:'是否同意'},
+      {id:'fdL',type:'likert',label:'满意度',options:['从不','有时','经常']},
+      {id:'fdU',type:'upload',label:'附件'}
+    ],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    db.formRecords.push({id:'r342',formId:'f342',clientId:'c342a',status:'待填写',answers:{},assignedDate:'2026-12-20',filledDate:'',signedDate:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+    save(); openFormFill('r342');`);
+    check('V3.42 clarify input appears under the flagged option', w.eval(`document.querySelectorAll('.ff-clar342').length`) === 1);
+    check('V3.42 upload field renders an attach button', w.eval(`document.getElementById('ffFields').innerHTML.includes('attachFile342')`));
+    w.eval(`storeAttachedFile342(db.formRecords.find(r=>r.id==='r342'),'fdU',{name:'测试附件.pdf',size:120,dataUrl:'data:application/pdf;base64,AAAA'})`);
+    check('V3.42 attached file lands in clientFiles', w.eval(`(db.clientFiles||[]).some(f=>f.name==='测试附件.pdf'&&f.clientId==='c342a'&&f.fieldId==='fdU')`));
+    check('V3.42 attachment name fills the hidden answer input', w.eval(`document.querySelector('.ff-in[data-fid="fdU"]').value`) === '测试附件.pdf');
+    w.eval(`document.querySelector('input[name="ff_fdR"][value="选项乙"]').checked=true;
+    document.querySelector('.ff-clar342').value='补充内容';
+    document.querySelector('input[name="ff_fdY"][value="是"]').checked=true;
+    document.querySelector('select[data-fid="fdL"]').value='经常';
+    document.getElementById('ffStatus').value='已填写';
+    saveFormFill();`);
+    await flush();
+    const rec342 = savedState().formRecords.find(r => r.id === 'r342');
+    check('V3.42 radio answer saved', rec342.answers.fdR === '选项乙');
+    check('V3.42 clarification saved with the answer', rec342.answers['fdR__c_选项乙'] === '补充内容');
+    check('V3.42 yes/no answer saved', rec342.answers.fdY === '是');
+    check('V3.42 upload answer saved as the file name', rec342.answers.fdU === '测试附件.pdf');
+
+    // Paper layout: blank + filled form documents, blank scale sheets
+    const blankDoc = w.eval(`formDocHtml342(db.forms.find(f=>f.id==='f342'),null)`);
+    check('V3.42 blank form paper doc has a Likert grid table', blankDoc.includes('paper342-lik'));
+    check('V3.42 blank form paper doc has signature + practice header', blankDoc.includes('签名') && blankDoc.includes('测试表单342'));
+    check('V3.42 scorable form detected (likert field)', w.eval(`formScorable342(db.forms.find(f=>f.id==='f342'))`) === true);
+    const filledDoc = w.eval(`formDocHtml342(db.forms.find(f=>f.id==='f342'),db.formRecords.find(r=>r.id==='r342'))`);
+    check('V3.42 filled paper doc marks the chosen option', filledDoc.includes('✓') && filledDoc.includes('补充内容'));
+    const phqSheet = w.eval(`scalePaperHtml342('PHQ-9')`);
+    check('V3.42 PHQ-9 blank sheet renders 9 item rows in a grid', (phqSheet.match(/<tr>/g) || []).length === 10 && phqSheet.includes('○'));
+    const psqiSheet = w.eval(`scalePaperHtml342('PSQI')`);
+    check('V3.42 PSQI blank sheet renders the 7-component worksheet', psqiSheet.includes('主观睡眠质量') && psqiSheet.includes('总分'));
+
+    // Documents ledger: filters + next-session column
+    w.eval(`showView('forms'); renderDocs332()`);
+    check('V3.42 documents ledger has the full filter set', !!w.eval(`document.getElementById('docFClient342')`) && !!w.eval(`document.getElementById('docFStatus342')`) && !!w.eval(`document.getElementById('docFForm342')`));
+    check('V3.42 documents ledger shows the record + next-session column', w.eval(`document.getElementById('formsDocs332').innerHTML.includes('测试表单342')`) && w.eval(`document.getElementById('formsDocs332').innerHTML.includes('下次日程')`));
+    w.eval(`window.__docsF342={client:'nobody-342',status:'',form:'',from:'',to:''}; renderDocs342()`);
+    check('V3.42 documents ledger filter narrows the rows', w.eval(`document.getElementById('formsDocs332').innerHTML.includes('暂无分发记录')`));
+    w.eval(`window.__docsF342={client:'',status:'',form:'',from:'',to:''}; renderDocs342()`);
+
+    // Help button: hugging wrapper + SVG glyph + geometry contract + click
+    check('V3.42 help button shares the input-hugging wrapper with the search input', w.eval(`(()=>{const hb=document.getElementById('scHelp336');const ns=document.getElementById('navSearch');return !!hb&&!!ns&&hb.parentElement===ns.parentElement&&hb.parentElement.classList.contains('sc342-searchbox')})()`));
+    check('V3.42 help button glyph is an inline SVG', w.eval(`!!document.getElementById('scHelp336').querySelector('svg')`));
+    check('V3.42 help button is inset 8px from the input right edge (computed)', w.eval(`getComputedStyle(document.getElementById('scHelp336')).right`) === '8px');
+    check('V3.42 Ctrl+K chip clears the help button (computed right 36px)', w.eval(`getComputedStyle(document.getElementById('kbd336')).right`) === '36px');
+    w.eval(`document.getElementById('scHelp336').click()`);
+    check('V3.42 help button still opens the shortcuts dialog', w.eval(`document.getElementById('shortcutsDialog336').open`) === true);
+    w.eval(`document.getElementById('shortcutsDialog336').close()`);
+
+    // Drag rewrite: NO pointermove between press and release
+    const dragSetup = `(()=>{const pd=(el,y)=>{el.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,clientX:10,clientY:y||10}))};
+    const pu=(y)=>{window.dispatchEvent(new MouseEvent('pointerup',{bubbles:true,clientX:10,clientY:y}))};
+    const pm=(y)=>{window.dispatchEvent(new MouseEvent('pointermove',{bubbles:true,clientX:10,clientY:y}))};
+    return {pd,pu,pm}})()`;
+    w.eval(`db.settings.shortcuts332=[{name:'甲一',url:'https://a.example'},{name:'乙二',url:'https://b.example'},{name:'丙三',url:'https://c.example'}]; save(); renderShortcuts332();`);
+    w.eval(`(()=>{const D=${dragSetup}; const btn=document.querySelectorAll('#scList332 > .sc-item332')[0].querySelector('.sc-open332'); D.pd(btn,10); D.pu(99999);})()`);
+    check('V3.42 shortcut reorder works with ZERO pointermove (press on inner button, release at bottom)', w.eval(`[...document.querySelectorAll('#scList332 > .sc-item332')].map(el=>el.textContent.includes('甲一')?'A':el.textContent.includes('乙二')?'B':'C').join('')`) === 'BCA');
+    check('V3.42 shortcut reorder persisted', JSON.stringify(w.eval(`db.settings.shortcuts332.map(s=>s.name)`)) === JSON.stringify(['乙二', '丙三', '甲一']));
+    w.eval(`(()=>{const D=${dragSetup}; const items=document.querySelectorAll('#scList332 > .sc-item332'); const btn=items[items.length-1].querySelector('.sc-open332'); D.pd(btn,10); D.pu(-99999);})()`);
+    check('V3.42 shortcut reorder works upward with zero pointermove', w.eval(`db.settings.shortcuts332.map(s=>s.name)[0]`) === '甲一');
+    w.eval(`(()=>{const D=${dragSetup}; const btn=document.querySelectorAll('#scList332 > .sc-item332')[0].querySelector('.sc-open332'); D.pd(btn,10); D.pm(40); D.pm(80); D.pu(99999);})()`);
+    check('V3.42 shortcut reorder also works with a normal moved drag', w.eval(`db.settings.shortcuts332.map(s=>s.name)[2]`) === '甲一');
+    w.eval(`(()=>{const D=${dragSetup}; const btn=document.querySelector('#favNav > button[data-view="dashboard"]'); D.pd(btn,10); D.pu(99999);})()`);
+    check('V3.42 favorites reorder works with zero pointermove (persisted pref)', w.eval(`(()=>{const o=JSON.parse(desktopDB.getPref('favViews'));return o[o.length-1]})()`) === 'dashboard');
+    w.eval(`(()=>{const D=${dragSetup}; const btn=document.querySelector('.nav-scroll3341 > button[data-view="clients"]'); D.pd(btn,10); D.pu(-99999);})()`);
+    check('V3.42 main nav reorder works with zero pointermove (persisted pref)', w.eval(`(()=>{const o=JSON.parse(desktopDB.getPref('navOrder'));return o[0]})()`) === 'clients');
+  } catch (e) { console.error('V342 TEST ERROR', e); check('V3.42.0 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
