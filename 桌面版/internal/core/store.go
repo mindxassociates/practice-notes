@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS statements(id TEXT PRIMARY KEY,client_id TEXT,updated
 CREATE TABLE IF NOT EXISTS credits(id TEXT PRIMARY KEY,client_id TEXT,updated_at TEXT,json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS measure_assignments(id TEXT PRIMARY KEY,client_id TEXT,status TEXT,updated_at TEXT,json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS recent_views(id TEXT PRIMARY KEY,client_id TEXT,viewed_at TEXT,updated_at TEXT,json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS custom_scales(id TEXT PRIMARY KEY,code TEXT,updated_at TEXT,json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS treatment_plans(client_id TEXT PRIMARY KEY,updated_at TEXT,json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL,updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL);
@@ -82,6 +83,7 @@ var workspaceMapping = []tableMap{
 	{"credits", "credits", []string{"client_id"}},
 	{"measureAssignments", "measure_assignments", []string{"client_id", "status"}},
 	{"recent", "recent_views", []string{"client_id", "viewed_at"}},
+	{"customScales", "custom_scales", []string{"code"}},
 }
 
 func NowRFC3339() string {

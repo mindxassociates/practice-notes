@@ -1346,7 +1346,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     st = savedState();
     check('V3.17.0 forms seeded (13 pack forms present)', (st.forms || []).length >= 13);
     const consent = (st.forms || []).find(f => f.name === '心理咨询知情同意书');
-    check('V3.17.0 psychotherapy consent carries the full bilingual text', consent && (consent.richText || '').length > 20000 && consent.richText.includes('中文译文') && !/Mind X|281|Texas/.test(consent.richText));
+    const consentRt = (consent && consent.richText) || '';
+    const consentZh = (consent && consent.richTextZh) || '';
+    check('V3.17.0 psychotherapy consent full text in split bilingual storage (pure-EN richText + ZH richTextZh)', !!consent && consentRt.length > 20000 && !/[一-鿿]/.test(consentRt) && !consentRt.includes('中文译文') && !/Mind X|281|Texas/.test(consentRt) && consentZh.length > 4000 && (consentZh.match(/[一-鿿]/g) || []).length > 3000);
     check('V3.17.0 all consent/intake forms present', ['远程咨询知情同意书', '生活教练服务协议', '电子邮件与短信沟通同意书', '社交媒体政策同意书', '伴侣 / 家庭咨询附加协议', '隐私实践通知确认', '来访者权利与咨询师职责告知', '远程咨询紧急情况告知', '线上咨询小贴士', '接待访谈问卷'].every(n => (st.forms || []).some(f => f.name === n)));
     const emg = (st.forms || []).find(f => f.name === '远程咨询紧急情况告知');
     check('V3.17.0 emergency form has contact/hospital/police fields', emg && emg.fields.length === 9 && emg.fields.some(f => f.label === '紧急联系人电话'));
@@ -1573,12 +1575,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.39.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.40.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.39.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.40.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2717,6 +2719,135 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   } catch (e) { console.error('V339 TEST ERROR', e); check('V3.39.0 block completed without exception', false); }
 
 
+
+
+  /* ---------- V3.40.0: sidebar drag zones, ? centering, settings sticky, bilingual quick-jump + rename, measure full names, bilingual builtin forms, Forms Center measures ---------- */
+  try {
+    w.eval(`setUiLang('zh')`); await tick();
+    // rename: ZH labels
+    check('V3.40.0 settings nav label is 系统设置 in ZH', w.eval(`document.querySelector('.nav-scroll3341>button[data-view="settings"]').textContent.trim()`) === '系统设置');
+    check('V3.40.0 settings page title is 系统设置 in ZH', w.eval(`document.querySelector('#settings h2').textContent.trim()`) === '系统设置');
+    // ? button deterministic centering
+    const csHelp = w.eval(`(()=>{const b=document.getElementById('scHelp336');const cs=getComputedStyle(b);return cs.display+'|'+cs.alignItems+'|'+cs.justifyContent})()`);
+    check('V3.40.0 search ? button is flex-centered', csHelp === 'inline-flex|center|center');
+    // settings tab bar sticky: computed position + DOM structure + the main overflow-clip fix in served CSS
+    check('V3.40.0 settings tab bar computes to sticky inside the settings section', w.eval(`getComputedStyle(document.getElementById('settingsTabs')).position`) === 'sticky' && w.eval(`document.getElementById('settingsTabs').parentElement.id`) === 'settings');
+    check('V3.40.0 main no longer creates a scroll container (overflow-x: clip)', require('fs').readFileSync(require('path').join(__dirname, '..', 'web', 'index.html'), 'utf8').includes('overflow-x:hidden;overflow-x:clip'));
+    // quick-jump bilingual index — ZH mode
+    const qjHas = (q, label) => w.eval(`renderQJ(${JSON.stringify(q)}); qjItems.some(i=>i.label===${JSON.stringify(label)})`);
+    check('V3.40.0 quick-jump finds settings by "Settings" in ZH, labeled 系统设置', qjHas('Settings', '系统设置'));
+    check('V3.40.0 quick-jump finds settings by 系统设置 in ZH', qjHas('系统设置', '系统设置'));
+    check('V3.40.0 quick-jump finds settings by id "settings" in ZH', qjHas('settings', '系统设置'));
+    check('V3.40.0 quick-jump finds the New Task action by English name in ZH, labeled in Chinese', w.eval(`renderQJ('New Task'); qjItems.some(i=>i.label==='新建任务')`));
+    // rename + quick-jump — EN mode
+    w.eval(`setUiLang('en')`); await tick();
+    check('V3.40.0 settings nav label is Settings in EN', w.eval(`document.querySelector('.nav-scroll3341>button[data-view="settings"]').textContent.trim()`) === 'Settings');
+    check('V3.40.0 settings page title is Settings in EN', w.eval(`document.querySelector('#settings h2').textContent.trim()`) === 'Settings');
+    check('V3.40.0 quick-jump finds settings by "Settings" in EN, labeled Settings', qjHas('Settings', 'Settings'));
+    check('V3.40.0 quick-jump finds settings by 系统设置 in EN, labeled Settings', qjHas('系统设置', 'Settings'));
+    check('V3.40.0 quick-jump default actions are English in EN mode', w.eval(`renderQJ(''); qjItems.some(i=>i.label==='New Client') && !qjItems.some(i=>i.label==='新建来访者')`));
+    // measure full names in the assessment select — EN
+    w.eval(`openAssessment('')`); await tick();
+    check('V3.40.0 assessment select shows PHQ-9 English full name in EN', w.eval(`[...aScale.options].find(o=>o.value==='PHQ-9').textContent`) === 'PHQ-9 · Patient Health Questionnaire-9');
+    w.eval(`assessmentDialog.close()`);
+    w.eval(`setUiLang('zh')`); await tick();
+    w.eval(`openAssessment('')`); await tick();
+    check('V3.40.0 assessment select shows PHQ-9 Chinese full name in ZH', w.eval(`[...aScale.options].find(o=>o.value==='PHQ-9').textContent`) === 'PHQ-9 · 患者健康问卷-9');
+    check('V3.40.0 assessment select shows GAD-7 Chinese full name in ZH', w.eval(`[...aScale.options].find(o=>o.value==='GAD-7').textContent`) === 'GAD-7 · 广泛性焦虑量表-7');
+    check('V3.40.0 no bare-abbreviation option remains in the assessment select', w.eval(`[...aScale.options].every(o=>o.textContent.includes(' · '))`));
+    w.eval(`assessmentDialog.close()`);
+    // assessments list shows full names
+    w.eval(`document.getElementById('assessmentClientFilter').value=''; db.assessments.push({id:'a340x',clientId:'c1',scale:'PHQ-9',date:'2026-12-20',answers:[],total:10,severity:'中度',detail:'',flag:false,updatedAt:new Date().toISOString()}); renderAssessments()`);
+    check('V3.40.0 assessments list shows the measure full name', w.eval(`document.getElementById('assessmentList').textContent.includes('PHQ-9 · 患者健康问卷-9')`));
+    w.eval(`db.assessments=db.assessments.filter(a=>a.id!=='a340x'); renderAssessments()`);
+    await new Promise(r => setTimeout(r, 600)); await flush();
+    // favorites drag reorder (geometry stubbed like the V3.34.4 nav test)
+    const favBefore = w.eval(`[...document.querySelectorAll('#favNav>button[data-view]')].map(b=>b.dataset.view)`);
+    const viewBefore340 = w.eval(`document.querySelector('.view.active') && document.querySelector('.view.active').id`);
+    w.eval(`(()=>{const orig=window.Element.prototype.getBoundingClientRect;window.__origGBCR340=orig;window.Element.prototype.getBoundingClientRect=function(){const fav=document.getElementById('favNav');if(fav&&fav.contains(this)){const ch=[...fav.children];const idx=ch.slice(0,ch.indexOf(this)).filter(c=>!c.classList.contains('dnd340-lift')).length;return{top:idx*30,left:0,width:200,height:30,right:200,bottom:idx*30+30,x:0,y:idx*30}}return orig.call(this)}})()`);
+    const pev340 = (target, type, x, y) => w.eval(`(()=>{const ev=new MouseEvent('${type}',{bubbles:true,cancelable:true,clientX:${x},clientY:${y}});(${target}).dispatchEvent(ev)})()`);
+    const favBtn0 = `document.querySelectorAll('#favNav>button[data-view]')[0]`;
+    await pev340(favBtn0, 'pointerdown', 100, 45);
+    await pev340(`document`, 'pointermove', 100, 95);
+    check('V3.40.0 favorites drag lifts with a placeholder', w.eval(`!!document.querySelector('#favNav .dnd340-ph') && !!document.querySelector('#favNav>button.dnd340-lift')`));
+    await pev340(`document`, 'pointerup', 100, 95);
+    await new Promise(r => setTimeout(r, 450)); await flush();
+    const favAfter = w.eval(`[...document.querySelectorAll('#favNav>button[data-view]')].map(b=>b.dataset.view)`);
+    check('V3.40.0 favorites drag reorders the first favorite below the second', favAfter[0] === favBefore[1] && favAfter[1] === favBefore[0] && favAfter.length === favBefore.length);
+    check('V3.40.0 favorites order persists to the favViews pref', JSON.stringify(JSON.parse(w.eval(`desktopDB.getPref('favViews')`))) === JSON.stringify(favAfter));
+    check('V3.40.0 favorites drag did not navigate', w.eval(`document.querySelector('.view.active') && document.querySelector('.view.active').id`) === viewBefore340);
+    w.eval(`renderFavNav()`);
+    check('V3.40.0 favorites order survives a re-render', JSON.stringify(w.eval(`[...document.querySelectorAll('#favNav>button[data-view]')].map(b=>b.dataset.view)`)) === JSON.stringify(favAfter));
+    w.eval(`window.Element.prototype.getBoundingClientRect=window.__origGBCR340`);
+    // shortcuts: create two through the real dialog, then drag
+    w.eval(`openShortcutDialog332('')`); w.eval(`document.getElementById('scName332').value='快捷甲340'; document.getElementById('scUrl332').value='https://a.example.com'; scSave332()`);
+    w.eval(`openShortcutDialog332('')`); w.eval(`document.getElementById('scName332').value='快捷乙340'; document.getElementById('scUrl332').value='https://b.example.com'; scSave332()`);
+    const scBefore = w.eval(`db.settings.shortcuts332.map(s=>s.name)`);
+    const iA = scBefore.indexOf('快捷甲340'), iB = scBefore.indexOf('快捷乙340');
+    check('V3.40.0 test shortcuts created in order', iA >= 0 && iB === iA + 1);
+    w.eval(`(()=>{const orig=window.Element.prototype.getBoundingClientRect;window.__origGBCR340b=orig;window.Element.prototype.getBoundingClientRect=function(){const list=document.getElementById('scList332');if(list&&list.contains(this)&&this.classList&&(this.classList.contains('sc-item332')||this.classList.contains('dnd340-ph'))){const ch=[...list.children];const idx=ch.slice(0,ch.indexOf(this)).filter(c=>!c.classList.contains('dnd340-lift')).length;return{top:idx*34,left:0,width:200,height:34,right:200,bottom:idx*34+34,x:0,y:idx*34}}return orig.call(this)}})()`);
+    const scItemA = `[...document.querySelectorAll('#scList332>.sc-item332')][${iA}]`;
+    await pev340(scItemA, 'pointerdown', 60, iA * 34 + 17);
+    await pev340(`document`, 'pointermove', 60, iA * 34 + 17 + 40);
+    check('V3.40.0 shortcut drag lifts with a placeholder', w.eval(`!!document.querySelector('#scList332 .dnd340-ph')`));
+    await pev340(`document`, 'pointerup', 60, iA * 34 + 17 + 40);
+    await new Promise(r => setTimeout(r, 450)); await flush();
+    const scAfter = w.eval(`db.settings.shortcuts332.map(s=>s.name)`);
+    check('V3.40.0 shortcut drag reorders db.settings.shortcuts332', scAfter[iA] === '快捷乙340' && scAfter[iB] === '快捷甲340');
+    check('V3.40.0 shortcut order persists to the saved workspace', savedState().settings.shortcuts332.map(s => s.name)[iA] === '快捷乙340');
+    // edit button must not start a drag
+    await pev340(`[...document.querySelectorAll('#scList332>.sc-item332')][${iA}].querySelector('.sc-edit332')`, 'pointerdown', 60, iA * 34 + 17);
+    await pev340(`document`, 'pointermove', 60, iA * 34 + 17 + 40);
+    check('V3.40.0 shortcut edit button does not start a drag', w.eval(`!document.querySelector('#scList332 .dnd340-ph')`));
+    await pev340(`document`, 'pointerup', 60, iA * 34 + 17 + 40);
+    w.eval(`window.Element.prototype.getBoundingClientRect=window.__origGBCR340b`);
+    w.eval(`db.settings.shortcuts332=db.settings.shortcuts332.filter(s=>!['快捷甲340','快捷乙340'].includes(s.name)); save(); renderShortcuts332()`);
+    // bilingual builtin forms: heal split the stacked seed bodies
+    const fTele = w.eval(`(()=>{const f=db.forms.find(x=>x.name==='远程咨询知情同意书');return f?{rt:f.richText,rz:f.richTextZh||''}:{rt:'',rz:''}})()`);
+    check('V3.40.0 telehealth consent canonical body is English only after heal', fTele.rt.includes('What is Telehealth?') && !fTele.rt.includes('中文译文') && !fTele.rt.includes('什么是远程医疗'));
+    check('V3.40.0 telehealth consent gained a Chinese body', fTele.rz.includes('什么是远程医疗') && !fTele.rz.includes('What is Telehealth'));
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='远程咨询知情同意书');openFormEditor332(f.id)})()`); await tick();
+    check('V3.40.0 form editor shows the Chinese body in ZH mode', w.eval(`document.getElementById('feRich332').innerHTML.includes('什么是远程医疗')`));
+    w.eval(`setUiLang('en')`); await tick();
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='远程咨询知情同意书');openFormEditor332(f.id)})()`); await tick();
+    check('V3.40.0 form editor shows the English body in EN mode', w.eval(`document.getElementById('feRich332').innerHTML.includes('What is Telehealth?') && !document.getElementById('feRich332').innerHTML.includes('什么是远程医疗')`));
+    w.eval(`setUiLang('zh'); showView('forms')`); await tick();
+    // a user-modified builtin is skipped by the heal and reported
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='社交媒体政策同意书');window.__keep340={rt:f.richText,rz:f.richTextZh};f.richText='USER EDITED BODY';f.richTextZh=null;window.__formHealed340=false;healForms340()})()`);
+    check('V3.40.0 heal skips a user-modified builtin and reports it', w.eval(`(window.__formHealSkipped340||[]).includes('社交媒体政策同意书')`) && w.eval(`db.forms.find(x=>x.name==='社交媒体政策同意书').richTextZh`) == null);
+    w.eval(`(()=>{const f=db.forms.find(x=>x.name==='社交媒体政策同意书');f.richText=window.__keep340.rt;f.richTextZh=window.__keep340.rz;save()})()`);
+    // field labels healed for field-based builtins
+    check('V3.40.0 intake questionnaire fields gained English labels', w.eval(`(db.forms.find(x=>x.name==='接待访谈问卷').fields[0].labelEn||'').startsWith('Presenting problem')`));
+    check('V3.40.0 registration form gender options gained English labels', JSON.stringify(w.eval(`db.forms.find(x=>x.name==='来访者登记表').fields[1].optionsEn`)) === JSON.stringify(['Male', 'Female', 'Other']));
+    // custom scale end-to-end via the real editor
+    w.eval(`openCustomScaleEditor340('')`);
+    w.eval(`document.getElementById('csNameZh340').value='测试量表340'; document.getElementById('csNameEn340').value='Test Scale 340'; document.querySelector('#csItems340 .cs-item340 .cs-q340').value='测试题目一'`);
+    w.eval(`csAddItem340()`); w.eval(`document.querySelectorAll('#csItems340 .cs-item340 .cs-q340')[1].value='测试题目二'`);
+    w.eval(`csAddBand340(); csAddBand340()`);
+    w.eval(`(()=>{const rows=document.querySelectorAll('#csBands340 .cs-band340');rows[0].querySelector('.cs-bmin340').value='0';rows[0].querySelector('.cs-bmax340').value='3';rows[0].querySelector('.cs-blab340').value='轻度';rows[0].querySelector('.cs-blabEn340').value='Mild';rows[1].querySelector('.cs-bmin340').value='4';rows[1].querySelector('.cs-bmax340').value='6';rows[1].querySelector('.cs-blab340').value='中度';rows[1].querySelector('.cs-blabEn340').value='Moderate'})()`);
+    w.eval(`saveCustomScale340()`); await flush();
+    const csCode = w.eval(`(db.customScales||[]).map(d=>d.code).find(c=>c)`);
+    check('V3.40.0 custom scale created and persisted to the workspace', !!csCode && (savedState().customScales || []).some(d => d.code === csCode));
+    check('V3.40.0 custom scale appears in the assessment select, marked custom', w.eval(`(()=>{const o=[...aScale.options].find(o=>o.value==='${csCode}');return !!o&&o.textContent.includes('测试量表340')&&o.textContent.includes('（自定义）')})()`));
+    check('V3.40.0 custom scale graph max derives from its definition', w.eval(`MEASURE_MAX333['${csCode}']`) === 6);
+    w.eval(`db.clients.push({id:'c340',name:'量表客户340',status:'进行中',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()})`);
+    w.eval(`openAssessment('', 'c340'); aScale.value='${csCode}'; renderAssessmentItems()`);
+    w.eval(`(()=>{const r=document.querySelector('input[name="aq0"][value="3"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));const r2=document.querySelector('input[name="aq1"][value="3"]');r2.checked=true;r2.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    check('V3.40.0 custom scale scores the known-answer fixture (3+3=6, band 中度)', w.eval(`document.getElementById('aTotal').textContent`) === '6' && w.eval(`document.getElementById('aSeverity').textContent.includes('中度')`));
+    w.eval(`saveAssessment()`); await tick(); await flush();
+    check('V3.40.0 custom scale result saved with total and band', w.eval(`(()=>{const a=db.assessments.find(x=>x.clientId==='c340'&&x.scale==='${csCode}');return !!a&&a.total===6&&a.severity==='中度'})()`) && (savedState().assessments || []).some(a => a.clientId === 'c340' && a.scale === csCode && a.total === 6));
+    w.eval(`assessmentDialog.close(); document.getElementById('assessmentClientFilter').value=''; renderAssessments()`);
+    check('V3.40.0 custom scale result is marked custom in the assessments list', w.eval(`document.getElementById('assessmentList').textContent.includes('测试量表340') && document.getElementById('assessmentList').textContent.includes('（自定义）')`));
+    // builtin detail: structure read-only, guidance editable
+    w.eval(`openScaleDetail340('PHQ-9')`); await tick();
+    check('V3.40.0 builtin detail shows items read-only (no inputs in the structure area)', w.eval(`document.getElementById('sdBody340').textContent.includes('做事时提不起劲或没有兴趣') && document.getElementById('sdBody340').querySelectorAll('input,textarea,[contenteditable="true"]').length===0`));
+    check('V3.40.0 builtin detail guidance is an editable field', w.eval(`document.getElementById('sdIntro340').tagName`) === 'TEXTAREA');
+    w.eval(`scaleDetail340.close()`);
+    // persistence round-trip: reload db from the bridge and re-register
+    w.eval(`db=load(); registerCustomScales340()`);
+    check('V3.40.0 custom scale survives a save/load round-trip', w.eval(`(db.customScales||[]).some(d=>d.code==='${csCode}') && !!SCALES['${csCode}']`));
+    w.eval(`db.customScales=db.customScales.filter(d=>d.code!=='${csCode}'); delete SCALES['${csCode}']; db.assessments=db.assessments.filter(a=>a.clientId!=='c340'); db.clients=db.clients.filter(c=>c.id!=='c340'); save(); renderAll()`);
+  } catch (e) { console.error('V340 TEST ERROR', e); check('V3.40.0 block completed without exception', false); }
 
   /* ---------- V3.36.0: UI polish batch 2 — calendar gestures (6), search convergence (7), scroll memory (9), settings nav (10), forms empty categories (11), emptyState unification (12), table pack (14), calendar overflow CSS (15), keyboard shortcuts ---------- */
   try {
