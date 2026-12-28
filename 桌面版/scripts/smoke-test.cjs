@@ -1576,12 +1576,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.6');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.7');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.6');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.7');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -3286,6 +3286,23 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`document.getElementById('mxGear3425').click()`);
     check('V3.42.5 gear click opens the settings view and lights the gear', w.eval(`document.getElementById('settings').classList.contains('active')&&document.getElementById('mxGear3425').classList.contains('active')`));
     check('V3.42.5 nav drag commit de-dups bunched separators immediately', w.eval(`(function(){var host=document.querySelector('.nav-scroll3341');var seq=[...host.children].filter(function(k){return (k.classList&&k.classList.contains('nav-sep3341'))||(k.tagName==='BUTTON'&&k.getAttribute('data-view')&&k.style.display!=='none')});for(var i=1;i<seq.length;i++){var a=seq[i-1],b=seq[i];if(a.classList.contains('nav-sep3341')&&b.classList.contains('nav-sep3341')&&b.style.display!=='none')return false}return true})()`));
+
+    // V3.42.7: theme "Follow system"
+    check('V3.42.7 theme select offers a system option', w.eval(`[...document.getElementById('theme').options].map(o=>o.value).join(',')`) === 'light,dark,system');
+    check('V3.42.7 system option label is pure Chinese in ZH', w.eval(`document.querySelector('#theme option[value="system"]').textContent`) === '跟随系统');
+    w.eval(`window.__mqDark3427=false;window.matchMedia=function(q){return {matches:window.__mqDark3427,media:q,addEventListener:function(){},addListener:function(){}}}`);
+    w.eval(`(function(){var t=document.getElementById('theme');t.value='system';t.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 900)); await flush();
+    check('V3.42.7 system theme persists as system', savedState().settings.theme === 'system');
+    check('V3.42.7 system + light OS renders light', w.eval(`document.body.classList.contains('dark')`) === false);
+    w.eval(`window.__mqDark3427=true;renderAll()`);
+    check('V3.42.7 system + dark OS renders dark after render', w.eval(`document.body.classList.contains('dark')`) === true);
+    w.eval(`setUiLang('en')`);
+    check('V3.42.7 system option label is Follow system in EN', w.eval(`document.querySelector('#theme option[value="system"]').textContent`) === 'Follow system');
+    w.eval(`setUiLang('zh')`);
+    w.eval(`(function(){var t=document.getElementById('theme');t.value='light';t.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await new Promise(r => setTimeout(r, 900)); await flush();
+    check('V3.42.7 theme restored to light and UI follows', savedState().settings.theme === 'light' && w.eval(`document.body.classList.contains('dark')`) === false);
 
     // Forms: upload element type + preview
     check('V3.42 file-upload is the 15th element type', w.eval(`FE_TYPES_332.some(t=>t[0]==='upload')`) && w.eval(`FE_TYPES_332.length`) >= 15);
