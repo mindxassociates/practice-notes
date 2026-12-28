@@ -1573,12 +1573,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.38.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.39.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.38.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.39.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2696,6 +2696,26 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.38 Esc dismisses the tour and the underlying view stays usable', !w.document.getElementById('tour338') && (() => { w.eval(`showView('clients')`); return w.eval(`document.getElementById('clients').classList.contains('active')`); })());
     w.eval(`db=${JSON.stringify(snap338)};save()`); await flush();
   } catch (e) { console.error('V338 TEST ERROR', e); check('V3.38.0 block completed without exception', false); }
+  /* ---------- V3.39.0: render-time language generation for Today / Clients / Sessions / Calendar ----------
+   * t=0 evidence: each capture below runs synchronously inside the same eval as the render call,
+   * so the 240ms rewalk (rewalk3261, unchanged) cannot have fired yet. If a string still arrived
+   * via the dictionary path, the t=0 capture would show Chinese in EN mode (or English in ZH mode). */
+  try {
+    w.eval(`setUiLang('en')`);
+    check('V3.39 EN t=0: sessions header is born English', w.eval(`(()=>{renderSessions();const tr=document.querySelector('#sessionsTable table tr');return !!tr&&tr.textContent.includes('Client')&&tr.textContent.includes('Theme')&&tr.textContent.includes('Duration')&&tr.textContent.includes('Signature')&&!/[\u4e00-\u9fff]/.test(tr.textContent)})()`));
+    check('V3.39 EN t=0: sessions missing tab empty state is born English', w.eval(`(()=>{setSessionTab('missing');const el=document.getElementById('missingSessionsList');const ok=!el.textContent.includes('没有待补的咨询记录')&&!el.textContent.includes('补写咨询记录');setSessionTab('all');return ok})()`));
+    check('V3.39 EN t=0: clients header is born English', w.eval(`(()=>{renderClients();const tr=document.querySelector('#clientsTable table tr');return !!tr&&tr.textContent.includes('Client')&&tr.textContent.includes('Date of birth')&&tr.textContent.includes('First session')&&!/[\u4e00-\u9fff]/.test(tr.textContent)})()`));
+    check('V3.39 EN t=0: calendar month title is born English', w.eval(`(()=>{setCalendarView('month');return /^[A-Z][a-z]+ \\d{4}$/.test(document.getElementById('calendarTitle').textContent)})()`));
+    check('V3.39 EN t=0: calendar prev/next titles are born English', w.eval(`document.getElementById('calPrevBtn').title==='Previous month'&&document.getElementById('calNextBtn').title==='Next month'`));
+    check('V3.39 EN t=0: calendar week title + day names are born English', w.eval(`(()=>{setCalendarView('week');return /^[A-Z][a-z]{2} \\d+ – /.test(document.getElementById('calendarTitle').textContent)&&/Mon|Tue|Wed|Thu|Fri|Sat|Sun/.test(document.getElementById('weekGrid').textContent)&&!document.getElementById('weekGrid').textContent.includes('周一')})()`));
+    check('V3.39 EN t=0: dashboard core containers carry no Chinese UI strings', w.eval(`(()=>{renderTodayWorkspace();renderToday();renderRecentSessions();const zh=['今天暂无心理咨询安排','没有已发生但尚未填写记录的咨询','暂无到期待办','暂无待收费项目','所有进行中来访者的建档清单均已完成','今天暂无安排','未完成：'];const ids=['todayConsultations','missingSessionNotes','todayTasks','pendingFees','incompleteIntake','todayEvents'];return ids.every(id=>{const tx=document.getElementById(id).textContent;return zh.every(z=>!tx.includes(z))})})()`));
+    w.eval(`setUiLang('zh')`);
+    check('V3.39 ZH t=0: sessions + clients headers are born Chinese (no English residue)', w.eval(`(()=>{renderSessions();renderClients();const a=document.querySelector('#sessionsTable table tr'),b=document.querySelector('#clientsTable table tr');return !!a&&a.textContent.includes('来访者')&&a.textContent.includes('时长')&&!!b&&b.textContent.includes('出生年月日')&&b.textContent.includes('首次咨询')})()`));
+    check('V3.39 ZH t=0: calendar month title is born Chinese', w.eval(`(()=>{setCalendarView('month');return /年.+月/.test(document.getElementById('calendarTitle').textContent)&&document.getElementById('calPrevBtn').title==='上个月'})()`));
+    check('V3.39 ZH t=0: dashboard empty states are born Chinese', w.eval(`(()=>{renderTodayWorkspace();const ids=['todayConsultations','missingSessionNotes','todayTasks','pendingFees','incompleteIntake'];return ids.every(id=>!/No counseling|No past sessions|No tasks due|No pending fee|Intake checklists/.test(document.getElementById(id).textContent))})()`));
+    w.eval(`setUiLang('zh')`); await tick();
+  } catch (e) { console.error('V339 TEST ERROR', e); check('V3.39.0 block completed without exception', false); }
+
 
 
   /* ---------- V3.36.0: UI polish batch 2 — calendar gestures (6), search convergence (7), scroll memory (9), settings nav (10), forms empty categories (11), emptyState unification (12), table pack (14), calendar overflow CSS (15), keyboard shortcuts ---------- */
