@@ -1462,7 +1462,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.20.1 to-sign tab exists', !!w.eval(`document.getElementById('sessionTabSign')`));
     check('V3.20.1 to-sign queue lists unsigned notes but not signed ones', w.eval(`document.getElementById('sessionsTable').textContent`).includes('自动草稿测试') && !w.eval(`document.getElementById('sessionsTable').textContent`).includes('已签主题xyz'));
     w.eval(`setSessionTab('all')`); await flush();
-    check('V3.20.1 auto-drafts are tagged in the main list', w.eval(`document.getElementById('sessionsTable').textContent`).includes('草稿 · 未签名'));
+    check('V3.20.1 auto-drafts are tagged in the main list', w.eval(`document.getElementById('sessionsTable').textContent`).includes('草稿') && !w.eval(`document.getElementById('sessionsTable').textContent`).includes('草稿 · 未签名'));
     w.eval(`window.__cfMsgs=[]; window.confirm=(m)=>{window.__cfMsgs.push(m); return false}; db.events.push({id:'v321x1',date:todayLocal(),time:'10:00',endTime:'10:50',type:'个人事务',clientId:'',title:'已有安排',notes:'',mode:'',timezone:'Asia/Shanghai',status:'已确认',videoLink:'',createdAt:'',updatedAt:''}); save()`);
     await flush();
     w.eval(`openEvent(); eDate.value=todayLocal(); eTime.value='10:30'; eEndTime.value='11:20'; eTitle.value='冲突测试'; eType.value='个人事务'`);
@@ -1571,12 +1571,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.44.1');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.44.2');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.44.1');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.44.2');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -1691,7 +1691,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.27.2 system nav section flattened to a top-level settings button', w.eval(`!document.querySelector('[data-nav-section="system"]') && !!document.querySelector('nav button[data-view="settings"]') && !document.querySelector('nav button[data-view="settings"]').closest('.nav-section') && document.querySelectorAll('.nav-parent').length===0`));
     w.eval(`openFormTpl()`);
     check('V3.27.2 rich-text editor is a static full-width block outside the checkbox row', w.eval(`!!document.getElementById('ftRich') && !document.getElementById('ftRich').closest('.row')`));
-    check('V3.27.2 rich-text editor is taller', w.eval(`getComputedStyle(document.getElementById('ftRich')).minHeight`) === '200px');
+    check('V3.27.2 rich-text editor is taller', (v => v === '52vh' || parseFloat(v) > 200)(w.eval(`getComputedStyle(document.getElementById('ftRich')).minHeight`)));
     check('V3.27.2 field rows use the grid without repeated labels', w.eval(`!!document.querySelector('.ft-field-head') && [...document.querySelectorAll('.ft-field-row')].every(r=>r.querySelectorAll(':scope > div > label').length===0)`));
     w.eval(`formTplDialog.close()`);
   // ===== V3.29.0 TESTS: billing adoption (products / line edit / per-line insurance + write-off / credits / bill actions / chart overview) =====
@@ -1997,7 +1997,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.33 WHODAS renderer shows number inputs for day counts', w.eval(`(()=>{openAssessment();document.getElementById('aScale').value='WHODAS';renderAssessmentItems();return document.querySelectorAll('#aItems input[type="number"]').length===3})()`));
     check('V3.33 batch-2 scales are in the intake bundle set', w.eval(`['ASRS5','AUDIT','ASQ','SCARED-P'].every(c=>BUNDLE330.includes(c))`));
     check('V3.33.1 EN score details use English punctuation (no full-width marks)', w.eval(`(()=>{setUiLang('en');const a=scoreAssessment('AUDIT',[2,2,2,2,2,2,0,0,0,0]);const c=scoreAssessment('CUDOS',[...Array(16).fill(3),2,2]);const s=scoreAssessment('SCARED-C',Array(41).fill(2));return /Hazardous use \\(12 \\/ 40\\)\\. Simple advice/.test(a.detail)&&!/[\uFF08\uFF09]/.test(a.detail)&&!/[\uFF08\uFF09]/.test(c.detail)&&!/[\uFF08\uFF09]/.test(s.detail)&&s.detail.includes('Panic/Somatic 26 (\u22657)')})()`));
-    check('V3.33.1 frozen mistranslation heals from the stored original', w.eval(`(()=>{const c=db.clients[0];if(!c)return false;openSession('',c.id,'2026-12-26');const b=[...document.querySelectorAll('#sessionDialog button')].find(x=>/Load last note/.test(x.textContent));if(!b)return false;const n=[...b.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(!n)return false;n.nodeValue='\u8F7D\u5165\u4E0A\u6B21\u4F1A\u8C08 (Intact)';i18nState.origText.set(n,'\u8F7D\u5165\u4E0A\u6B21\u4F1A\u8C08\uFF08\u5B8C\u6574\uFF09');applyUiLang();return n.nodeValue==='Load last note (full)'})()`));
+    check('V3.33.1 frozen mistranslation heals from the stored original', w.eval(`(()=>{const c=db.clients[0];if(!c)return false;openSession('',c.id,'2026-12-26');const b=[...document.querySelectorAll('#sessionDialog button')].find(x=>/Copy last session/.test(x.textContent));if(!b)return false;const n=[...b.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(!n)return false;n.nodeValue='\u590D\u5236\u4E0A\u6B21\u4F1A\u8C08 (Intact)';i18nState.origText.set(n,'\u590D\u5236\u4E0A\u6B21\u4F1A\u8C08');applyUiLang();return n.nodeValue==='Copy last session'})()`));
     // CustomForms import (spec addendum 2026-12-26)
     const cfDoc = { format: 'practice-notes-export', formatVersion: 1, exportedBy: 'TX0000', sections: { CustomForms: [{ FormID: 'CF-SMOKE-1', Name: '冒烟自定义表单', Language: 'zh', Category: 'Questionnaire', ElementsJSON: JSON.stringify([{ id: 'e1', type: 'text', label: '问题一', required: true }, { id: 'e2', type: 'likert', label: '评分', likertCount: 5, likertLabels: ['1','2','3','4','5'] }, { id: 'e3', type: 'upload', label: '附件' }, { id: 'e4', type: 'rich', label: '', body: '<p>说明文字</p>' }, { id: 'e5', type: 'single', label: '单选', options: ['甲','乙'], points: [0,1] }]), AutoAssign: 'TRUE', RequiredForm: '', NeedsCountersign: 'TRUE', Status: 'Archived', OwnerProviderID: 'TX0000', CreatedAtEpoch: 1766000000000, UpdatedAtEpoch: 1766100000000 }] } };
     const cfRep = w.eval(`__importCloud327(${JSON.stringify(cfDoc)}, 'TX0000')`);
@@ -2914,7 +2914,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // 10) settings sticky tabs + general anchors + shortcuts block
     w.eval(`showView('settings')`);
     check('V3.36.0 settings tab bar is sticky (served CSS)', html.includes('#settingsTabs{position:sticky'));
-    check('V3.36.0 general tab shows one anchor per section, incl. account section', w.eval(`(()=>{const bar=document.getElementById('setAnchors336');if(!bar)return false;const labels=[...bar.querySelectorAll('button')].map(b=>b.textContent);return labels.length>=5&&labels.includes('账户与自动锁定')&&labels.includes('工作台')})()`));
+    check('V3.36.0 general tab shows one anchor per section, incl. account section', w.eval(`document.getElementById('setAnchors336')`) === null); // V3.44.2: the anchor chip bar was retired at Tim's direction (duplicated the tabs)
     check('V3.36.0 settings cards carry scroll-margin for the sticky bar', html.includes('#settings .card{scroll-margin-top:64px}'));
     check('V3.36.0 shortcuts block listed in the account section of settings', w.eval(`(()=>{const b=document.getElementById('shortcutsBlock336');return !!b&&b.textContent.includes('Ctrl+K')&&b.textContent.includes('Alt+1')})()`));
 
@@ -3662,6 +3662,48 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`setSettingsTab('general')`); await new Promise(r => setTimeout(r, 200));
     check('V3.44.1 set-wide lone tag clears when the tab has several cards', w.eval(`(()=>{const vis=[...document.querySelectorAll('#settings .card')].filter(c=>c.style.display!=='none'&&!c.querySelector('table')&&c.id!=='moduleMgr'&&c.id!=='qpCard');return vis.length<2||vis.every(c=>!c.classList.contains('set-wide'))})()`));
   } catch (e) { console.error('V3441 TEST ERROR', e); check('V3.44.1 block completed without exception', false); }
+
+  // ===== V3.44.2: Tim's device audit — settings tidy, one full copy button, leftover cleanup =====
+  try {
+    // One copy button, and it copies structured fields (MSE etc.), not just narrative
+    check('V3.44.2 session dialog has exactly one copy-last-session button', w.eval(`[...document.querySelectorAll('#sessionDialog button')].filter(b=>b.getAttribute('onclick')==='copyPreviousSession()').length`) === 1 && w.eval(`[...document.querySelectorAll('#sessionDialog button')].some(b=>b.textContent.trim()==='复制上次会谈')`) && !w.eval(`[...document.querySelectorAll('#sessionDialog button')].some(b=>b.textContent.includes('载入上次会谈'))`));
+    const imp0 = w.eval(`document.querySelector('.s-impair').value`);
+    const tag0 = w.eval(`document.querySelector('.s-focus-tag').value`);
+    w.eval(`db.clients.push({id:'v3442c',name:'复制测试',status:'进行中',dob:'',gender:'',contact:'',start:'2026-01-01',tags:[],goals:'',context:'',createdAt:'',updatedAt:''});
+    db.sessions.push({id:'v3442s1',clientId:'v3442c',date:'2026-12-01',duration:'50',mode:'视频',recordMode:'detailed',focus:'上次主题',updates:'',work:'',response:'',plan:'',next:'',presenting:'主诉内容甲',medications:'舍曲林 50mg',impairments:['${imp0}'],focusTags:['${tag0}'],mse:{mood:'低落',appearance:'整洁得体'},createdAt:'',updatedAt:''});
+    save()`);
+    w.eval(`openSession('', 'v3442c', '2026-12-08', '')`); await tick();
+    w.eval(`copyPreviousSession()`); await tick();
+    check('V3.44.2 copy brings over presenting + medications', w.eval(`document.getElementById('sPresenting').value`) === '主诉内容甲' && w.eval(`document.getElementById('sMedications').value`) === '舍曲林 50mg');
+    check('V3.44.2 copy brings over the MSE selects', w.eval(`document.querySelector('.s-mse[data-k="mood"]').value`) === '低落' && w.eval(`document.querySelector('.s-mse[data-k="appearance"]').value`) === '整洁得体');
+    check('V3.44.2 copy brings over impairment + focus-tag checks', w.eval(`[...document.querySelectorAll('.s-impair:checked')].map(x=>x.value)`).includes(imp0) && w.eval(`[...document.querySelectorAll('.s-focus-tag:checked')].map(x=>x.value)`).includes(tag0));
+    check('V3.44.2 copy still brings the narrative focus', w.eval(`document.getElementById('sFocus').value`) === '上次主题');
+    w.eval(`sessionDialog.close()`);
+    // Signature status: drafts say just 草稿, never 草稿 · 未签名
+    w.eval(`db.sessions.push({id:'v3442s9',clientId:'v3442c',date:'2026-12-02',duration:'50',mode:'视频',recordMode:'detailed',focus:'草稿行',autoDraft:true,createdAt:'',updatedAt:''}); save(); renderSessions()`);
+    check('V3.44.2 draft rows are labelled just 草稿', w.eval(`document.getElementById('sessions').innerHTML`).includes('草稿') && !w.eval(`document.getElementById('sessions').innerHTML`).includes('草稿 · 未签名'));
+    // Settings tidy: quick phrases live under Notes settings; no anchor chip bar; single column
+    w.eval(`showView('settings')`); await tick();
+    check('V3.44.2 quick phrases card belongs to the notes tab', w.eval(`document.getElementById('qpCard').dataset.stab`) === 'notes');
+    w.eval(`setSettingsTab('general')`); await tick();
+    check('V3.44.2 quick phrases hidden on the general tab', w.eval(`document.getElementById('qpCard').style.display`) === 'none');
+    w.eval(`setSettingsTab('notes')`); await tick();
+    check('V3.44.2 quick phrases visible on the notes tab', w.eval(`document.getElementById('qpCard').style.display`) !== 'none');
+    check('V3.44.2 anchor chip bar is gone', w.eval(`document.getElementById('setAnchors336')`) === null);
+    check('V3.44.2 settings layout is a single capped column', w.eval(`(document.getElementById('settingsLayout3440')||{textContent:''}).textContent`).includes('grid-template-columns:minmax(0,1fr)') && w.eval(`(document.getElementById('settingsLayout3440')||{textContent:''}).textContent`).includes('max-width:920px'));
+    // Leftover cleanup: search box no longer advertises the removed quick-notes module
+    check('V3.44.2 global search placeholder has no quick-notes mention', w.eval(`document.getElementById('globalSearch').placeholder`) === '搜索来访者、记录、目标、标签…');
+    check('V3.44.2 dashboard quick actions have no quick-note button', !w.eval(`[...document.querySelectorAll('button')].some(b=>b.getAttribute('onclick')==='openQuick()'&&b.textContent.includes('随手记'))`));
+    // Sidebar dividers: with every nav group visible, the group dividers show again
+    w.eval(`(()=>{const host=document.querySelector('.nav-scroll3341')||document.querySelector('nav');[...host.querySelectorAll('button[data-view]')].forEach(b=>b.style.display='');fixNavSeps343()})()`);
+    check('V3.44.2 sidebar dividers show between visible groups', w.eval(`(()=>{const host=document.querySelector('.nav-scroll3341')||document.querySelector('nav');const sp=[...host.querySelectorAll('.nav-sep3341')];const shown=sp.filter(x=>x.style.display==='').length;if(shown<2)console.log('NAVDBG seps='+JSON.stringify(sp.map(x=>x.style.display))+' kids='+[...host.children].map(k=>k.tagName+':'+(k.getAttribute&&k.getAttribute('data-view')||k.className||'')+':'+k.style.display).join(','));return shown>=2})()`));
+    // Billing header no longer carries the local-only disclaimer line
+    check('V3.44.2 billing disclaimer line removed', !html.includes('<p class="muted" style="margin:4px 0 0">账单与付款只作本地记录'));
+    // Print: the sidebar offset no longer squeezes printed pages; A4 page rule set
+    check('V3.44.2 print CSS uses the full page', html.includes('@page{size:A4') && html.includes('main{margin:0!important;width:auto!important'));
+    // Form rich-text editor is taller
+    check('V3.44.2 rich-text editor min-height raised', html.includes('min-height:52vh;max-height:74vh'));
+  } catch (e) { console.error('V3442 TEST ERROR', e); check('V3.44.2 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
