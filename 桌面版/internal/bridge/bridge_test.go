@@ -24,6 +24,8 @@ func (f *fakePlatform) PickFile(title string, pattern string) (string, error) {
 	return "", nil
 }
 
+func (f *fakePlatform) RequestQuit() {}
+
 func (f *fakePlatform) OpenURL(url string) error {
 	f.openedURLs = append(f.openedURLs, url)
 	return nil

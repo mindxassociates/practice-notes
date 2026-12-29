@@ -140,7 +140,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   w.saveQuick(); await flush();
   st = savedState();
   check('quick note persisted with pinned flag', st.quickNotes.length === 1 && st.quickNotes[0].pinned === true);
-  check('quick note renders immediately', w.document.getElementById('quickList').innerHTML.includes('督导提醒'));
+  check('V3.43.1 quick list page removed; note kept in data', !w.document.getElementById('quickList') && st.quickNotes.length === 1);
 
   // Goal
   w.openGoal();
@@ -813,13 +813,8 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.8 filled form stores answers + signed date', Object.values(rec38.answers || {}).includes('V38测试来访者') && rec38.status === '已签署' && !!rec38.signedDate);
     w.eval("printFormRecord('" + recId + "')");
     check('V3.8 printed form shows answers', w.document.getElementById('exportBody').innerHTML.includes('13800000000'));
-    // --- supervision ---
-    w.eval('openSupervision()');
-    w.document.getElementById('spSupervisor').value = '王督导';
-    w.document.getElementById('spTopics').value = '移情与反移情';
-    w.eval('saveSupervision()'); await flush();
-    st38 = savedState();
-    check('V3.8 supervision record saved', st38.supervisions.length === 1 && st38.supervisions[0].supervisor === '王督导');
+    // --- supervision module removed in V3.43.1 (UI gone; stored collection kept for data compat) ---
+    check('V3.43.1 supervision UI removed, data collection intact', typeof w.openSupervision === 'undefined' && Array.isArray(st38.supervisions) && st38.supervisions.length === 0);
     // --- CSV import ---
     const csv38 = '姓名,联系方式,性别,出生日期,状态\n导入甲,13811112222,女,1990/3/5,进行中\n导入甲,13811112222,女,1990/3/5,进行中\n导入乙,13933334444,男,,暂停';
     const clientsBefore = w.eval('db.clients.length');
@@ -1059,7 +1054,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   try {
     const T = w.eval(`todayLocal()`);
     const cid = 'v312c';
-    w.eval(`(()=>{db.clients.push({id:'${cid}',name:'V312来访者',status:'咨询中',dob:'1990-01-01',gender:'女',contact:'v312@example.com',start:'2026-01-05',defaultFee:'',tags:[],goals:'目标',context:'背景',checklist:{consent:true},plan:{},createdAt:new Date().toISOString()});
+    w.eval(`(()=>{db.clients.push({id:'${cid}',name:'V312来访者',status:'咨询中',dob:'1990-01-01',gender:'女',contact:'v312@example.com',start:'2026-01-05',defaultFee:'300',tags:[],goals:'目标',context:'背景',checklist:{consent:true},plan:{},createdAt:new Date().toISOString()});
     db.sessions.push({id:'v312s',clientId:'${cid}',date:'${T}',type:'个体咨询',template:'进展记录',presenting:'V312主诉',work:'V312干预',next:'V312下次关注',createdAt:new Date().toISOString()});
     db.events.push({id:'v312ev',clientId:'${cid}',date:'${T}',time:'16:00',title:'心理咨询',type:'心理咨询',status:'已确认',modality:'视频',duration:50,createdAt:new Date().toISOString()});
     db.finance.push({id:'v312f',clientId:'${cid}',date:'${T}',type:'心理咨询',title:'咨询费',amount:300,received:0,status:'待收款',invoiceStatus:'未开票',createdAt:new Date().toISOString()});
@@ -1216,7 +1211,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.14.0 nav icons decorated', w.eval(`document.querySelectorAll('nav button[data-view] .nav-ico svg').length`) >= 20 && !!w.eval(`document.querySelector('nav button[data-view="calendar"] .nav-txt')`));
     check('V3.34.1 sidebar flattened: no collapsible section parents remain', w.eval(`document.querySelectorAll('.nav-parent').length === 0 && !!document.querySelector('nav button[data-view="sessions"]')`));
     check('V3.14.0 nav buttons draggable', w.eval(`document.querySelector('nav button[data-view="clients"]') !== null && [...document.querySelectorAll('[data-pdrag]')].length >= 10`));
-    check('V3.14.0 module manager built', !!w.eval(`document.getElementById('moduleMgr')`) && w.eval(`document.querySelectorAll('#modRows .mod-row').length`) === 17); // 17 since V3.34.1 (search + archive modules removed)
+    check('V3.14.0 module manager built', !!w.eval(`document.getElementById('moduleMgr')`) && w.eval(`document.querySelectorAll('#modRows .mod-row').length`) === 14); // 14 since V3.43.1 (quick-notes + supervision modules removed, Settings row dropped)
     // hide a module (V3.34.1: switches, not checkboxes)
     w.eval(`(()=>{const c=document.querySelector('[data-mod-vis="waitlist"]');if(c.getAttribute('aria-checked')==='true')c.click()})()`);
     check('V3.14.0 hiding module hides nav button', w.eval(`document.querySelector('nav button[data-view="waitlist"]').style.display`) === 'none');
@@ -1576,12 +1571,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.43.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.44.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.43.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.44.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -1743,6 +1738,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
 
   // ===== V3.30.0 TESTS: ten new measures (scoring + delivery modes + risk hooks) =====
   try {
+    w.eval(`setUiLang('zh')`); // V3.43.1: severity text renders in the current UI language; these assertions expect zh
     const S = (scale, ans) => w.eval(`scoreAssessment('${scale}', ${JSON.stringify(ans)})`);
     check('V3.30 Y-BOCS all 2s = 20 moderate with subtotals', (() => { const r = S('Y-BOCS', Array(10).fill(2)); return r.total === 20 && r.severity === '中度' && r.detail.includes('强迫思维 10'); })());
     check('V3.30 Y-BOCS 32 = extreme band edge', S('Y-BOCS', [4, 4, 4, 4, 4, 4, 4, 4, 0, 0]).severity === '极重度');
@@ -2677,7 +2673,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.38 tour does not auto-show on a workspace that already has data', w.eval(`maybeAutoTour338()===false&&!document.getElementById('tour338')`));
     const snap338 = savedState();
     w.eval(`db=blank();save()`); await flush();
-    check('V3.38 fresh workspace: tour offers on first entry (step 1 of 8, welcome copy)', w.eval(`maybeAutoTour338()===true&&!!document.getElementById('tour338')&&document.getElementById('tour338').textContent.includes('欢迎使用执业笔记')&&document.getElementById('tour338').textContent.includes('1 / 8')`));
+    check('V3.38 fresh workspace: tour offers on first entry (step 1 of 9, welcome copy)', w.eval(`maybeAutoTour338()===true&&!!document.getElementById('tour338')&&document.getElementById('tour338').textContent.includes('欢迎使用执业笔记')&&document.getElementById('tour338').textContent.includes('1 / 9')`));
     w.eval(`[...document.querySelectorAll('#tour338 button')].find(b=>b.textContent.includes('先跳过')).click()`); await flush();
     check('V3.38 skip at step 1 dismisses and persists per-user seen state via persistWorkspace', !w.document.getElementById('tour338') && !!(savedState().settings.tourSeen338 && savedState().settings.tourSeen338.tester === 'skipped'));
     check('V3.38 skipped tour does not reappear on the next entry', w.eval(`maybeAutoTour338()===false&&!document.getElementById('tour338')`));
@@ -2685,11 +2681,11 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.38 Settings carries the replay-tour card', !!w.document.getElementById('tourCard338'));
     w.eval(`document.querySelector('#tourCard338 button').click()`);
     check('V3.38 replay from Settings opens the tour again', !!w.document.getElementById('tour338'));
-    w.eval(`for(let i=0;i<7;i++)tourNext338()`);
-    check('V3.38 tour walks to step 8 of 8', w.eval(`document.getElementById('tour338').textContent.includes('8 / 8')`));
-    w.eval(`tourPrev338()`);
-    check('V3.38 billing step (7/8) states the records-only boundary', w.eval(`document.getElementById('tour338').textContent.includes('7 / 8')&&document.getElementById('tour338').textContent.includes('只记账，不实际收款、不提交理赔')`));
-    w.eval(`tourNext338();[...document.querySelectorAll('#tour338 button')].find(b=>b.textContent.trim()==='完成').click()`); await flush();
+    w.eval(`for(let i=0;i<8;i++)tourNext338()`);
+    check('V3.38 tour walks to step 9 of 9', w.eval(`document.getElementById('tour338').textContent.includes('9 / 9')`));
+    w.eval(`tourPrev338();tourPrev338()`);
+    check('V3.38 billing step (7/9) states the records-only boundary', w.eval(`document.getElementById('tour338').textContent.includes('7 / 9')&&document.getElementById('tour338').textContent.includes('只记账，不实际收款、不提交理赔')`));
+    w.eval(`tourNext338();tourNext338();[...document.querySelectorAll('#tour338 button')].find(b=>b.textContent.trim()==='完成').click()`); await flush();
     check('V3.38 finishing the tour dismisses it and records done', !w.document.getElementById('tour338') && savedState().settings.tourSeen338.tester === 'done');
     check('V3.38 finished tour does not reappear on the next entry', w.eval(`maybeAutoTour338()===false`));
     w.eval(`setUiLang('en')`); await tick();
@@ -3535,6 +3531,108 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`document.getElementById('clientDialog').close()`);
     w.eval(`setUiLang('zh')`);
   } catch (e) { console.error('V3421 TEST ERROR', e); check('V3.42.1 block completed without exception', false); }
+
+
+  // ===== V3.43.1: sidebar dedupe / module removal / merged receipts / prep fees / bill dates / severity language / checklist / health check / tz settings =====
+  try {
+    check('V3.43.1 nav drops quicknotes + supervision buttons', w.eval(`document.querySelectorAll('nav button[data-view="quicknotes"],nav button[data-view="supervision"]').length`) === 0);
+    check('V3.43.1 quicknotes/supervision sections + dialog removed', w.eval(`!document.getElementById('quicknotes')&&!document.getElementById('supervision')&&!document.getElementById('supervisionDialog')`));
+    check('V3.43.1 module manager excludes quicknotes/supervision/settings rows', w.eval(`[...document.querySelectorAll('#modRows [data-mod-vis]')].every(b=>!['quicknotes','supervision','settings'].includes(b.dataset.modVis))`));
+    check('V3.43.1 quick-note dialog survives for chart stickies', w.eval(`typeof openQuick`) === 'function');
+    check('V3.43.1 sidebar dedupe: favorites render once, main copies hidden', w.eval(`document.querySelectorAll('#favNav button[data-view]').length`) === 5 && w.eval(`[...document.querySelectorAll('nav button[data-view]')].filter(b=>!b.closest('#favNav')&&['dashboard','calendar','clients','sessions','finance'].includes(b.dataset.view)).every(b=>b.style.display==='none')`));
+
+    w.eval(`db.clients.push({id:'c3431',name:'合并口径测试',status:'进行中',start:'2026-10-01',defaultFee:300,tags:[],checklist:{}});save();`);
+    const cash0 = w.eval(`billCashReceived3431()`), open0 = w.eval(`billOpenBalance3431()`);
+    const todayS = w.eval(`todayLocal()`);
+    w.eval(`db.bills=db.bills||[];db.bills.push({id:'b3431',no:9101,clientId:'c3431',responsibility:'自费',status:'未结清',comments:'',dueDate:'2020-01-01',createdAt:'2026-12-27T02:00:00.000Z',lines:[{id:'l3431',sessionId:'',date:'2026-12-20',description:'个人咨询',billed:900,clientDue:900}],payments:[{id:'p3431a',kind:'来访者',amount:500,date:'${todayS}',method:'微信'},{id:'p3431b',kind:'保险',amount:100,date:'2026-12-05',method:''},{id:'p3431c',kind:'信用额',amount:50,date:'${todayS}',method:''},{id:'p3431d',kind:'来访者',amount:999,date:'${todayS}',method:'',voidedAt:'2026-12-28'}]});save();`);
+    check('V3.43.1 bill cash received excludes credit + voided (+600)', w.eval(`billCashReceived3431()`) === cash0 + 600);
+    check('V3.43.1 bill open balance merges into pending (+250)', w.eval(`billOpenBalance3431()`) === open0 + 250);
+    const finPaid0 = parseFloat(w.eval(`renderFinance();document.getElementById('finPaid').textContent`).replace(/[^0-9.\-]/g, ''));
+    w.eval(`db.finance.push({id:'f3431',clientId:'c3431',date:'${todayS}',type:'咨询收费',description:'流水',amount:200,received:200,status:'已收款',method:'现金'});save();renderFinance();`);
+    const finPaid1 = parseFloat(w.eval(`document.getElementById('finPaid').textContent`).replace(/[^0-9.\-]/g, ''));
+    check('V3.43.1 finPaid counts finance received on top of bill cash', finPaid1 === finPaid0 + 200);
+
+    w.eval(`db.sessions.push({id:'s3431',clientId:'c3431',date:'2026-12-26',type:'心理咨询',template:'SOAP',fee:300});save();`);
+    check('V3.43.1 prep due = bill balance 250 + unbilled 300 = 550', w.eval(`prepDataV312('c3431').due`) === 550);
+    check('V3.43.1 bill created date renders in local time (TZ=America/Chicago)', w.eval(`fmtBillDate328('2026-12-27T02:00:00.000Z')`) === '2026-12-26' && w.eval(`fmtBillDate328('2026-12-27')`) === '2026-12-27');
+
+    const healthT = w.eval(`healthIssues3431().map(x=>x.t)`);
+    check('V3.43.1 health check flags overdue open bill', healthT.includes('超期未结清账单'));
+    w.eval(`db.finance.push({id:'f3431b',clientId:'c3431',date:'${todayS}',type:'咨询收费',description:'疑似重复',amount:500,received:500,status:'已收款',method:'微信'});save();`);
+    check('V3.43.1 health check flags suspected duplicate entry', w.eval(`healthIssues3431().map(x=>x.t)`).includes('疑似重复记账'));
+    check('V3.43.1 health check view + datacenter entry exist', w.eval(`!!document.getElementById('healthcheck3431')&&!!document.getElementById('healthEntry3431')`));
+
+    w.eval(`db.assessments.push({id:'a3431',clientId:'c3431',scale:'Y-BOCS',date:'2026-12-20',answers:[1,1,1,1,1,1,1,1,1,1],total:10,severity:'轻度',detail:'轻度强迫症状（强迫思维 5，强迫行为 5）',flag:false});save();`);
+    w.eval(`setUiLang('en')`); await tick(); await tick();
+    check('V3.43.1 severity recomputed in current language (EN)', w.eval(`sevNow3431(db.assessments.find(a=>a.id==='a3431')).severity`) === 'Mild' && /obsessive-compulsive/.test(w.eval(`sevNow3431(db.assessments.find(a=>a.id==='a3431')).detail`)));
+    check('V3.43.1 flag list text renders in English', w.eval(`flagListText('PHQ-9')`).includes('Self-harm'));
+    w.eval(`setUiLang('zh')`); await tick(); await tick();
+    check('V3.43.1 severity back to Chinese in ZH mode', w.eval(`sevNow3431(db.assessments.find(a=>a.id==='a3431')).severity`) === '轻度');
+
+    w.eval(`db.forms.push({id:'fm3431',name:'知情同意书'});db.formRecords.push({id:'fr3431',clientId:'c3431',formId:'fm3431',status:'已签署'});save();viewClient('c3431');`);
+    await tick(); await tick();
+    check('V3.43.1 checklist auto-checks from a signed packet form', w.eval(`db.clients.find(c=>c.id==='c3431').checklist.consent`) === true);
+    w.eval(`(function(){var c=db.clients.find(c=>c.id==='c3431');checklistItemsV312(c).forEach(it=>c.checklist[it[0]]=true);save()})();viewClient('c3431');`);
+    await tick(); await tick();
+    check('V3.43.1 completed checklist collapses to one line', w.eval(`document.getElementById('clientDetail').innerHTML.includes('建档清单已完成')`));
+
+    w.eval(`db.settings.defaultTz3431='America/New_York';save();openEvent('');`);
+    check('V3.43.1 new event takes the default-tz setting', w.eval(`document.getElementById('eTimezone').value`) === 'America/New_York');
+    w.eval(`document.getElementById('eventDialog').close();db.settings.defaultTz3431='';save();openEvent('');`);
+    check('V3.43.1 unset default tz falls back to Asia/Shanghai', w.eval(`document.getElementById('eTimezone').value`) === 'Asia/Shanghai');
+    w.eval(`document.getElementById('eventDialog').close();`);
+    w.eval(`db.clients.find(c=>c.id==='c3431').clientTz='America/New_York';save();`);
+    check('V3.43.1 dual time shows by default and hides when switched off', w.eval(`dualTime322({clientId:'c3431',date:'2026-12-28',time:'10:00',timezone:'Asia/Shanghai'})`) !== '' && w.eval(`db.settings.dualTz3431='0';save();dualTime322({clientId:'c3431',date:'2026-12-28',time:'10:00',timezone:'Asia/Shanghai'})`) === '');
+    w.eval(`db.settings.dualTz3431='1';save();`);
+    check('V3.43.1 tz settings card exists', w.eval(`!!document.getElementById('tzCard3431')`));
+    check('V3.43.1 quick jump: health registered, modules gone, 模版 tolerated', w.eval(`QJ_VIEWS.some(v=>v[0]==='healthcheck3431')&&!QJ_VIEWS.some(v=>v[0]==='quicknotes'||v[0]==='supervision')`) && w.eval(`renderQJ('模版');qjItems.some(i=>i.label.includes('模板'))`));
+    check('V3.43.1 tour gains the feature-index / time-zone step', w.eval(`TOUR_STEPS338[TOUR_STEPS338.length-1].t[0]`).includes('跨境时区'));
+  } catch (e) { console.error('V3431 TEST ERROR', e); check('V3.43.1 block completed without exception', false); }
+
+  // ===== V3.44.0: one-click update card (manual check only) =====
+  try {
+    w.eval(`showView('settings')`); await tick();
+    check('V3.44.0 update card exists in Settings', !!w.eval(`document.getElementById('updCard3440')`));
+    check('V3.44.0 update card shows the current version', w.eval(`(()=>{const nv=document.querySelector('.nav-version');const card=document.getElementById('updCard3440');return !!nv&&!!card&&card.textContent.includes(nv.textContent.trim())})()`));
+    check('V3.44.0 update card has a manual check button', w.eval(`(()=>{const card=document.getElementById('updCard3440');return !!card&&[...card.querySelectorAll('button')].some(b=>b.textContent.includes('检查更新'))&&typeof updCheck3440==='function'})()`));
+    w.eval(`updCheck3440()`); await tick(); await tick();
+    check('V3.44.0 check without a desktop bridge degrades to a retry state (no crash)', w.eval(`updState3440.phase`) === 'error' && w.eval(`document.getElementById('updBody3440').textContent`).includes('重试'));
+    w.eval(`setUiLang('en')`); await new Promise(r => setTimeout(r, 450));
+    check('V3.44.0 update card renders in English', w.eval(`(()=>{const card=document.getElementById('updCard3440');return !!card&&card.textContent.includes('Software Update')&&card.textContent.includes('Check for updates')})()`));
+    w.eval(`setUiLang('zh')`); await new Promise(r => setTimeout(r, 450));
+    check('V3.44.0 update card back to Chinese', w.eval(`(()=>{const card=document.getElementById('updCard3440');return !!card&&card.textContent.includes('软件更新')&&card.textContent.includes('检查更新')})()`));
+  } catch (e) { console.error('V3440 TEST ERROR', e); check('V3.44.0 block completed without exception', false); }
+
+  // ===== V3.44.0: quick phrases (in-app text expansion) =====
+  try {
+    check('V3.44.0 phrase seeds: 18 built-ins, every keyword starts with ;', w.eval(`qpList().length`) === 18 && w.eval(`qpList().every(p=>p.kw.indexOf(';')===0)`));
+    check('V3.44.0 phrase seeds are language-pure (no mixed zh/en in one phrase)', w.eval(`qpList().every(p=>{const zh=/[\u4e00-\u9fff]/.test(p.text);const en=/[A-Za-z]{4,}/.test(p.text.replace(/#\{[^}]+\}/g,''));return !(zh&&en)})`));
+    const qpT = (setup) => w.eval(`(()=>{const t=document.createElement('textarea');t.id='qpTest';document.body.appendChild(t);${setup};return t})()`);
+    qpT(`t.value=';rq';t.focus();t.setSelectionRange(3,3);t.dispatchEvent(new Event('input',{bubbles:true}))`);
+    check('V3.44.0 ;rq expands to today date', w.eval(`document.getElementById('qpTest').value`) === w.eval(`todayLocal()`));
+    w.eval(`document.getElementById('qpTest').remove()`);
+    qpT(`t.value=';hx';t.focus();t.setSelectionRange(3,3);t.dispatchEvent(new Event('input',{bubbles:true}))`);
+    check('V3.44.0 ;hx expands with cursor placed at the #{cursor} mark', w.eval(`(()=>{const t=document.getElementById('qpTest');return t.value.indexOf('本次会谈主要围绕')===0&&t.selectionStart===t.value.indexOf('展开')&&t.value.includes('下次会谈计划')})()`));
+    w.eval(`document.getElementById('qpTest').remove()`);
+    qpT(`t.value=';zy';t.focus();t.setSelectionRange(3,3);t.dispatchEvent(new Event('input',{bubbles:true}))`);
+    check('V3.44.0 ;zy asks for input on expand', !!w.eval(`document.getElementById('qpFillDlg')`));
+    w.eval(`document.querySelector('#qpFillDlg input').value='呼吸练习';document.getElementById('qpFillOk').click()`);
+    check('V3.44.0 filled value lands in the expanded text', w.eval(`document.getElementById('qpTest').value`).includes('呼吸练习'));
+    w.eval(`document.getElementById('qpTest').remove()`);
+    w.eval(`db.settings.quickPhrases.push({id:'qpzz',kw:';zz',text:'自定义短语内容',enabled:true});save()`);
+    qpT(`t.value=';zz';t.focus();t.setSelectionRange(3,3);t.dispatchEvent(new Event('input',{bubbles:true}))`);
+    check('V3.44.0 custom phrase expands', w.eval(`document.getElementById('qpTest').value`) === '自定义短语内容');
+    w.eval(`document.getElementById('qpTest').remove()`);
+    w.eval(`db.settings.qpEnabled='0';save()`);
+    qpT(`t.value=';rq';t.focus();t.setSelectionRange(3,3);t.dispatchEvent(new Event('input',{bubbles:true}))`);
+    check('V3.44.0 master switch off disables expansion', w.eval(`document.getElementById('qpTest').value`) === ';rq');
+    w.eval(`document.getElementById('qpTest').remove();db.settings.qpEnabled='1';save()`);
+    w.eval(`showView('settings')`); await new Promise(r => setTimeout(r, 150));
+    check('V3.44.0 phrase manager card lists the phrases', w.eval(`(()=>{const c=document.getElementById('qpCard');return !!c&&c.querySelectorAll('.qp-row').length>=18})()`));
+    w.eval(`setUiLang('en')`); await new Promise(r => setTimeout(r, 500));
+    check('V3.44.0 phrase card renders in English', w.eval(`(()=>{const c=document.getElementById('qpCard');return !!c&&c.textContent.includes('Quick Phrases')})()`));
+    w.eval(`setUiLang('zh')`); await new Promise(r => setTimeout(r, 500));
+  } catch (e) { console.error('V3440QP TEST ERROR', e); check('V3.44.0 phrases block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

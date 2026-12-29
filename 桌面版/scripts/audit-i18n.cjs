@@ -111,7 +111,12 @@ const fakeInvoke = async (cmd, args = {}) => {
   // (avatar initial) — is data, not UI text, so it is by-design in both modes.
   const dn = w.eval(`(typeof currentAuthUser !== 'undefined' && currentAuthUser && currentAuthUser.displayName) || ''`);
   const nameDataOnly = t => { if (!dn) return false; if (t.length === 1 && dn.includes(t)) return true; return !/[一-鿿]/.test(t.split(dn).join('')); };
-  const realLeaks = [...leaks.keys()].filter(t => t !== '中文' && !t.includes('（tester）') && !t.startsWith('Configure the message template') && !nameDataOnly(t));
+  // Quick-phrase rule (V3.44.0): a stored phrase's own text is user data, shown
+  // as authored in the phrase manager in both UI languages (like note text),
+  // so exact phrase texts and their 60-char manager previews are by-design.
+  const qpTexts = new Set();
+  try { for (const p of w.eval('qpList()')) { qpTexts.add(p.text); if (p.text.length > 60) qpTexts.add(p.text.slice(0, 60) + '…'); } } catch (e) {}
+  const realLeaks = [...leaks.keys()].filter(t => t !== '中文' && !t.includes('（tester）') && !t.startsWith('Configure the message template') && !nameDataOnly(t) && !qpTexts.has(t));
   console.log('\n=== RESULT:', realLeaks.length === 0 ? 'CLEAN (only by-design strings remain)' : 'LEAKS REMAIN');
   realLeaks.forEach(t => console.log('LEAK:', JSON.stringify(t.slice(0, 90))));
   process.exit(realLeaks.length === 0 ? 0 : 1);

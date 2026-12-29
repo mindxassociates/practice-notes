@@ -23,7 +23,7 @@ import (
 
 // AppVersion is the product version; scripts/check-version.cjs keeps it in
 // sync with wails.json and the README.
-const AppVersion = "3.43.0"
+const AppVersion = "3.44.0"
 
 //go:embed all:web
 var webAssets embed.FS
@@ -102,6 +102,15 @@ func (p *platform) PickFile(title string, pattern string) (string, error) {
 	return wailsruntime.OpenFileDialog(ctx, opts)
 }
 
+func (p *platform) RequestQuit() {
+	p.mu.Lock()
+	ctx := p.ctx
+	p.mu.Unlock()
+	if ctx != nil {
+		wailsruntime.Quit(ctx)
+	}
+}
+
 func (p *platform) OpenURL(url string) error {
 	p.mu.Lock()
 	ctx := p.ctx
@@ -152,6 +161,10 @@ func registerProtocol() {
 }
 
 func main() {
+	if runUpdateHelperIfRequested(os.Args[1:]) {
+		return
+	}
+	cleanupPostUpdate()
 	assets, err := fs.Sub(webAssets, "web")
 	if err != nil {
 		panic(err)
@@ -159,6 +172,7 @@ func main() {
 	rt := core.NewRuntime()
 	pf := &platform{}
 	br := bridge.New(rt, pf)
+	br.Version = AppVersion
 
 	if u := deepLinkFromArgs(os.Args[1:]); u != "" {
 		bridge.SetPendingDeepLink(u)

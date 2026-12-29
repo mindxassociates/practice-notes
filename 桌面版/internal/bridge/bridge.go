@@ -26,11 +26,17 @@ type Platform interface {
 	// PickFile shows the OS file-open dialog (native, outside the web
 	// view) and returns the chosen path, or "" when the user cancels.
 	PickFile(title string, pattern string) (string, error)
+	// RequestQuit asks the app to shut down (used by one-click update
+	// after the swap helper has been launched).
+	RequestQuit()
 }
 
 type Bridge struct {
 	RT       *core.Runtime
 	Platform Platform
+	// Version is the running app's version (set by main from AppVersion);
+	// the update check compares it against the latest release.
+	Version string
 }
 
 func New(rt *core.Runtime, pf Platform) *Bridge {
@@ -77,6 +83,12 @@ func TakePendingDeepLink() string {
 // argument object (same shape the previous build received); the return
 // value is the JSON-encoded result.
 func (b *Bridge) Dispatch(cmd string, argsJSON string) (string, error) {
+	// Update commands manage their own state and never touch the data
+	// path; serve them without the runtime lock so a long download
+	// cannot block the app.
+	if strings.HasPrefix(cmd, "update_") {
+		return b.dispatchUpdate(cmd)
+	}
 	b.RT.Mu.Lock()
 	defer b.RT.Mu.Unlock()
 
