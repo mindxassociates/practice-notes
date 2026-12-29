@@ -1571,12 +1571,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.44.0');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.44.1');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.44.0');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.44.1');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -3633,6 +3633,35 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.44.0 phrase card renders in English', w.eval(`(()=>{const c=document.getElementById('qpCard');return !!c&&c.textContent.includes('Quick Phrases')})()`));
     w.eval(`setUiLang('zh')`); await new Promise(r => setTimeout(r, 500));
   } catch (e) { console.error('V3440QP TEST ERROR', e); check('V3.44.0 phrases block completed without exception', false); }
+
+  // ===== V3.44.1: settings grid must not leak onto other views =====
+  // V3.44.0 regression (found on Tim's machine): the layout style declared
+  // #settings{display:grid} unconditionally, which outranked .view{display:none},
+  // so the settings tabs/cards rendered above the client chart. jsdom cannot
+  // judge pixels, so this gates the cascade contract two ways: the injected
+  // stylesheet text, and the computed display of #settings per active view.
+  try {
+    const cssText = w.eval(`(document.getElementById('settingsLayout3440')||{textContent:''}).textContent`);
+    check('V3.44.1 settings grid is scoped to the active view', cssText.includes('#settings.active{display:grid') && !cssText.includes('#settings{display:grid') && !/@media \(max-width:920px\)\{\s*#settings\{/.test(cssText));
+    check('V3.44.1 non-card children of #settings span the full row', cssText.includes('#settings>:not(.card){grid-column:1/-1}'));
+    w.eval(`showView('settings')`); await tick();
+    check('V3.44.1 #settings computes to grid while it is the active view', w.eval(`getComputedStyle(document.getElementById('settings')).display`) === 'grid');
+    w.eval(`showView('clients')`); await tick();
+    check('V3.44.1 #settings computes to none on the clients view', w.eval(`getComputedStyle(document.getElementById('settings')).display`) === 'none');
+    const anyClient = w.eval(`db.clients && db.clients[0] && db.clients[0].id`);
+    if (anyClient) {
+      w.eval(`viewClient('${anyClient}')`); await tick();
+      check('V3.44.1 #settings computes to none on the client chart (the reported leak)', w.eval(`document.getElementById('clientDetail').classList.contains('active') && getComputedStyle(document.getElementById('settings')).display === 'none'`) === true);
+    } else {
+      check('V3.44.1 chart leak check had a client to open', false);
+    }
+    // Lone visible card in a tab spans the full row (Tim screenshot: notify tab).
+    w.eval(`showView('settings')`); await tick();
+    w.eval(`setSettingsTab('notify')`); await new Promise(r => setTimeout(r, 200));
+    check('V3.44.1 the only visible card in the notify tab is tagged set-wide', w.eval(`(()=>{const vis=[...document.querySelectorAll('#settings .card')].filter(c=>c.style.display!=='none');return vis.length>=1&&vis.every(c=>c.classList.contains('set-wide')||c.id==='moduleMgr'||c.id==='qpCard'||!!c.querySelector('table'))})()`));
+    w.eval(`setSettingsTab('general')`); await new Promise(r => setTimeout(r, 200));
+    check('V3.44.1 set-wide lone tag clears when the tab has several cards', w.eval(`(()=>{const vis=[...document.querySelectorAll('#settings .card')].filter(c=>c.style.display!=='none'&&!c.querySelector('table')&&c.id!=='moduleMgr'&&c.id!=='qpCard');return vis.length<2||vis.every(c=>!c.classList.contains('set-wide'))})()`));
+  } catch (e) { console.error('V3441 TEST ERROR', e); check('V3.44.1 block completed without exception', false); }
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);

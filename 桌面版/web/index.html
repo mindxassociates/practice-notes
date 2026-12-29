@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.44.0</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.44.1</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -8959,7 +8959,7 @@ function buildExport343(onlyClientId){
   var counts={}; Object.keys(S).forEach(function(k){counts[k]=S[k].length});
   var total=0; Object.keys(counts).forEach(function(k){total+=counts[k]});
   var now=new Date();
-  var doc={format:'practice-notes-export',formatVersion:1,exportedAt:now.toISOString(),exportedAtLocal:now.toLocaleString('sv-SE'),timezone:tzDoc,appVersion:'V3.44.0',exportedBy:by,scope:{type:'provider',providerId:by,providerName:by},excluded:['本地账户与密码','审计日志（本机自有链）'],counts:counts,totalRecords:total,servicesCatalog:cat,sections:S};
+  var doc={format:'practice-notes-export',formatVersion:1,exportedAt:now.toISOString(),exportedAtLocal:now.toLocaleString('sv-SE'),timezone:tzDoc,appVersion:'V3.44.1',exportedBy:by,scope:{type:'provider',providerId:by,providerName:by},excluded:['本地账户与密码','审计日志（本机自有链）'],counts:counts,totalRecords:total,servicesCatalog:cat,sections:S};
   if(dirty)save343();
   return doc;
 }
@@ -9424,16 +9424,22 @@ ensureQpCard();
 
 </script>
 <script>
-// ===== V3.44.0 settings layout polish: two-column card grid, unified card headers, pill tabs =====
+// ===== V3.44.0 settings layout polish + V3.44.1 leak fix =====
+// V3.44.0 scoped the grid to #settings unconditionally; that outranked
+// .view{display:none}, so the settings tabs/cards rendered on every other
+// view too (e.g. stacked above the client chart). V3.44.1: the grid applies
+// only while #settings is the active view, every non-card child spans the
+// full row (a stray block used to push a tab's lone card into column 2), and
+// a tab's only visible card spans the full row.
 // Presentation only: no card moves between tabs, no ids or handlers change.
 (function(){
  var css=''
- +'#settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}'
- +'#settings>h2,#settings>p,#settingsTabs{grid-column:1/-1}'
+ +'#settings.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}'
+ +'#settings>h2,#settings>p,#settingsTabs,#settings>:not(.card){grid-column:1/-1}'
  +'#settings .card{margin:0;padding:18px}'
  +'#settings .card.set-wide{grid-column:1/-1}'
  +'#moduleMgr,#qpCard{grid-column:1/-1}'
- +'@media (max-width:920px){#settings{grid-template-columns:minmax(0,1fr)}#settings .card.set-wide,#moduleMgr,#qpCard{grid-column:auto}}'
+ +'@media (max-width:920px){#settings.active{grid-template-columns:minmax(0,1fr)}#settings .card.set-wide,#moduleMgr,#qpCard{grid-column:auto}}'
  +'#settings .card h3{font-size:15px;font-weight:600;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}'
  +'#settings .card h3::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--accent,#4A778B);flex:none}'
  +'#settings .card p.muted{font-size:13px;line-height:1.6}'
@@ -9444,9 +9450,10 @@ ensureQpCard();
  +'#settings .field{margin-bottom:10px}'
  +'#settings .row{gap:8px}';
  var st=document.createElement('style');st.id='settingsLayout3440';st.textContent=css;document.head.appendChild(st);
- function tagWide(){try{document.querySelectorAll('#settings .card').forEach(function(c){if(c.querySelector('table'))c.classList.add('set-wide')})}catch(e){}}
+ function tagWide(){try{var cards=document.querySelectorAll('#settings .card');var vis=[];cards.forEach(function(c){if(c.querySelector('table'))c.classList.add('set-wide');if(c.style.display!=='none')vis.push(c)});cards.forEach(function(c){if(c.id==='moduleMgr'||c.id==='qpCard'||c.querySelector('table'))return;c.classList.toggle('set-wide',vis.length===1&&vis[0]===c)})}catch(e){}}
  tagWide();
  try{var _sv=showView;showView=function(v){var r=_sv.apply(this,arguments);if(v==='settings')setTimeout(tagWide,80);return r}}catch(e){}
+ try{var _stt=setSettingsTab;if(typeof _stt==='function')setSettingsTab=function(t){var r=_stt.apply(this,arguments);setTimeout(tagWide,60);return r}}catch(e){}
 })();
 
 </script>
