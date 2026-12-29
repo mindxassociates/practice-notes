@@ -190,3 +190,5 @@ Windows 双击 `build-windows.bat`、macOS 运行 `build-macos.sh`，产物收�
 
 * **安装版**：通过安装程序安装到本机（Windows 安装包 / macOS .dmg），数据保存在系统应用数据目录。
 * **便携版**：免安装，解压即用；数据保存在程序旁的便携文件夹中，适合 U 盘随身携带。
+
+> 进阶用法：把便携版文件夹放进云盘同步目录（例如签有 BAA 的 Google Workspace 云端硬盘），可以实现一个人在两台电脑之间接着用同一份加密数据。设置步骤与串行使用等注意事项见《便携模式 + 云盘漫游指南》：https://app.mindx.us/practice-notes/sync-guide.html

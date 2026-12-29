@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>便携模式 + 云盘漫游指南 · 执业笔记 Practice Notes</title>
+<meta name="description" content="执业笔记便携模式进阶用法：把程序文件夹放进签有 BAA 的 Google Workspace 云端硬盘，在两台电脑之间安全地接着用同一份加密数据。">
+<style>
+  :root { --bg:#07111f; --panel:rgba(255,255,255,.04); --line:rgba(139,180,200,.18); --text:#e8f0f4; --muted:#9db4c0; --brand:#67c7d8; --warn:#f0c987; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Optimistic","PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+  .wrap { max-width:880px; margin:0 auto; padding:28px 20px 64px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; }
+  .back { color:var(--brand); text-decoration:none; font-weight:600; font-size:15px; }
+  .back:hover { text-decoration:underline; }
+  .lang-toggle { display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .lang-toggle button { background:transparent; color:var(--muted); border:0; padding:6px 14px; font-size:14px; cursor:pointer; }
+  .lang-toggle button.active { background:rgba(103,199,216,.18); color:var(--text); }
+  h1 { font-size:clamp(26px,4vw,36px); letter-spacing:-.02em; margin:0 0 10px; }
+  h2 { font-size:20px; margin:34px 0 12px; }
+  p, li { color:#d7e3ea; font-size:15px; line-height:1.8; }
+  .intro { color:var(--muted); }
+  ol.steps li { margin-bottom:10px; }
+  .card { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:18px 20px; margin:14px 0; }
+  .card.warn { border-color:rgba(240,201,135,.35); }
+  .card h3 { margin:0 0 8px; font-size:16px; }
+  .card p { margin:0; }
+  code { background:rgba(103,199,216,.12); padding:1px 6px; border-radius:6px; font-size:13.5px; }
+  footer { color:var(--muted); font-size:13px; margin-top:38px; line-height:1.7; }
+  footer a { color:var(--brand); text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="index.html" data-zh="← 返回产品页" data-en="← Back to the product page">← 返回产品页</a>
+    <div class="lang-toggle" role="group" aria-label="Language / 语言">
+      <button type="button" id="langZh" class="active">中文</button>
+      <button type="button" id="langEn">EN</button>
+    </div>
+  </div>
+
+  <h1 data-zh="进阶用法：便携模式 + 云盘漫游" data-en="Advanced setup: portable mode + cloud-drive roaming">进阶用法：便携模式 + 云盘漫游</h1>
+  <p class="intro" data-zh="执业笔记默认是单机工具，数据只在你的电脑上。如果你有两台电脑（比如诊所和家里），又希望接着用同一份数据，可以用便携模式把整个程序文件夹放进云端硬盘同步：数据文件跟着云盘走，在另一台电脑上打开、登录，就是同一份工作区。本指南以签有 BAA 的 Google Workspace 云端硬盘为例，其他云盘原理相同。" data-en="Practice Notes is a single-machine tool by default. If you work on two computers (office and home, say) and want the same data on both, portable mode lets you keep the whole app folder inside a synced cloud drive: the data file travels with the drive, and opening the app on the other machine with the same sign-in gives you the same workspace. This guide uses a Google Workspace drive covered by a BAA as the example; the principle is the same for other drives.">执业笔记默认是单机工具，数据只在你的电脑上。如果你有两台电脑（比如诊所和家里），又希望接着用同一份数据，可以用便携模式把整个程序文件夹放进云端硬盘同步：数据文件跟着云盘走，在另一台电脑上打开、登录，就是同一份工作区。本指南以签有 BAA 的 Google Workspace 云端硬盘为例，其他云盘原理相同。</p>
+
+  <h2 data-zh="为什么这样做是安全的" data-en="Why this is safe">为什么这样做是安全的</h2>
+  <p data-zh="两层保护叠在一起：第一，执业笔记的数据是逐条加密存储的，密钥由你的登录密码派生，同步到云盘上的始终是密文，云服务商读不到内容，密码也从不经过云盘；第二，Google Workspace 的 BAA 覆盖云端硬盘服务，把工作文件放在其中有 BA 兜底。请自行确认你的 Workspace 已签署 BAA 且云端硬盘在你的合规使用范围内。本产品不宣称通过任何合规认证，本指南是用法说明，不构成法律意见。" data-en="Two layers stack up: first, Practice Notes encrypts every record, with keys derived from your sign-in password — what syncs to the drive is always ciphertext, the provider cannot read it, and your password never passes through the drive. Second, the Google Workspace BAA covers Drive, so work files stored there sit under a business associate agreement. Confirm for yourself that your Workspace has a signed BAA and that Drive is within your compliant-use scope. This product does not claim any compliance certification, and this guide is usage information, not legal advice.">两层保护叠在一起：第一，执业笔记的数据是逐条加密存储的，密钥由你的登录密码派生，同步到云盘上的始终是密文，云服务商读不到内容，密码也从不经过云盘；第二，Google Workspace 的 BAA 覆盖云端硬盘服务，把工作文件放在其中有 BA 兜底。请自行确认你的 Workspace 已签署 BAA 且云端硬盘在你的合规使用范围内。本产品不宣称通过任何合规认证，本指南是用法说明，不构成法律意见。</p>
+
+  <h2 data-zh="设置步骤" data-en="Setup steps">设置步骤</h2>
+  <ol class="steps">
+    <li data-zh="在两台电脑上都安装 Google 云端硬盘桌面端，并把存放程序的文件夹设为镜像（离线可用），保证文件在本地是完整副本，不要用纯按需下载的流式模式。" data-en="Install Google Drive for desktop on both computers, and set the folder that holds the app to mirror (available offline), so files are complete local copies — do not rely on streaming/on-demand mode.">在两台电脑上都安装 Google 云端硬盘桌面端，并把存放程序的文件夹设为镜像（离线可用），保证文件在本地是完整副本，不要用纯按需下载的流式模式。</li>
+    <li data-zh="把执业笔记的程序文件夹（exe 和它所在的文件夹）放进云端硬盘的同步目录。" data-en="Put the Practice Notes app folder (the exe and its folder) inside the synced drive folder.">把执业笔记的程序文件夹（exe 和它所在的文件夹）放进云端硬盘的同步目录。</li>
+    <li data-zh="在 exe 同目录新建一个空文件，命名为 portable.mode。之后数据会存进程序旁边的 Data 文件夹，而不是系统目录。" data-en="Create an empty file named portable.mode next to the exe. From then on, data lives in a Data folder beside the app instead of the system directory.">在 exe 同目录新建一个空文件，命名为 portable.mode。之后数据会存进程序旁边的 Data 文件夹，而不是系统目录。</li>
+    <li data-zh="在一台电脑上打开程序，按平时方式建账户、开始使用；用完后完全退出程序，等云端硬盘显示同步完成。" data-en="Open the app on one computer, create your account and work as usual; when done, quit the app fully and wait until Drive reports sync complete.">在一台电脑上打开程序，按平时方式建账户、开始使用；用完后完全退出程序，等云端硬盘显示同步完成。</li>
+    <li data-zh="到另一台电脑上，等云端硬盘把文件同步下来，打开同一个 exe，用同一个账户密码登录，就能看到全部数据。" data-en="On the other computer, wait for Drive to finish downloading, open the same exe, and sign in with the same account and password — your data is all there.">到另一台电脑上，等云端硬盘把文件同步下来，打开同一个 exe，用同一个账户密码登录，就能看到全部数据。</li>
+  </ol>
+  <p data-zh="注意：如果你之前一直在标准模式下使用，数据在系统目录里，不会自动出现在便携文件夹中。先在原电脑上用程序里的备份功能导出一份备份，再在便携模式下恢复进去，之后再开始云盘漫游。" data-en="Note: if you have been using standard mode, your data sits in the system directory and will not appear in the portable folder automatically. Export a backup from the original setup first, restore it once in portable mode, and roam from there.">注意：如果你之前一直在标准模式下使用，数据在系统目录里，不会自动出现在便携文件夹中。先在原电脑上用程序里的备份功能导出一份备份，再在便携模式下恢复进去，之后再开始云盘漫游。</p>
+
+  <h2 data-zh="三条使用纪律（重要）" data-en="Three rules that keep it safe">三条使用纪律（重要）</h2>
+  <div class="card warn">
+    <h3 data-zh="一次只在一台电脑上打开" data-en="One computer at a time">一次只在一台电脑上打开</h3>
+    <p data-zh="数据库是一个文件，不是为多人或多机同时写入设计的。换电脑前，先在这台完全退出程序，并确认云盘同步完成，再去另一台打开。两台同时开着用，轻则产生冲突副本，重则损坏数据库。" data-en="The database is a single file and is not designed for simultaneous writes. Before switching machines, quit the app completely on the current one and confirm sync has finished. Running it on two machines at once can create conflict copies — or corrupt the database.">数据库是一个文件，不是为多人或多机同时写入设计的。换电脑前，先在这台完全退出程序，并确认云盘同步完成，再去另一台打开。两台同时开着用，轻则产生冲突副本，重则损坏数据库。</p>
+  </div>
+  <div class="card warn">
+    <h3 data-zh="每台电脑本身要安全" data-en="Each computer must be secure">每台电脑本身要安全</h3>
+    <p data-zh="漫游意味着每台电脑上都有一份完整数据。请给每台电脑开磁盘加密和锁屏，密码不要复用。程序自己的自动锁定也要保持开启。" data-en="Roaming means every machine holds a full copy of your data. Keep disk encryption and screen lock on for each computer, do not reuse passwords, and keep the app's own auto-lock enabled.">漫游意味着每台电脑上都有一份完整数据。请给每台电脑开磁盘加密和锁屏，密码不要复用。程序自己的自动锁定也要保持开启。</p>
+  </div>
+  <div class="card warn">
+    <h3 data-zh="备份照常做" data-en="Keep your backups">备份照常做</h3>
+    <p data-zh="云盘同步不是备份：误删会同步到所有电脑。程序的自动备份文件夹会一起同步，能挡一部分误操作，但请另外保留一份独立备份（比如定期导出的备份文件放在另一个地方）。升级程序时只替换 exe，不要动 Data 文件夹。" data-en="Sync is not backup: a deletion syncs everywhere too. The app's automatic backups travel with the folder and cover some mistakes, but keep an independent backup as well (for example, periodically exported backup files stored elsewhere). When upgrading, replace only the exe — never touch the Data folder.">云盘同步不是备份：误删会同步到所有电脑。程序的自动备份文件夹会一起同步，能挡一部分误操作，但请另外保留一份独立备份（比如定期导出的备份文件放在另一个地方）。升级程序时只替换 exe，不要动 Data 文件夹。</p>
+  </div>
+
+  <h2 data-zh="这不是什么" data-en="What this is not">这不是什么</h2>
+  <p data-zh="这不是实时同步，也不是多人协作：不能两台电脑同时写，不能手机上随手看，更不能多位咨询师共用一个工作区。它解决的只是一个人在两台电脑之间接着用同一份数据。需要多设备实时访问的场景，请使用所在执业系统提供的云端工具。" data-en="This is not real-time sync and not collaboration: no writing from two machines at once, no quick lookups from a phone, and no sharing one workspace among several therapists. It solves exactly one problem — one person continuing the same data across two computers. For real-time multi-device access, use the cloud tools provided by your practice system.">这不是实时同步，也不是多人协作：不能两台电脑同时写，不能手机上随手看，更不能多位咨询师共用一个工作区。它解决的只是一个人在两台电脑之间接着用同一份数据。需要多设备实时访问的场景，请使用所在执业系统提供的云端工具。</p>
+
+  <footer>
+    <span data-zh="执业笔记 · Mind X社区" data-en="Practice Notes · Mind X Associates">执业笔记 · Mind X社区</span>
+    &nbsp;·&nbsp;<a href="index.html" data-zh="产品页" data-en="Product page">产品页</a>
+    &nbsp;·&nbsp;<a href="versions.html" data-zh="版本历史" data-en="Version History">版本历史</a>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var TITLES = { zh: "便携模式 + 云盘漫游指南 · 执业笔记 Practice Notes", en: "Portable Mode + Cloud-Drive Roaming Guide · Practice Notes" };
+  var lang = "zh";
+  function applyLang(next) {
+    lang = next === "en" ? "en" : "zh";
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = TITLES[lang];
+    document.querySelectorAll("[data-zh]").forEach(function (el) { el.textContent = el.getAttribute("data-" + lang); });
+    document.getElementById("langZh").classList.toggle("active", lang === "zh");
+    document.getElementById("langEn").classList.toggle("active", lang === "en");
+    try { localStorage.setItem("pn-lang", lang); } catch (e) {}
+  }
+  var initial = "zh";
+  try { initial = localStorage.getItem("pn-lang") || ((navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"); } catch (e) {}
+  document.getElementById("langZh").addEventListener("click", function () { applyLang("zh"); });
+  document.getElementById("langEn").addEventListener("click", function () { applyLang("en"); });
+  applyLang(initial);
+})();
+</script>
+</body>
+</html>
