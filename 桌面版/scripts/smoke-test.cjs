@@ -1576,12 +1576,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.42.7');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.43.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.42.7');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.43.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -3303,6 +3303,53 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval(`(function(){var t=document.getElementById('theme');t.value='light';t.dispatchEvent(new Event('change',{bubbles:true}))})()`);
     await new Promise(r => setTimeout(r, 900)); await flush();
     check('V3.42.7 theme restored to light and UI follows', savedState().settings.theme === 'light' && w.eval(`document.body.classList.contains('dark')`) === false);
+
+    // V3.43.0: interop export / handoff round trip / deep link / C-SSRS EN
+    check('V3.43.0 C-SSRS carries English items and options', w.eval(`(MQ330['C-SSRS'].itemsEn||[]).length`) === 6 && w.eval(`(MQ330['C-SSRS'].optionsEn||[]).join(',')`) === 'No,Yes');
+    w.eval(`setUiLang('en');document.getElementById('aScale').value='C-SSRS';renderAssessmentItems()`);
+    check('V3.43.0 C-SSRS dialog renders English items + hint in EN mode', w.eval(`document.getElementById('aItems').textContent.includes('Have you wished you were dead')`) && w.eval(`document.getElementById('aItems').textContent.includes('do not need answers')`));
+    w.eval(`setUiLang('zh')`);
+    w.eval(`db.clients.push({id:'c343x',name:'互通测试',status:'进行中',dob:'1990-01-02',gender:'女',contact:'13800009999 · x@example.com',defaultFee:350,start:'2026-10-01',tags:['测试'],goals:'',context:'',createdAt:'2026-10-01T00:00:00.000Z',updatedAt:'2026-10-01T00:00:00.000Z'});
+    db.events.push({id:'e343x',clientId:'c343x',date:'2026-12-20',time:'10:00',endTime:'10:50',type:'心理咨询',title:'心理咨询',status:'已完成',mode:'视频',createdAt:'2026-10-01T00:00:00.000Z',updatedAt:'2026-10-01T00:00:00.000Z'});
+    db.sessions.push({id:'s343x',clientId:'c343x',eventId:'e343x',date:'2026-12-20',duration:50,mode:'视频',recordMode:'详细',focus:'焦点343',updates:'',work:'',response:'',plan:'',next:'',signedAt:'2026-12-20T03:00:00.000Z',createdAt:'2026-12-20T00:00:00.000Z',updatedAt:'2026-12-20T00:00:00.000Z'});
+    db.assessments.push({id:'a343x',clientId:'c343x',scale:'PHQ-9',date:'2026-12-20',answers:[1,1,1,1,1,1,1,1,0],total:8,severity:'',detail:'',flag:false,createdAt:'2026-12-20T00:00:00.000Z',updatedAt:'2026-12-20T00:00:00.000Z'});
+    db.finance.push({id:'f343x',clientId:'c343x',date:'2026-12-20',type:'咨询收费',amount:350,received:350,status:'已收款',method:'微信',description:'',notes:'',createdAt:'2026-12-20T00:00:00.000Z',updatedAt:'2026-12-20T00:00:00.000Z'});
+    db.bills.push({id:'b343x',no:9001,clientId:'c343x',responsibility:'来访者',status:'已结清',comments:'',dueDate:'2027-01-19',createdAt:'2026-12-20T00:00:00.000Z',lines:[{sessionId:'s343x',date:'2026-12-20',description:'90834 - 个人咨询，45 分钟',billed:350,clientDue:350}],payments:[]});
+    save();`);
+    const doc343 = JSON.parse(w.eval(`JSON.stringify(__exportBuild343('c343x'))`));
+    check('V3.43.0 handoff doc has the cloud format header', doc343.format === 'practice-notes-export' && doc343.formatVersion === 1);
+    check('V3.43.0 handoff doc holds exactly the one client with note + measure', doc343.sections.Clients.length === 1 && doc343.sections.Clients[0].ClientID === 'c343x' && doc343.sections.NotesIndex.some(r => r.NoteID === 's343x') && doc343.sections.Measures.some(r => r.Instrument === 'PHQ-9'));
+    check('V3.43.0 export stamps portable ids on local records', w.eval(`db.clients.find(c=>c.id==='c343x').srcId`) === 'c343x');
+    doc343.sections.Templates = []; doc343.servicesCatalog = { services: [], products: [] }; doc343.sections.Settings = [];
+    w.eval(`['clients','events','sessions','assessments','finance','bills'].forEach(k=>{db[k]=db[k].filter(r=>['c343x','e343x','s343x','a343x','f343x','b343x'].indexOf(r.id)<0)});save();`);
+    w.eval(`window.__doc343=${JSON.stringify(doc343)};window.__importCloud327(window.__doc343,window.__doc343.exportedBy)`);
+    await flush();
+    check('V3.43.0 round trip restores the client', w.eval(`db.clients.some(c=>c.srcId==='c343x'&&c.name==='互通测试')`));
+    check('V3.43.0 round trip restores fee + gender from DesktopExtra', w.eval(`(function(){var c=db.clients.find(c=>c.srcId==='c343x');return !!c&&String(c.defaultFee)==='350'&&c.gender==='女'})()`));
+    check('V3.43.0 round trip restores the finance row', w.eval(`db.finance.some(f=>f.srcId==='f343x'&&Number(f.amount)===350)`));
+    check('V3.43.0 round trip restores the session with its focus', w.eval(`db.sessions.some(s=>s.srcId==='s343x'&&s.focus==='焦点343')`));
+    check('V3.43.0 round trip restores the bill with remapped session link', w.eval(`(function(){var s=db.sessions.find(s=>s.srcId==='s343x');var b=db.bills.find(b=>b.srcId==='b343x');return !!s&&!!b&&b.lines[0].sessionId===s.id})()`));
+    // UI path: file input -> FileReader stash -> summary observer enrichment
+    w.eval(`db.clients.push({id:'c343y',name:'交接乙',status:'进行中',dob:'1992-05-05',gender:'男',contact:'13900008888',defaultFee:280,start:'2026-11-01',tags:[],goals:'',context:'',createdAt:'2026-11-01T00:00:00.000Z',updatedAt:'2026-11-01T00:00:00.000Z'});save();`);
+    const docY = JSON.parse(w.eval(`JSON.stringify(__exportBuild343('c343y'))`));
+    docY.sections.Templates = []; docY.servicesCatalog = { services: [], products: [] }; docY.sections.Settings = [];
+    w.eval(`db.clients=db.clients.filter(c=>c.id!=='c343y');save();window.__docY=${JSON.stringify(docY)}`);
+    w.eval(`showView('datacenter');var inp=document.getElementById('ciFile327');var f=new File([JSON.stringify(window.__docY)],'handoff.json',{type:'application/json'});Object.defineProperty(inp,'files',{value:[f],configurable:true});inp.dispatchEvent(new Event('change',{bubbles:true}))`);
+    let uiOk343 = false;
+    for (let i = 0; i < 40 && !uiOk343; i++) { await new Promise(r => setTimeout(r, 150)); uiOk343 = w.eval(`db.clients.some(c=>c.srcId==='c343y'&&String(c.defaultFee)==='280')`); }
+    check('V3.43.0 UI import path enriches from DesktopExtra', uiOk343);
+    check('V3.43.0 import summary gains the enrichment line', w.eval(`(document.getElementById('ciSummary327')||{textContent:''}).textContent.includes('互通补充')`));
+    // deep link: practicenotes://client/<portable id> opens the chart after unlock
+    w.eval(`window.__dlUrl343='practicenotes://client/c343x';window.__COUNSELOR_TAURI_INVOKE__=function(cmd){if(cmd==='take_deep_link'){var u=window.__dlUrl343;window.__dlUrl343='';return Promise.resolve(u)}return Promise.reject(new Error('n/a'))}`);
+    await w.eval(`__tryDeepLink343()`);
+    check('V3.43.0 deep link opens the matching chart', w.eval(`document.getElementById('clientDetail').classList.contains('active')`));
+    // open-in-cloud bar appears for imported clients once a cloud URL is saved
+    w.eval(`db.settings.cloudBaseUrl343='https://cloud.example/app';save();viewClient(db.clients.find(c=>c.srcId==='c343x').id)`);
+    await tick();
+    let barOk343 = false;
+    for (let i = 0; i < 20 && !barOk343; i++) { await new Promise(r => setTimeout(r, 100)); barOk343 = !!w.eval(`document.getElementById('cloudOpenBar343')`); }
+    check('V3.43.0 chart shows the open-in-cloud bar', barOk343);
+    w.eval(`db.settings.cloudBaseUrl343='';save();`);
 
     // Forms: upload element type + preview
     check('V3.42 file-upload is the 15th element type', w.eval(`FE_TYPES_332.some(t=>t[0]==='upload')`) && w.eval(`FE_TYPES_332.length`) >= 15);

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"therapistworkstation/internal/core"
@@ -47,6 +48,31 @@ func marshalResult(v any, err error) (string, error) {
 	return string(b), nil
 }
 
+// Pending deep link (practicenotes://…) handed over by main: set when the
+// process is launched with a link, or when a second instance forwards one
+// through the single-instance lock. The frontend polls take_deep_link and
+// navigates after unlock. The link carries only a record ID, never data.
+var pendingDeepLink struct {
+	mu  sync.Mutex
+	url string
+}
+
+// SetPendingDeepLink stores a deep-link URL for the frontend to consume.
+func SetPendingDeepLink(u string) {
+	pendingDeepLink.mu.Lock()
+	defer pendingDeepLink.mu.Unlock()
+	pendingDeepLink.url = u
+}
+
+// TakePendingDeepLink returns the stored deep-link URL and clears it.
+func TakePendingDeepLink() string {
+	pendingDeepLink.mu.Lock()
+	defer pendingDeepLink.mu.Unlock()
+	u := pendingDeepLink.url
+	pendingDeepLink.url = ""
+	return u
+}
+
 // Dispatch runs one frontend command. argsJSON is the JSON-encoded
 // argument object (same shape the previous build received); the return
 // value is the JSON-encoded result.
@@ -78,6 +104,8 @@ func (b *Bridge) Dispatch(cmd string, argsJSON string) (string, error) {
 	}
 
 	switch cmd {
+	case "take_deep_link":
+		return marshalResult(TakePendingDeepLink(), nil)
 	case "startup_status":
 		return marshalResult(b.RT.StartupStatus())
 	case "startup_setup":

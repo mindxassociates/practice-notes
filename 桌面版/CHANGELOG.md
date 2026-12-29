@@ -1,5 +1,17 @@
 # 变更日志
 
+## V3.43.0 - 2026-12-28
+
+互通版：单机 ↔ 云端双向互通补齐（云端 → 单机自 V3.27 已有，本版补单机 → 云端与单机 ↔ 单机交接），加 practicenotes:// 深链、C-SSRS 英文题面与会前卡折行。存储集合无新增（仍 23 个），收费语义与签名方式（打字姓名 + 时间戳）不变；不做来访者门户、保险理赔 / 超级账单、在线支付。本软件不声称 HIPAA 合规。
+
+- 【新增·导出给云端 / 交接包】数据中心在云端导入卡下方新增导出卡（xfer343）：buildExport343 按 EXPORT-FORMAT 契约镜像生成 practice-notes-export v1 文档——Clients / Appointments（StartsAtEpoch 按事件时区两遍偏移求解）/ NotesIndex+NoteBodies（BodyJSON 只装 KNOWN 键）/ Measures（{a,d} 信封）/ TxPlans（仅 goals）/ IntakeIndex / Uploads（contentDataUrl）/ Templates / servicesCatalog。导出时给每条记录盖 srcId（缺失时 = 本地 id）与 srcHash（导出行哈希），落盘保存——本机再导入同一文件走既有引擎的去重/冲突路径。scope 为 provider（exportedBy = 设置里的咨询师姓名）。导出文件含完整记录，界面与 toast 均明示只走加密渠道。
+- 【新增·DesktopExtra 补全】导出文档的 sections.DesktopExtra 携带所选来访者的完整本地记录（clients/events/sessions/finance/bills/statements/credits/tasks/quickNotes）。导入侧在基础导入完成后由 enrich343 补全（程序化入口与文件导入流程双通道挂钩）：按 srcId 对齐，只填目标上的空字段（本地已编辑的值永不被覆盖），收费/账单等集合按 srcId 插入缺失项并重映射 clientId 与账单行的 sessionId/eventId。云端导入器忽略该段（格式增补、版本号不变）。
+- 【新增·在云端打开】导出卡内含云端地址输入（存 db.settings.cloudBaseUrl343，saveSettings 的展开保留未知键）；来访者有 srcId 且地址已填时，档案页顶部出现动作条，按钮以 <地址>?view=chart&client=<srcId> 在浏览器打开（云端直达路由由云端版实现）。
+- 【新增·深链】Go 侧：bridge 新增 take_deep_link 命令与进程级待处理链接存储；main 启动时扫描 argv、SingleInstanceLock（UniqueId mindx.practicenotes）把二次启动的链接转发给已运行实例并唤起窗口；Windows 启动时以 reg.exe 向 HKCU 注册 practicenotes 协议到当前 exe（免管理员、失败静默）。前端 tryDeepLink343 每 4 秒与解锁后轮询 take_deep_link，解析 client/<id> 后按本地 id 或 srcId 找人并 viewClient，未解锁时保持待处理。链接只携带编号。
+- 【补全·C-SSRS 英文】量表定义补 labelEn / introEn / itemsEn / optionsEn（英文题面为本表中文题面的忠实英译，与量表原文一致），量表对话框渲染器按界面语言解析（英文模式直接用英文题面渲染，跳题提示同步双语）；计分与跳题逻辑不变。
+- 【修复·会前准备卡横滚】#chartPrepCard 加 min-width:0 与段落 overflow-wrap:anywhere / word-break:break-word，「上次关注」长行折行显示，不再撑出横向滚动条。
+
+
 ## V3.42.7 - 2026-12-28
 
 主题「跟随系统」版：设置 → 工作台的主题下拉新增第三档「跟随系统」（EN: Follow system），界面明暗随操作系统外观走，系统切换时实时跟随。存储集合无新增（仍 23 个），收费语义与签名方式（打字姓名 + 时间戳）不变；不做来访者门户、保险理赔 / 超级账单、在线支付。本软件不声称 HIPAA 合规。

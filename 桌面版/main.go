@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"net/http"
+	"os"
 	"os/exec"
 	goruntime "runtime"
 	"strings"
@@ -22,7 +23,7 @@ import (
 
 // AppVersion is the product version; scripts/check-version.cjs keeps it in
 // sync with wails.json and the README.
-const AppVersion = "3.42.7"
+const AppVersion = "3.43.0"
 
 //go:embed all:web
 var webAssets embed.FS
@@ -121,6 +122,35 @@ func (p *platform) OpenURL(url string) error {
 	return cmd.Start()
 }
 
+// deepLinkFromArgs returns the first practicenotes:// argument, if any.
+// A link carries only a record ID (practicenotes://client/<id>), never data.
+func deepLinkFromArgs(args []string) string {
+	for _, a := range args {
+		if strings.HasPrefix(a, "practicenotes://") {
+			return a
+		}
+	}
+	return ""
+}
+
+// registerProtocol best-effort registers the practicenotes:// URL scheme
+// for the current user on Windows (HKCU, no admin rights needed), pointing
+// at this executable. macOS registration lives in the app bundle's
+// Info.plist (see build-macos.sh); other platforms are a no-op.
+func registerProtocol() {
+	if goruntime.GOOS != "windows" {
+		return
+	}
+	exe, err := os.Executable()
+	if err != nil || exe == "" {
+		return
+	}
+	base := `HKCU\Software\Classes\practicenotes`
+	_ = exec.Command("reg", "add", base, "/ve", "/d", "URL:Practice Notes", "/f").Run()
+	_ = exec.Command("reg", "add", base, "/v", "URL Protocol", "/d", "", "/f").Run()
+	_ = exec.Command("reg", "add", base+`\shell\open\command`, "/ve", "/d", `"`+exe+`" "%1"`, "/f").Run()
+}
+
 func main() {
 	assets, err := fs.Sub(webAssets, "web")
 	if err != nil {
@@ -129,6 +159,11 @@ func main() {
 	rt := core.NewRuntime()
 	pf := &platform{}
 	br := bridge.New(rt, pf)
+
+	if u := deepLinkFromArgs(os.Args[1:]); u != "" {
+		bridge.SetPendingDeepLink(u)
+	}
+	registerProtocol()
 
 	err = wails.Run(&options.App{
 		Title:     "Practice Notes",
@@ -139,6 +174,21 @@ func main() {
 		AssetServer: &assetserver.Options{
 			Assets:     assets,
 			Middleware: shimMiddleware(assets),
+		},
+		SingleInstanceLock: &options.SingleInstanceLock{
+			UniqueId: "mindx.practicenotes",
+			OnSecondInstanceLaunch: func(data options.SecondInstanceData) {
+				if u := deepLinkFromArgs(data.Args); u != "" {
+					bridge.SetPendingDeepLink(u)
+				}
+				pf.mu.Lock()
+				ctx := pf.ctx
+				pf.mu.Unlock()
+				if ctx != nil {
+					wailsruntime.WindowUnminimise(ctx)
+					wailsruntime.Show(ctx)
+				}
+			},
 		},
 		OnStartup: func(ctx context.Context) {
 			pf.setCtx(ctx)
