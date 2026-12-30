@@ -23,7 +23,7 @@ import (
 
 // AppVersion is the product version; scripts/check-version.cjs keeps it in
 // sync with wails.json and the README.
-const AppVersion = "3.45.0"
+const AppVersion = "3.45.1"
 
 //go:embed all:web
 var webAssets embed.FS
@@ -185,6 +185,7 @@ func main() {
 		Height:    780,
 		MinWidth:  900,
 		MinHeight: 620,
+		BackgroundColour: &options.RGBA{R: 0x4A, G: 0x77, B: 0x8B, A: 0xFF},
 		AssetServer: &assetserver.Options{
 			Assets:     assets,
 			Middleware: shimMiddleware(assets),

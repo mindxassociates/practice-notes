@@ -27,8 +27,40 @@ import (
 
 // stubMarker identifies a Wails binary built without the production tag:
 // such a binary only shows a build-tags dialog and can never run the app.
-// An update package containing it must never be applied.
-var stubMarker = []byte("will not build without the correct build tags")
+// An update package containing it must never be applied. The marker is the
+// stub dialog's full sentence, assembled at runtime from fragments: kept
+// as a single literal it would be compiled into every legitimate build,
+// and the updater would reject every real update package — including its
+// own next release (root-caused 2026-12-30: a V3.44.1 client refused the
+// genuine V3.45.0 package as an "incomplete build").
+var stubMarker = []byte(strings.Join([]string{
+	"Wails applications will not",
+	"build without the correct",
+	"build tags",
+}, " "))
+
+// minUpdatePackageSize is a second, independent stub discriminator: the
+// no-tags stub binary is ~9.9 MB while a real build is ~17.6 MB.
+const minUpdatePackageSize = 12_000_000
+
+// verifyUpdatePackage checks a downloaded update package before it may be
+// applied: plausible size, no stub marker, and a SHA-256 match when the
+// release feed provided a digest.
+func verifyUpdatePackage(data []byte, digest string) error {
+	if len(data) < minUpdatePackageSize {
+		return errors.New("update package failed verification (incomplete build)")
+	}
+	if bytes.Contains(data, stubMarker) {
+		return errors.New("update package failed verification (incomplete build)")
+	}
+	if strings.HasPrefix(digest, "sha256:") {
+		sum := sha256.Sum256(data)
+		if !strings.EqualFold(hex.EncodeToString(sum[:]), strings.TrimPrefix(digest, "sha256:")) {
+			return errors.New("update package failed verification (checksum mismatch)")
+		}
+	}
+	return nil
+}
 
 type updateState struct {
 	mu         sync.Mutex
@@ -287,18 +319,10 @@ func (b *Bridge) updateDownload() (string, error) {
 			fail(err)
 			return
 		}
-		if bytes.Contains(data, stubMarker) {
+		if err := verifyUpdatePackage(data, digest); err != nil {
 			_ = os.Remove(path)
-			fail(errors.New("update package failed verification (incomplete build)"))
+			fail(err)
 			return
-		}
-		if strings.HasPrefix(digest, "sha256:") {
-			sum := sha256.Sum256(data)
-			if !strings.EqualFold(hex.EncodeToString(sum[:]), strings.TrimPrefix(digest, "sha256:")) {
-				_ = os.Remove(path)
-				fail(errors.New("update package failed verification (checksum mismatch)"))
-				return
-			}
 		}
 		upd.mu.Lock()
 		upd.phase = "ready"
