@@ -794,7 +794,7 @@
     <!-- HERO -->
     <section class="hero">
       <div class="signal-field" aria-hidden="true"><span class="orbit o1"></span><span class="orbit o2"></span><span class="orbit o3"></span><span class="signal-core"></span></div>
-      <div class="eyebrow" data-zh="桌面应用 · 最新版 V3.45.1" data-en="Desktop App · Latest V3.45.1">桌面应用 · 最新版 V3.45.1</div>
+      <div class="eyebrow" data-zh="桌面应用 · 最新版 V3.45.2" data-en="Desktop App · Latest V3.45.2">桌面应用 · 最新版 V3.45.2</div>
       <h1>
         <span data-zh="来访者资料，" data-en="Your clients' records,">来访者资料，</span><br>
         <span class="h1-accent" data-zh="只留在你的电脑上。" data-en="kept on your computer.">只留在你的电脑上。</span>
@@ -815,7 +815,7 @@
         <div class="window-frame tilt">
           <div class="window-bar">
             <span class="window-dot r"></span><span class="window-dot y"></span><span class="window-dot g"></span>
-            <span class="window-title" data-zh="执业笔记 · 桌面版 V3.45.1" data-en="Practice Notes · Desktop V3.45.1">执业笔记 · 桌面版 V3.45.1</span>
+            <span class="window-title" data-zh="执业笔记 · 桌面版 V3.45.2" data-en="Practice Notes · Desktop V3.45.2">执业笔记 · 桌面版 V3.45.2</span>
           </div>
           <img id="heroShot" src="assets/shot-dashboard-zh.jpg" width="1166" height="773" alt="执业笔记今日工作台界面" data-zh-alt="执业笔记今日工作台界面" data-en-alt="Practice Notes — Today dashboard">
         </div>
@@ -855,7 +855,9 @@
           <button type="button" data-slide="3" aria-label="日程周视图"><img src="assets/shot-calendar.jpg" alt="" loading="lazy"></button>
           <button type="button" data-slide="4" aria-label="隐私模式"><img src="assets/shot-privacy.jpg" alt="" loading="lazy"></button>
           <button type="button" data-slide="5" aria-label="收入与收费"><img src="assets/shot-billing.jpg" alt="" loading="lazy"></button>
-          <button type="button" data-slide="6" aria-label="深色模式"><img src="assets/shot-dashboard-dark.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-slide="6" aria-label="咨询记录"><img src="assets/shot-session.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-slide="7" aria-label="转介网络"><img src="assets/shot-referrals.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-slide="8" aria-label="深色模式"><img src="assets/shot-dashboard-dark.jpg" alt="" loading="lazy"></button>
         </div>
       </div>
     </section>
@@ -952,9 +954,10 @@
     <section class="section" aria-labelledby="whatsnew-heading">
       <div class="whatsnew reveal">
         <div class="section-label" data-zh="最新版" data-en="Latest Release">最新版</div>
-        <h2 id="whatsnew-heading" data-zh="V3.45.1 有什么新变化" data-en="What's new in V3.45.1">V3.45.1 有什么新变化</h2>
-        <p class="wn-sub" data-zh="双修复版：程序内更新校验误判、启动闪屏：" data-en="A two-fix release: the in-app update check and the start-up flash:">双修复版：程序内更新校验误判、启动闪屏：</p>
+        <h2 id="whatsnew-heading" data-zh="V3.45.2 有什么新变化" data-en="What's new in V3.45.2">V3.45.2 有什么新变化</h2>
+        <p class="wn-sub" data-zh="记账双修复：未收款不再误记已结清，档案页未结清余额与收费页同口径：" data-en="Two bookkeeping fixes: unpaid fees no longer saved as settled, and chart balances now match the billing page:">记账双修复：未收款不再误记已结清，档案页未结清余额与收费页同口径：</p>
         <ul>
+          <li data-zh="V3.45.2 — 记账双修复：① 手工新建收费记录、实收为 0 时不再误记「已收款」，保存自动改为「待收款」；② 档案页「未结清余额」改为与收费页同一口径（待收款 / 部分收款余额 + 未结清账单），已在收费页结清的会谈不再被重复算作欠款；未出账会谈仍在账单区单独统计" data-en="V3.45.2 — Two bookkeeping fixes: (1) a fee record created by hand with nothing received yet no longer keeps the “Paid” default — on save it becomes “Outstanding”; (2) the chart’s outstanding balance now uses the same definition as the billing page (outstanding fee balances plus open bills), so a session already settled in the fee ledger is no longer counted as still owed; unbilled sessions remain listed separately in the billing area">V3.45.2 — 记账双修复：① 手工新建收费记录、实收为 0 时不再误记「已收款」，保存自动改为「待收款」；② 档案页「未结清余额」改为与收费页同一口径（待收款 / 部分收款余额 + 未结清账单），已在收费页结清的会谈不再被重复算作欠款；未出账会谈仍在账单区单独统计</li>
           <li data-zh="V3.45.1 — 修复程序内更新：此前的更新校验会把正规更新包误判为「不完整构建」而拒绝升级；本版改用新的双重判别，并且 V3.44.x / V3.45.0 用户可直接在程序内「检查更新」升到本版。另修复启动闪屏：打开程序直接停在登录页，不再先闪过工作台面板" data-en="V3.45.1 — In-app updating fixed: the update verification used to reject genuine packages as an “incomplete build”; it now uses a new two-part check, and V3.44.x / V3.45.0 users can update in place from the Software Update card. Also fixes the start-up flash: the app now opens straight onto the sign-in screen instead of flashing the workspace panels first">V3.45.1 — 修复程序内更新：此前的更新校验会把正规更新包误判为「不完整构建」而拒绝升级；本版改用新的双重判别，并且 V3.44.x / V3.45.0 用户可直接在程序内「检查更新」升到本版。另修复启动闪屏：打开程序直接停在登录页，不再先闪过工作台面板</li>
           <li data-zh="V3.45.0 — 密码至少 12 位且拦截常见弱密码；连续输错密码递增锁定（重启不清零），失败次数记入审计；新增恢复密钥：忘记密码可在登录页凭密钥重置，旧密钥用后作废；互通导出可勾选「加密导出」，凭密码加密、导入时凭密码打开；打开档案与打印也记入审计；彻底删除后自动安全擦除空闲空间；产品页新增《安全说明与共享责任》，源码附风险分析、政策与 BAA 模板" data-en="V3.45.0 — Passwords now need 12+ characters and common weak passwords are rejected; repeated sign-in failures lock the workspace for escalating periods (surviving restarts) and are written to the audit log; new recovery key: reset a forgotten password from the sign-in screen, and the used key is burned and rotated; interop exports can be sealed with a password and need it to import; chart views and printing are audit-logged; permanent deletions trigger a secure free-space erase; the product page gains a Security &amp; Shared Responsibility statement, and the source ships risk-analysis, policy and BAA templates">V3.45.0 — 密码至少 12 位且拦截常见弱密码；连续输错密码递增锁定（重启不清零），失败次数记入审计；新增恢复密钥：忘记密码可在登录页凭密钥重置，旧密钥用后作废；互通导出可勾选「加密导出」，凭密码加密、导入时凭密码打开；打开档案与打印也记入审计；彻底删除后自动安全擦除空闲空间；产品页新增《安全说明与共享责任》，源码附风险分析、政策与 BAA 模板</li>
           <li data-zh="V3.44.2 — 快捷短语移到「记录设置」；设置页改回单列纵排，去掉重复的快捷条，切页签不闪不跳；记录对话框两个复制按钮合并为一个「复制上次会谈」（含精神状态检查）；侧边栏分隔线恢复；打印 / PDF 整页输出；随手记残留清理；知情同意书等富文本编辑框加高" data-en="V3.44.2 — Quick Phrases moved to Note Settings; Settings is a single tidy column again, the duplicate shortcut strip is gone and tab switches no longer flicker; the session dialog's two copy buttons merged into one Copy Last Session (mental status exam included); sidebar dividers are back; printing and PDF export use the full page; leftover quick-note traces removed; the rich-text editor (consent forms) is taller">V3.44.2 — 快捷短语移到「记录设置」；设置页改回单列纵排，去掉重复的快捷条，切页签不闪不跳；记录对话框两个复制按钮合并为一个「复制上次会谈」（含精神状态检查）；侧边栏分隔线恢复；打印 / PDF 整页输出；随手记残留清理；知情同意书等富文本编辑框加高</li>
@@ -980,7 +983,7 @@
         <div>
           <div class="section-label" data-zh="获取" data-en="Download">获取</div>
           <h2 id="download-heading" data-zh="获取执业笔记" data-en="Get Practice Notes">获取执业笔记</h2>
-          <p data-zh="当前版本 V3.45.1，支持 Windows 与 macOS。下载 exe 双击即可运行，不需要安装 Go 或任何开发工具（Go 只是我们打包时用的）。完整源码、构建脚本与说明都在 GitHub 仓库里；已经在用的朋友直接覆盖安装即可，数据会自动沿用；已在 V3.44.x / V3.45.0 的朋友也可以在系统设置的「软件更新」卡里点「检查更新」直接升级（V3.45.1 修复了此前更新校验误判的问题）。" data-en="Current version V3.45.1, for Windows and macOS. Just download the exe and double-click — no Go or developer tools needed (Go is only what we build it with). The full source, build scripts and documentation live in the GitHub repository; if you already use it, just install over the top — your data carries over automatically. Already on V3.44.x / V3.45.0? You can also update in place from the Software Update card in Settings (V3.45.1 fixes the update verification that used to reject genuine packages).">当前版本 V3.44.2，支持 Windows 与 macOS。下载 exe 双击即可运行，不需要安装 Go 或任何开发工具（Go 只是我们打包时用的）。完整源码、构建脚本与说明都在 GitHub 仓库里；已经在用的朋友直接覆盖安装即可，数据会自动沿用；已在 V3.44.0 的朋友也可以在系统设置的「软件更新」卡里点「检查更新」直接升级。</p>
+          <p data-zh="当前版本 V3.45.2，支持 Windows 与 macOS。下载 exe 双击即可运行，不需要安装 Go 或任何开发工具（Go 只是我们打包时用的）。完整源码、构建脚本与说明都在 GitHub 仓库里；已经在用的朋友直接覆盖安装即可，数据会自动沿用；已在 V3.44.x / V3.45.0 / V3.45.1 的朋友也可以在系统设置的「软件更新」卡里点「检查更新」直接升级。" data-en="Current version V3.45.2, for Windows and macOS. Just download the exe and double-click — no Go or developer tools needed (Go is only what we build it with). The full source, build scripts and documentation live in the GitHub repository; if you already use it, just install over the top — your data carries over automatically. Already on V3.44.x / V3.45.0 / V3.45.1? You can also update in place from the Software Update card in Settings.">当前版本 V3.44.2，支持 Windows 与 macOS。下载 exe 双击即可运行，不需要安装 Go 或任何开发工具（Go 只是我们打包时用的）。完整源码、构建脚本与说明都在 GitHub 仓库里；已经在用的朋友直接覆盖安装即可，数据会自动沿用；已在 V3.44.0 的朋友也可以在系统设置的「软件更新」卡里点「检查更新」直接升级。</p>
         </div>
         <div class="download-actions">
           <a class="button button-primary" href="https://github.com/mindxassociates/practice-notes" target="_blank" rel="noopener noreferrer" data-zh="GitHub 仓库 ↗" data-en="GitHub Repository ↗">GitHub 仓库 ↗</a>
@@ -1075,6 +1078,12 @@
         { src: "assets/shot-billing.jpg",
           zhT: "收入与收费", zh: "账单、对账单与未结费用清清楚楚；收费只记账，不处理支付、不提交理赔。",
           enT: "Income & Billing", en: "Bills, statements and outstanding balances, clearly laid out. Records only — no payment processing, no claims submission." },
+        { src: "assets/shot-session.jpg",
+          zhT: "咨询记录", zh: "结构化字段、脚本与句式、复制上次会谈都在一个编辑框里；写完签名锁定，原文不可再改。",
+          enT: "Session Notes", en: "Structured fields, a phrase library and copy-last-session in one editor; sign to lock it — the original can no longer be edited." },
+        { src: "assets/shot-referrals.jpg",
+          zhT: "转介网络", zh: "把常合作的咨询师、精神科医生、医院与机构存成自己的转介目录，按名称、擅长领域、地区随时搜索。",
+          enT: "Referral Network", en: "Your own directory of therapists, psychiatrists, hospitals and institutions you refer to — searchable by name, specialty and location." },
         { src: "assets/shot-dashboard-dark.jpg",
           zhT: "深色模式（英文界面）", zh: "深色 / 浅色主题与中英文界面都可一键切换，主题色与字号也能调。",
           enT: "Dark Mode (English UI)", en: "Dark and light themes plus a bilingual interface, each one click away; accent color and font size are adjustable too." }

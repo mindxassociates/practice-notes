@@ -1579,12 +1579,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.1');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.2');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.1');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.2');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -3160,7 +3160,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     db.events.push({id:'ev342next',clientId:'c342a',date:'2027-01-05',time:'10:00',type:'心理咨询',title:'心理咨询',status:'已确认',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
     save();`);
     await flush();
-    check('V3.42 outstanding = open bill balance 400 + unbilled 300 = 700', w.eval(`clientOutstanding342('c342a')`) === 700);
+    check('V3.42/V3.45.2 outstanding = open bill balance 400 only (unbilled session excluded since V3.45.2)', w.eval(`clientOutstanding342('c342a')`) === 400);
     check('V3.42 unbilled-only client outstanding is 0 when no bills/sessions', w.eval(`clientOutstanding342('c342b')`) === 0);
 
     // Statement print closes the dialog and uses the clean print view
@@ -3561,7 +3561,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.43.1 finPaid counts finance received on top of bill cash', finPaid1 === finPaid0 + 200);
 
     w.eval(`db.sessions.push({id:'s3431',clientId:'c3431',date:'2026-12-26',type:'心理咨询',template:'SOAP',fee:300});save();`);
-    check('V3.43.1 prep due = bill balance 250 + unbilled 300 = 550', w.eval(`prepDataV312('c3431').due`) === 550);
+    check('V3.43.1/V3.45.2 prep due = bill balance 250 only (unbilled session excluded since V3.45.2)', w.eval(`prepDataV312('c3431').due`) === 250);
     check('V3.43.1 bill created date renders in local time (TZ=America/Chicago)', w.eval(`fmtBillDate328('2026-12-27T02:00:00.000Z')`) === '2026-12-26' && w.eval(`fmtBillDate328('2026-12-27')`) === '2026-12-27');
 
     const healthT = w.eval(`healthIssues3431().map(x=>x.t)`);
@@ -3780,6 +3780,27 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.45.1 lock screen is the first element in body (no shell flash before login)', w.eval(`document.body.firstElementChild && document.body.firstElementChild.id === 'lockScreen'`));
     check('V3.45.1 lock screen still shows on the login gate', w.eval(`!!document.getElementById('lockScreen')`));
   } catch (e) { console.error('V3451 TEST ERROR', e); check('V3.45.1 block completed without exception', false); }
+
+  // ================= V3.45.2 收费状态：0 实收必须落「待收款」 =================
+  try {
+    const finBefore = w.eval(`db.finance.length`);
+    w.eval(`openFinance('', db.clients[0].id); fDate.value = '2026-12-30'; fAmount.value = '400'; fReceived.value = '0'; saveFinance()`);
+    check('V3.45.2 a fee with zero received is saved as 待收款 (not the 已收款 default)', w.eval(`db.finance.length === ${finBefore} + 1 && db.finance[db.finance.length - 1].status === '待收款'`));
+    w.eval(`openFinance('', db.clients[0].id); fDate.value = '2026-12-30'; fAmount.value = '400'; fReceived.value = '400'; saveFinance()`);
+    check('V3.45.2 a fully received fee is saved as 已收款', w.eval(`db.finance[db.finance.length - 1].status === '已收款'`));
+    w.eval(`openFinance('', db.clients[0].id); fDate.value = '2026-12-30'; fAmount.value = '400'; fReceived.value = '150'; saveFinance()`);
+    check('V3.45.2 a partly received fee is saved as 部分收款', w.eval(`db.finance[db.finance.length - 1].status === '部分收款'`));
+    // Chart outstanding now matches the finance page: finance balances + open bills only.
+    const cid0 = w.eval(`db.clients[0].id`);
+    const baseOut = w.eval(`clientOutstanding342('${cid0}')`);
+    w.eval(`db.finance.push({ id: 'fin-out-test-452', date: '2026-12-30', type: '心理咨询', clientId: '${cid0}', amount: 500, received: 0, status: '待收款', method: '', description: '', notes: '', invoiceStatus: '无需开票', invoiceNo: '' }); save()`);
+    check('V3.45.2 chart outstanding includes a 待收款 balance', w.eval(`clientOutstanding342('${cid0}')`) === baseOut + 500);
+    w.eval(`(() => { const f = db.finance.find(x => x.id === 'fin-out-test-452'); f.status = '部分收款'; f.received = 200; save(); })()`);
+    check('V3.45.2 chart outstanding tracks the remaining balance', w.eval(`clientOutstanding342('${cid0}')`) === baseOut + 300);
+    w.eval(`openSession('', '${cid0}', '2026-12-30', ''); document.getElementById('sGenFee').checked = false; document.getElementById('sFocus').value = '口径回归测试记录'; saveSession()`);
+    check('V3.45.2 an unbilled session no longer inflates chart outstanding', w.eval(`clientOutstanding342('${cid0}')`) === baseOut + 300);
+    w.eval(`(() => { db.finance = db.finance.filter(x => x.id !== 'fin-out-test-452'); save(); })()`);
+  } catch (e) { console.error('V3452 TEST ERROR', e); check('V3.45.2 block completed without exception', false); }
 
 
   const failed = results.filter(([, ok]) => !ok);
