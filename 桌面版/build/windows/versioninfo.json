@@ -1,0 +1,25 @@
+{
+  "FixedFileInfo": {
+    "FileVersion": { "Major": 3, "Minor": 45, "Patch": 3, "Build": 0 },
+    "ProductVersion": { "Major": 3, "Minor": 45, "Patch": 3, "Build": 0 },
+    "FileFlagsMask": "3f",
+    "FileFlags": "00",
+    "FileOS": "040004",
+    "FileType": "01",
+    "FileSubType": "00"
+  },
+  "StringFileInfo": {
+    "Comments": "",
+    "CompanyName": "Mind X Associates",
+    "FileDescription": "执业笔记 Practice Notes",
+    "FileVersion": "3.45.3.0",
+    "InternalName": "PracticeNotes",
+    "LegalCopyright": "© Mind X Associates",
+    "OriginalFilename": "PracticeNotes.exe",
+    "ProductName": "执业笔记 Practice Notes",
+    "ProductVersion": "3.45.3.0"
+  },
+  "VarFileInfo": { "Translation": { "LangID": "0804", "CharsetID": "04B0" } },
+  "IconPath": "build/windows/icon.ico",
+  "ManifestPath": "build/windows/app.manifest"
+}

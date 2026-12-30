@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.2</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.3</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -499,7 +499,7 @@ tbody tr{transition:background .12s ease}
 <div class="card"><h3>回收站</h3><div id="trashList"></div></div>
 <div class="card" style="border-color:var(--danger)"><h3 style="color:var(--danger)">危险操作</h3><p id="storageInfo" class="muted"></p><button class="danger" onclick="clearAll()">删除本机数据库中的全部工作台数据</button></div></section>
 
-<section id="settings" class="view"><h2>系统设置</h2><div class="set-tabs no-print" id="settingsTabs"><button data-stab="general" class="active" onclick="setSettingsTab('general')">通用</button><button data-stab="notify" onclick="setSettingsTab('notify')">提醒通知</button><button data-stab="notes" onclick="setSettingsTab('notes')">记录设置</button><button data-stab="tele" onclick="setSettingsTab('tele')">远程咨询</button><button data-stab="billing" onclick="setSettingsTab('billing')">服务与产品</button><button data-stab="export" onclick="setSettingsTab('export')">数据导出</button></div><div class="two">
+<section id="settings" class="view"><h2>系统设置</h2><div class="set-tabs no-print" id="settingsTabs"><button data-stab="general" class="active" onclick="setSettingsTab('general')">通用</button><button data-stab="notify" onclick="setSettingsTab('notify')">提醒通知</button><button data-stab="notes" onclick="setSettingsTab('notes')">记录设置</button><button data-stab="tele" onclick="setSettingsTab('tele')">远程咨询</button><button data-stab="billing" onclick="setSettingsTab('billing')">服务与产品</button><button data-stab="export" onclick="setSettingsTab('export')">数据导出</button><button data-stab="modules" onclick="setSettingsTab('modules')">模块管理</button><button data-stab="about" onclick="setSettingsTab('about')">关于</button></div><div class="two">
 <div class="card"><h3>工作台</h3><label>工具名称</label><input id="toolName"><label>副标题</label><input id="toolSubtitle"><label id="uiLangLabel">界面语言</label><div><span class="lang-pill" role="group" aria-label="Language"><button type="button" id="langZh" onclick="setUiLang('zh')">中文</button><button type="button" id="langEn" onclick="setUiLang('en')">EN</button></span></div><label>主题</label><select id="theme" onchange="previewAppearance()"><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select>
 <label>主题色</label><div class="muted">选择按钮、链接、标签和当前菜单使用的主要颜色。</div>
 <div class="row" id="themeChoices" style="margin-top:8px">
@@ -533,7 +533,7 @@ tbody tr{transition:background .12s ease}
 <div class="card" data-stab="notes"><h3>记录设置</h3><label><input type="checkbox" id="stUnlockOn" style="width:auto"> 允许解锁已签名的记录</label><label>可解锁时限（小时，0 = 随时可解锁）</label><input id="stUnlockHours" type="number" min="0" step="1" style="max-width:160px"><p class="muted">解锁会写入审计日志，解锁后记录恢复可编辑，需要再次签名锁定。无论是否允许解锁，已签名记录都可以随时追加附注。</p></div>
 <div class="card" data-stab="tele"><h3>远程咨询设置</h3><p class="muted">设置默认的远程咨询链接与补充说明；新建「视频」形式的日程时会自动带入，可在日程里再修改。</p><label>默认视频会议链接</label><input id="stTeleUrl" placeholder="https://…"><label>补充说明（随日程备注带入）</label><textarea id="stTeleText" rows="3" placeholder="例如：如需取消或改期，请至少提前 24 小时告知。"></textarea></div>
 <div class="card" data-stab="export"><h3>数据导出</h3><p class="muted">按来访者范围与内容生成导出：全部数据（记录文档 / 完整档案）、仅基本信息（人口学字段）。导出的文件包含敏感个人信息，请妥善保管。</p><button class="primary" type="button" onclick="openDataExport()">新建数据导出</button></div>
-<div class="card"><h3>关于</h3><p><b>执业笔记</b></p><p class="muted">桌面版 · 本地加密数据存储</p><p>程序开发：<a class="action" onclick="openMindX()">Mind X社区 ↗</a></p></div>
+<div class="card" data-stab="about"><h3>关于</h3><p><b>执业笔记</b></p><p class="muted">桌面版 · 本地加密数据存储</p><p>程序开发：<a class="action" onclick="openMindX()">Mind X社区 ↗</a></p></div>
 </section>
 
 <section id="security" class="view"><h2>安全与审计</h2><div class="two"><div class="card"><h3>当前用户</h3><p id="currentUserInfo" class="muted">—</p><p>审计日志用于记录登录、锁定以及工作台数据修改。普通界面不提供修改或删除审计日志的功能。</p><button class="secondary" onclick="verifyAuditLog()">校验审计日志完整性</button><span class="hint" data-hint="审计日志带哈希链：任何一条被改动，后续校验都会失败。普通界面无法修改或删除日志。">i</span><p id="auditVerifyResult" class="muted"></p></div><div class="card"><h3>自动锁定</h3><p class="muted">达到设定的无操作时间后，工作台会遮蔽全部来访者资料并要求重新登录。</p><p id="autoLockSummary"></p><p class="muted">自动锁定的分钟数在「系统设置 · 通用 · 账户与自动锁定」中修改。</p><button class="secondary" onclick="lockWorkspace()">立即锁定</button></div></div><div class="card" id="userManagementCard"><div class="between row"><div><h3>用户与权限</h3><div class="muted">管理员可以创建或停用用户。咨询师账户可使用工作台，但不能管理其他用户。</div></div><button class="secondary" onclick="renderUsers()">刷新</button></div><div id="usersTable"></div><div class="two" style="margin-top:14px"><div><label>用户名</label><input id="newAccountUsername"></div><div><label>显示姓名</label><input id="newAccountDisplayName"></div><div><label>角色</label><select id="newAccountRole"><option>咨询师</option><option>管理员</option></select></div><div><label>初始密码</label><input id="newAccountPassword" type="password" placeholder="至少 12 位"></div></div><button class="primary" style="margin-top:12px" onclick="createUserAccount()">创建用户</button></div><div class="card"><div class="between row"><h3>审计日志</h3><button class="secondary" onclick="renderAuditLog()">刷新</button></div><div id="auditTable"><div class="empty">正在读取审计日志…</div></div></div></section>
@@ -2811,12 +2811,13 @@ function decorateNavIconsV314(){document.querySelectorAll('nav button[data-view]
 function applyNavOrderV314(){let ord=[];try{ord=JSON.parse(desktopDB.getPref('navOrder')||'[]')}catch(e){}if(!ord.length)return;const sortKids=(host,sel)=>{if(!host)return;const btns=[...host.querySelectorAll(sel)];btns.sort((a,b)=>{const ia=ord.indexOf(a.dataset.view),ib=ord.indexOf(b.dataset.view);return(ia<0?999:ia)-(ib<0?999:ib)});btns.forEach(b=>host.appendChild(b))};sortKids(document.querySelector('nav'),':scope>button[data-view]');document.querySelectorAll('.nav-children').forEach(h=>sortKids(h,':scope>button[data-view]'))}
 function saveNavOrderV314(){const ord=[...document.querySelectorAll('nav>button[data-view], .nav-children button[data-view]')].map(b=>b.dataset.view);try{desktopDB.setPref('navOrder',JSON.stringify(ord))}catch(e){}}
 function enableNavDndV314(){document.querySelectorAll('nav>button[data-view], .nav-children button[data-view]').forEach(b=>{b.setAttribute('data-pdrag','1');b.addEventListener('pointerdown',e=>{if(e.button!==0)return;const startY=e.clientY;const parent=b.parentNode;let moved=false;const onMove=ev=>{const dy=ev.clientY-startY;if(!moved&&Math.abs(dy)>6){moved=true;b.classList.add('dragging')}if(!moved)return;const sibs=[...parent.querySelectorAll(':scope>button[data-view]')];for(const sib of sibs){if(sib===b)continue;const r=sib.getBoundingClientRect();if(ev.clientY<r.top+r.height/2){parent.insertBefore(b,sib);return}if(sib===sibs[sibs.length-1])parent.appendChild(b)}};const onUp=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);if(moved){b.classList.remove('dragging');saveNavOrderV314();window.__suppressNavClick=Date.now()}};window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp)})})}
-function buildModuleMgrV314(){const anchor=document.querySelector('#settings .card[data-stab="export"]')||document.getElementById('favChecks');if(!anchor||document.getElementById('moduleMgr'))return;const card=document.createElement('div');card.className='card';card.id='moduleMgr';const en314=(typeof i18nState!=='undefined'&&i18nState.lang==='en');card.innerHTML='<h3>模块管理</h3><p class="muted">「显示」开关决定模块是否出现在侧边栏；「常用」开关会把模块放进侧边栏顶部的常用区。侧边栏里的模块还可以直接拖拽排序。</p><div class="mod-head3341"><span class="mod-name">模块</span><span class="mod-col3341">显示</span><span class="mod-col3341">常用</span></div><div id="modRows"></div><div class="mod-wx3341"><button type="button" class="sw3341" id="wxToggle" role="switch" aria-checked="true" aria-label="显示微信脚本入口"></button><span>显示微信脚本入口</span></div><p class="muted">关闭后，日程与跟进里的微信脚本按钮会隐藏（不用微信办公时可关）。</p>';anchor.closest('.card').after(card);
+function buildModuleMgrV314(){const anchor=document.querySelector('#settings .card[data-stab="export"]')||document.getElementById('favChecks');if(!anchor||document.getElementById('moduleMgr'))return;const card=document.createElement('div');card.className='card';card.id='moduleMgr';card.dataset.stab='modules';const en314=(typeof i18nState!=='undefined'&&i18nState.lang==='en');card.innerHTML='<h3>模块管理</h3><p class="muted">「显示」开关决定模块是否出现在侧边栏；「常用」开关会把模块放进侧边栏顶部的常用区。侧边栏里的模块还可以直接拖拽排序。</p><div class="mod-head3341"><span class="mod-name">模块</span><span class="mod-col3341">显示</span><span class="mod-col3341">常用</span></div><div id="modRows"></div><div class="mod-wx3341"><button type="button" class="sw3341" id="favNavToggle453" role="switch" aria-checked="true" aria-label="显示快捷入口"></button><span>显示快捷入口</span></div><p class="muted">关闭后，侧边栏顶部的快捷入口区域（常用模块与自定义快捷方式）整体隐藏。</p><div class="mod-wx3341"><button type="button" class="sw3341" id="wxToggle" role="switch" aria-checked="true" aria-label="显示微信脚本入口"></button><span>显示微信脚本入口</span></div><p class="muted">关闭后，日程与跟进里的微信脚本按钮会隐藏（不用微信办公时可关）。</p>';anchor.closest('.card').after(card);
  const rows=document.getElementById('modRows');const favs=favViewsGet();const hid=hiddenModsV314();
  rows.innerHTML=favAllViews().filter(v=>v.id!=='settings').map(v=>{const locked=v.id==='settings'||v.id==='dashboard';return '<div class="mod-row"><span class="mod-name">'+esc(v.label)+'</span><button type="button" class="sw3341" role="switch" data-mod-vis="'+v.id+'" aria-checked="'+(hid.includes(v.id)?'false':'true')+'" aria-label="'+(en314?'Show ':'显示 ')+esc(v.label)+'"'+(locked?' disabled':'')+'></button><button type="button" class="sw3341" role="switch" data-mod-fav="'+v.id+'" aria-checked="'+(favs.includes(v.id)?'true':'false')+'" aria-label="'+(en314?'Favorites ':'常用 ')+esc(v.label)+'"></button></div>'}).join('');
  rows.querySelectorAll('[data-mod-vis]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));let h=hiddenModsV314();h=on?h.filter(x=>x!==b.dataset.modVis):[...new Set([...h,b.dataset.modVis])];try{desktopDB.setPref('hiddenModules',JSON.stringify(h))}catch(e){}applyModuleVisibilityV314()});
  rows.querySelectorAll('[data-mod-fav]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));toggleFav(b.dataset.modFav,on)});
  const wx=document.getElementById('wxToggle');wx.setAttribute('aria-checked',String(wxOnV314()));wx.onclick=()=>{const on=wx.getAttribute('aria-checked')!=='true';wx.setAttribute('aria-checked',String(on));try{desktopDB.setPref('showWx',on?'1':'0')}catch(e){}applyWxV314()}}
+ const ft453=document.getElementById('favNavToggle453');if(ft453&&typeof favNavVisible453==='function'){ft453.setAttribute('aria-checked',String(favNavVisible453()));ft453.onclick=()=>toggleFavNav453(ft453)}
 decorateNavIconsV314();
 applyNavOrderV314();
 enableNavDndV314();
@@ -3742,7 +3743,7 @@ function ensureAdminHub325(){
   const tabs = document.getElementById('settingsTabs');
   if (!tabs) return;
   const card = document.createElement('div');
-  card.className = 'card'; card.id = 'adminHub325'; card.dataset.stab = 'general';
+  card.className = 'card'; card.id = 'adminHub325'; card.dataset.stab = 'export';
   card.innerHTML = '<h3>数据与安全</h3>'
     + '<div class="row" style="flex-wrap:wrap;gap:8px">'
     + '<button class="secondary" onclick="showView(\'datacenter\')">数据中心</button>'
@@ -4542,7 +4543,7 @@ function icsText331(ev){function escI(s){return String(s||'').replace(/\\/g,'\\\
  lines.push('END:VEVENT','END:VCALENDAR');return lines.join('\r\n')}
 function downloadIcs331(){var ev=db.events.find(function(x){return x.id===el331('eId').value});if(!ev)return;var blob=new Blob([icsText331(ev)],{type:'text/calendar'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='appointment-'+ev.date+'.ics';document.body.appendChild(a);a.click();a.remove();toast('日历文件已导出')}
 /* ---- 4) 迟到取消 / 爽约收费设置卡 ---- */
-function ensureLateFeeSettings331(){var sec=el331('settings');if(!sec||el331('lateFeeCard331'))return;var card=document.createElement('div');card.className='card';card.id='lateFeeCard331';card.setAttribute('data-stab','general');
+function ensureLateFeeSettings331(){var sec=el331('settings');if(!sec||el331('lateFeeCard331'))return;var card=document.createElement('div');card.className='card';card.id='lateFeeCard331';card.setAttribute('data-stab','billing');
  card.innerHTML='<h3 style="margin-top:0">迟到取消与爽约收费</h3><div class="two"><div><label>迟到取消收费（'+curSym()+'）</label><input id="lfLate331" type="number" min="0" step="0.01"></div><div><label>爽约收费（'+curSym()+'）</label><input id="lfNoShow331" type="number" min="0" step="0.01"></div></div><label style="display:block;margin-top:8px"><input type="checkbox" id="lfDefault331"> 新日程默认适用收费（初步咨询永不收费）</label><p class="muted">金额留空或 0 表示不收费。日程状态改为「迟到取消」（距开始不足 24 小时）或「爽约」且该日程勾选了适用收费时，自动生成一张自费账单；同一日程只收一次。在日程里勾选「免费初步咨询」的日程永不收费。</p><div class="row" style="margin-top:8px"><button class="primary" onclick="saveLateFeeSettings331()">保存收费设置</button></div>';
  var hub=el331('adminHub325');if(hub&&hub.parentElement)hub.parentElement.insertBefore(card,hub.nextSibling);else sec.appendChild(card);
  var st=settings331();el331('lfLate331').value=st.lateFeeAmt331||'';el331('lfNoShow331').value=st.noShowFeeAmt331||'';el331('lfDefault331').checked=!!st.lateFeeDefault331}
@@ -7118,7 +7119,7 @@ document.addEventListener('keydown',function(e){if(__tour338.open&&e.key==='Esca
 (function(){if(typeof afterLogin==='function'){var _al338=afterLogin;afterLogin=async function(){var r=await _al338.apply(null,arguments);setTimeout(function(){maybeAutoTour338()},800);return r}}})();
 (function(){if(typeof setUiLang==='function'){var _sl338=setUiLang;setUiLang=function(){var r=_sl338.apply(null,arguments);if(__tour338.open)renderTour338();return r}}})();
 /* Settings re-open entry (proposal: 个性化页面加「重看新手引导」按钮). */
-function ensureTourCard338(){try{var sec=document.getElementById('settings');if(!sec||document.getElementById('tourCard338'))return;var card=document.createElement('div');card.className='card';card.id='tourCard338';card.innerHTML='<div class="between row"><div><h3 style="margin:0">'+L338('新手引导','Onboarding Tour')+'</h3><p class="muted" style="margin:6px 0 0">'+L338('一分钟看完主要功能：今日页、来访者、日历、记录、量表、收费与锁定备份。','A one-minute tour of the main features: Today, Clients, Calendar, Notes, Measures, Billing, locking and backups.')+'</p></div><button class="secondary" onclick="startTour338()">'+L338('重看新手引导','Replay the onboarding tour')+'</button></div>';var tabs=document.getElementById('settingsTabs');if(tabs&&tabs.parentElement)tabs.parentElement.insertBefore(card,tabs.nextSibling);else sec.appendChild(card)}catch(e){}}
+function ensureTourCard338(){try{var sec=document.getElementById('settings');if(!sec||document.getElementById('tourCard338'))return;var card=document.createElement('div');card.className='card';card.id='tourCard338';card.dataset.stab='about';card.innerHTML='<div class="between row"><div><h3 style="margin:0">'+L338('新手引导','Onboarding Tour')+'</h3><p class="muted" style="margin:6px 0 0">'+L338('一分钟看完主要功能：今日页、来访者、日历、记录、量表、收费与锁定备份。','A one-minute tour of the main features: Today, Clients, Calendar, Notes, Measures, Billing, locking and backups.')+'</p></div><button class="secondary" onclick="startTour338()">'+L338('重看新手引导','Replay the onboarding tour')+'</button></div>';var tabs=document.getElementById('settingsTabs');if(tabs&&tabs.parentElement)tabs.parentElement.insertBefore(card,tabs.nextSibling);else sec.appendChild(card)}catch(e){}}
 (function(){var _rs338=renderSettings;renderSettings=function(){var r=_rs338.apply(null,arguments);ensureTourCard338();return r}})();
 /* Dictionary coverage so the post-render rewalk can translate tour /
  * settings-card strings in either direction. */
@@ -9329,13 +9330,14 @@ function updRender3440(){var body=el3440('updBody3440');if(!body)return;var st=u
  else if(st.phase==='ready'){h='<p>'+L3440('更新已下载并校验通过。','The update is downloaded and verified.')+'</p><button class="btn primary" onclick="updApply3440()">'+L3440('重启并完成更新','Restart and finish updating')+'</button><p class="muted">'+L3440('程序会退出、自动替换为新版本并重新打开；你的数据不会被触碰。','The app will exit, swap in the new version and reopen. Your data is not touched.')+'</p>'}
  else if(st.phase==='error'){h='<p class="muted">'+L3440('出错了：','Something went wrong: ')+esc(st.error||'')+'</p><button class="btn" onclick="updCheck3440()">'+L3440('重试','Retry')+'</button>'}
  body.innerHTML=h}
-function ensureUpdateCard3440(){try{if(el3440('updCard3440')){updRender3440();return}var sec=el3440('settings');if(!sec)return;var card=document.createElement('div');card.className='card';card.id='updCard3440';
+function ensureUpdateCard3440(){try{if(el3440('updCard3440')){updRender3440();return}var sec=el3440('settings');if(!sec)return;var card=document.createElement('div');card.className='card';card.id='updCard3440';card.dataset.stab='about';
  var ver='';var nv=document.querySelector('.nav-version');if(nv)ver=nv.textContent.trim();
  card.innerHTML='<h3>'+L3440('软件更新','Software Update')+'</h3>'
  +'<div class="field"><label>'+L3440('当前版本','Current version')+'</label><div>'+esc(ver||'—')+'</div></div>'
  +'<button class="btn" onclick="updCheck3440()">'+L3440('检查更新','Check for updates')+'</button>'
  +'<div id="updBody3440" style="margin-top:10px"></div>';
- var mm=el3440('moduleMgr');if(mm&&mm.parentElement)mm.parentElement.insertBefore(card,mm);else sec.appendChild(card);
+ var about=null;sec.querySelectorAll('.card').forEach(function(c){var h=c.querySelector('h3');if(h&&(h.textContent.trim()==='关于'||h.textContent.trim()==='About'))about=c});
+ if(about&&about.parentElement)about.parentElement.insertBefore(card,about.nextSibling);else{var mm=el3440('moduleMgr');if(mm&&mm.parentElement)mm.parentElement.insertBefore(card,mm);else sec.appendChild(card)}
  updRender3440();
 }catch(e){}}
 function updCheck3440(){updState3440={phase:'checking',latest:'',size:0,downloaded:0,error:''};updRender3440();
@@ -9717,5 +9719,17 @@ window.addEventListener('beforeprint',function(){
 })();
 </script>
 
+
+<script>
+// ===== V3.45.3: sidebar Shortcuts area visibility toggle (Settings > Module Manager) =====
+try{window.__I18N_EN__=window.__I18N_EN__||{};Object.assign(window.__I18N_EN__,{"显示快捷入口":"Show Shortcuts","关闭后，侧边栏顶部的快捷入口区域（常用模块与自定义快捷方式）整体隐藏。":"When off, the Shortcuts area at the top of the sidebar (favorite modules and custom shortcuts) is hidden entirely."})}catch(e){}
+function favNavVisible453(){try{var p=window.desktopDB?desktopDB.getPref('favNavVisible'):null;return p!=='0'}catch(e){return true}}
+function wireFavNavToggle453(){try{var t=document.getElementById('favNavToggle453');if(t&&!t.dataset.wired453){t.dataset.wired453='1';t.onclick=function(){toggleFavNav453(t)};t.setAttribute('aria-checked',String(favNavVisible453()))}}catch(e){}}
+function applyFavNavVis453(){try{wireFavNavToggle453();var on=favNavVisible453();['favNav','scGroup332','scList332'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=on?'':'none'});var t=document.getElementById('favNavToggle453');if(t)t.setAttribute('aria-checked',String(on));if(typeof fixNavSeps343==='function')fixNavSeps343()}catch(e){}}
+function toggleFavNav453(btn){var on=!(btn&&btn.getAttribute('aria-checked')==='true');try{if(window.desktopDB)desktopDB.setPref('favNavVisible',on?'1':'0')}catch(e){}applyFavNavVis453()}
+(function(){try{var _rfn=renderFavNav;renderFavNav=function(){var r=_rfn.apply(null,arguments);applyFavNavVis453();return r}}catch(e){}
+try{var _esn=ensureShortcutNav332;ensureShortcutNav332=function(){var r=_esn.apply(null,arguments);applyFavNavVis453();return r}}catch(e){}
+setTimeout(applyFavNavVis453,400);setTimeout(applyFavNavVis453,1200);setTimeout(applyFavNavVis453,2500)})();
+</script>
 </body>
 </html>

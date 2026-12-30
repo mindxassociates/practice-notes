@@ -1564,8 +1564,8 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.25 settings hub card injected once', w.eval(`document.querySelectorAll('#adminHub325').length === 1`));
     w.eval(`setSettingsTab('notify')`);
     check('V3.25 hub card follows the general tab (hidden on notify)', w.eval(`document.getElementById('adminHub325').style.display === 'none'`));
-    w.eval(`setSettingsTab('general')`);
-    check('V3.25 hub card back on general tab', w.eval(`document.getElementById('adminHub325').style.display !== 'none'`));
+    w.eval(`setSettingsTab('export')`);
+    check('V3.25/V3.45.3 hub card lives on the export tab', w.eval(`document.getElementById('adminHub325').style.display !== 'none'`));
     w.eval(`document.querySelector('#adminHub325 button').click()`);
     check('V3.25 hub button opens the data center', w.eval(`document.getElementById('datacenter').classList.contains('active')`));
     w.eval(`showView('security')`);
@@ -1579,12 +1579,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.2');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.3');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.2');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.3');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2746,7 +2746,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.40.0 quick-jump finds settings by id "settings" in ZH', qjHas('settings', '系统设置'));
     check('V3.40.0 quick-jump finds the New Task action by English name in ZH, labeled in Chinese', w.eval(`renderQJ('New Task'); qjItems.some(i=>i.label==='新建任务')`));
     // rename + quick-jump — EN mode
-    w.eval(`setUiLang('en')`); await tick();
+    w.eval(`setUiLang('en')`); await new Promise(r => setTimeout(r, 200));
     check('V3.40.0 settings gear tip is Settings in EN (was the nav label check; gear since V3.42.5)', w.eval(`document.getElementById('mxGear3425').getAttribute('data-tip')`) === 'Settings');
     check('V3.40.0 settings page title is Settings in EN', w.eval(`document.querySelector('#settings h2').textContent.trim()`) === 'Settings');
     check('V3.40.0 quick-jump finds settings by "Settings" in EN, labeled Settings', qjHas('Settings', 'Settings'));
@@ -3601,6 +3601,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   try {
     w.eval(`showView('settings')`); await tick();
     check('V3.44.0 update card exists in Settings', !!w.eval(`document.getElementById('updCard3440')`));
+    check('V3.45.3 update card sits right after the 关于 card', w.eval(`(()=>{const u=document.getElementById('updCard3440');if(!u)return false;const p=u.previousElementSibling;if(!p)return false;const h=p.querySelector('h3');return !!h&&(h.textContent.trim()==='关于'||h.textContent.trim()==='About')})()`));
     check('V3.44.0 update card shows the current version', w.eval(`(()=>{const nv=document.querySelector('.nav-version');const card=document.getElementById('updCard3440');return !!nv&&!!card&&card.textContent.includes(nv.textContent.trim())})()`));
     check('V3.44.0 update card has a manual check button', w.eval(`(()=>{const card=document.getElementById('updCard3440');return !!card&&[...card.querySelectorAll('button')].some(b=>b.textContent.includes('检查更新'))&&typeof updCheck3440==='function'})()`));
     w.eval(`updCheck3440()`); await tick(); await tick();
@@ -3801,6 +3802,30 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.45.2 an unbilled session no longer inflates chart outstanding', w.eval(`clientOutstanding342('${cid0}')`) === baseOut + 300);
     w.eval(`(() => { db.finance = db.finance.filter(x => x.id !== 'fin-out-test-452'); save(); })()`);
   } catch (e) { console.error('V3452 TEST ERROR', e); check('V3.45.2 block completed without exception', false); }
+
+  // ===== V3.45.3: settings regrouping + shortcuts-area toggle =====
+  try {
+    w.eval(`showView('settings')`); await tick();
+    check('V3.45.3 settings gains Module Manager + About tabs', w.eval(`[...document.querySelectorAll('#settingsTabs button')].some(b=>b.dataset.stab==='modules') && [...document.querySelectorAll('#settingsTabs button')].some(b=>b.dataset.stab==='about')`));
+    w.eval(`setSettingsTab('about')`); await tick();
+    check('V3.45.3 About tab shows the About + update cards', w.eval(`(()=>{const vis=el=>!!el&&el.style.display!=='none';const about=[...document.querySelectorAll('#settings .card')].find(c=>{const h=c.querySelector('h3');return h&&(h.textContent.trim()==='\u5173\u4e8e'||h.textContent.trim()==='About')});return vis(about)&&vis(document.getElementById('updCard3440'))})()`));
+    check('V3.45.3 About tab hides a General-tab card', w.eval(`(()=>{const g=[...document.querySelectorAll('#settings .card')].find(c=>{const h=c.querySelector('h3');return h&&h.textContent.trim()==='\u5de5\u4f5c\u53f0'});return !!g&&g.style.display==='none'})()`));
+    w.eval(`setSettingsTab('general')`); await tick();
+    check('V3.45.3 General tab no longer carries the update card', w.eval(`document.getElementById('updCard3440').style.display`) === 'none');
+    w.eval(`setSettingsTab('billing')`); await tick();
+    check('V3.45.3 late-fee card lives on the billing tab', w.eval(`(()=>{const c=document.getElementById('lateFeeCard331');return !!c&&c.style.display!=='none'})()`));
+    w.eval(`setSettingsTab('export')`); await tick();
+    check('V3.45.3 data & security hub lives on the export tab', w.eval(`(()=>{const c=document.getElementById('adminHub325');return !!c&&c.style.display!=='none'})()`));
+    w.eval(`setSettingsTab('modules')`); await tick();
+    check('V3.45.3 module manager has its own tab', w.eval(`(()=>{const c=document.getElementById('moduleMgr');return !!c&&c.style.display!=='none'})()`));
+    check('V3.45.3 shortcuts toggle exists and starts on', w.eval(`(()=>{const t=document.getElementById('favNavToggle453');return !!t&&t.getAttribute('aria-checked')==='true'})()`));
+    w.eval(`document.getElementById('favNavToggle453').click()`); await tick();
+    check('V3.45.3 turning the toggle off hides the whole shortcuts area', w.eval(`document.getElementById('favNav').style.display`) === 'none' && w.eval(`favNavVisible453()`) === false);
+    check('V3.45.3 the off choice persists as a device pref', w.eval(`window.desktopDB.getPref('favNavVisible')`) === '0');
+    w.eval(`document.getElementById('favNavToggle453').click()`); await tick();
+    check('V3.45.3 turning it back on restores the shortcuts area', w.eval(`document.getElementById('favNav').style.display`) !== 'none' && w.eval(`favNavVisible453()`) === true);
+    w.eval(`setSettingsTab('general')`); await tick();
+  } catch (e) { console.error('V3453 TEST ERROR', e); check('V3.45.3 block completed without exception', false); }
 
 
   const failed = results.filter(([, ok]) => !ok);
