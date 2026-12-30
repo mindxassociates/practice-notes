@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全说明与共享责任 · 执业笔记 Practice Notes</title>
+<meta name="description" content="执业笔记的安全架构说明：本地加密、访问控制、审计日志、恢复密钥与安全擦除；软件与使用者之间的共享责任划分；对照 HIPAA 安全规则的逐项说明与合规工具包。">
+<style>
+  :root { --bg:#07111f; --panel:rgba(255,255,255,.04); --line:rgba(139,180,200,.18); --text:#e8f0f4; --muted:#9db4c0; --brand:#67c7d8; --warn:#f0c987; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Optimistic","PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+  .wrap { max-width:880px; margin:0 auto; padding:28px 20px 64px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; }
+  .back { color:var(--brand); text-decoration:none; font-weight:600; font-size:15px; }
+  .back:hover { text-decoration:underline; }
+  .lang-toggle { display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .lang-toggle button { background:transparent; color:var(--muted); border:0; padding:6px 14px; font-size:14px; cursor:pointer; }
+  .lang-toggle button.active { background:rgba(103,199,216,.18); color:var(--text); }
+  h1 { font-size:clamp(26px,4vw,36px); letter-spacing:-.02em; margin:0 0 10px; }
+  h2 { font-size:20px; margin:34px 0 12px; }
+  p, li { color:#d7e3ea; font-size:15px; line-height:1.8; }
+  .intro { color:var(--muted); }
+  .card { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:18px 20px; margin:14px 0; }
+  .card.warn { border-color:rgba(240,201,135,.35); }
+  .card h3 { margin:0 0 8px; font-size:16px; }
+  .card p { margin:0; }
+  code { background:rgba(103,199,216,.12); padding:1px 6px; border-radius:6px; font-size:13.5px; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; line-height:1.65; color:#d7e3ea; }
+  th { color:var(--text); background:rgba(103,199,216,.08); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:700px){ .cols { grid-template-columns:1fr; } }
+  footer { color:var(--muted); font-size:13px; margin-top:38px; line-height:1.7; }
+  footer a { color:var(--brand); text-decoration:none; }
+  a { color:var(--brand); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="index.html" data-zh="← 返回产品页" data-en="← Back to the product page">← 返回产品页</a>
+    <div class="lang-toggle" role="group" aria-label="Language / 语言">
+      <button type="button" id="langZh" class="active">中文</button>
+      <button type="button" id="langEn">EN</button>
+    </div>
+  </div>
+
+  <h1 data-zh="安全说明与共享责任" data-en="Security &amp; Shared Responsibility">安全说明与共享责任</h1>
+  <p class="intro" data-zh="这一页说明执业笔记的安全架构、它对照 HIPAA 安全规则（45 CFR Part 164 Subpart C）逐项落实了什么，以及哪些环节始终是使用者自己的责任。先说清定位：HIPAA 没有官方的软件认证，合规义务的主体是使用软件的执业者。执业笔记的准确定位是「按 HIPAA 安全规则的要求设计、支持使用者合规」，本页就是这句话的完整依据。本文是产品说明，不构成法律意见。" data-en="This page documents how Practice Notes is built, how each requirement of the HIPAA Security Rule (45 CFR Part 164, Subpart C) is addressed, and which parts remain the user's own responsibility. First, the honest framing: HIPAA has no official software certification, and the compliance duty belongs to the practitioner who uses the software. The accurate statement for Practice Notes is 'designed to meet the HIPAA Security Rule's requirements, in support of the user's own compliance' — this page is the full basis for that statement. It is product documentation, not legal advice.">这一页说明执业笔记的安全架构、它对照 HIPAA 安全规则（45 CFR Part 164 Subpart C）逐项落实了什么，以及哪些环节始终是使用者自己的责任。先说清定位：HIPAA 没有官方的软件认证，合规义务的主体是使用软件的执业者。执业笔记的准确定位是「按 HIPAA 安全规则的要求设计、支持使用者合规」，本页就是这句话的完整依据。本文是产品说明，不构成法律意见。</p>
+
+  <h2 data-zh="安全架构" data-en="Security architecture">安全架构</h2>
+  <div class="card">
+    <h3 data-zh="数据不出本机" data-en="Data never leaves the device">数据不出本机</h3>
+    <p data-zh="执业笔记没有服务器端：不注册云端账户、不做遥测、不上传任何使用数据。来访者资料只存在于使用者自己的电脑上。唯一的联网动作是使用者在设置里手动点击「检查更新」时向 GitHub 读取版本号与程序文件——不传输任何工作区数据。" data-en="Practice Notes has no server side: no cloud account, no telemetry, no usage uploads. Client data exists only on the user's own computer. The only network activity is the update check the user triggers manually in Settings, which reads a version number and program files from GitHub — it never transmits workspace data.">执业笔记没有服务器端：不注册云端账户、不做遥测、不上传任何使用数据。来访者资料只存在于使用者自己的电脑上。唯一的联网动作是使用者在设置里手动点击「检查更新」时向 GitHub 读取版本号与程序文件——不传输任何工作区数据。</p>
+  </div>
+  <div class="card">
+    <h3 data-zh="加密方式" data-en="Encryption">加密方式</h3>
+    <p data-zh="数据库中每条记录的正文与索引字段都以 AES-256-GCM 逐条加密后存储，磁盘上的文件不含可读的来访者内容。数据库密钥是一把随机生成的 256 位密钥，按用户分别包裹：每个用户的密钥副本由其登录密码经 scrypt（N=32768, r=8, p=1）派生的密钥加密保存，密码本身不以任何形式存储（只保存 HMAC 校验值）。导出的文件可选用密码加密（同样的 scrypt + AES-256-GCM 封装，文件以 PNENC1 标记开头），导入时凭密码打开。" data-en="Every record body and index field in the database is stored sealed with AES-256-GCM; the file on disk holds no readable client content. The database key is a random 256-bit key, wrapped separately for each user: each user's copy is encrypted under a key derived from their password with scrypt (N=32768, r=8, p=1), and the password itself is never stored (only an HMAC verifier). Export files can be sealed with a password (the same scrypt + AES-256-GCM construction, marked with a PNENC1 header) and require that password to import.">数据库中每条记录的正文与索引字段都以 AES-256-GCM 逐条加密后存储，磁盘上的文件不含可读的来访者内容。数据库密钥是一把随机生成的 256 位密钥，按用户分别包裹：每个用户的密钥副本由其登录密码经 scrypt（N=32768, r=8, p=1）派生的密钥加密保存，密码本身不以任何形式存储（只保存 HMAC 校验值）。导出的文件可选用密码加密（同样的 scrypt + AES-256-GCM 封装，文件以 PNENC1 标记开头），导入时凭密码打开。</p>
+  </div>
+  <div class="card">
+    <h3 data-zh="访问控制与审计" data-en="Access control &amp; audit">访问控制与审计</h3>
+    <p data-zh="每个使用者有独立账户（管理员 / 咨询师两种角色），新密码须至少 12 位且不能是常见弱密码；连续登录失败会触发递增锁定（5 分钟起，逐次延长，重启程序也不会清零），累计失败次数会在下次成功登录时写入审计日志。闲置自动锁定可设 5–60 分钟。忘记密码时可用恢复密钥重置（恢复密钥在创建账户时生成、只显示一次，由使用者离线保管；使用后旧密钥作废并生成新密钥）。审计日志带哈希链、只能追加，记录登录、锁定、查看档案、导出、打印、删除、备份与安全擦除等动作，普通界面无法修改或删除日志，并可一键校验完整性。" data-en="Each user has their own account (Administrator / Therapist roles). New passwords must be at least 12 characters and not a common weak password; repeated sign-in failures trigger escalating lockouts (starting at 5 minutes, surviving restarts), and the accumulated failure count is written to the audit log at the next successful sign-in. Idle auto-lock can be set from 5 to 60 minutes. A forgotten password can be reset with a recovery key (generated at account creation, shown exactly once, kept offline by the user; using it burns it and issues a new one). The audit log is append-only and hash-chained; it records sign-ins, locks, chart views, exports, printing, deletions, backups and secure erases; the regular UI offers no way to edit or delete it, and its integrity can be verified in one click.">每个使用者有独立账户（管理员 / 咨询师两种角色），新密码须至少 12 位且不能是常见弱密码；连续登录失败会触发递增锁定（5 分钟起，逐次延长，重启程序也不会清零），累计失败次数会在下次成功登录时写入审计日志。闲置自动锁定可设 5–60 分钟。忘记密码时可用恢复密钥重置（恢复密钥在创建账户时生成、只显示一次，由使用者离线保管；使用后旧密钥作废并生成新密钥）。审计日志带哈希链、只能追加，记录登录、锁定、查看档案、导出、打印、删除、备份与安全擦除等动作，普通界面无法修改或删除日志，并可一键校验完整性。</p>
+  </div>
+  <div class="card">
+    <h3 data-zh="删除与备份" data-en="Deletion &amp; backups">删除与备份</h3>
+    <p data-zh="删除分两段：先进入回收站（可恢复），彻底删除时数据库以安全删除模式覆写对应页面，并自动运行一次空闲空间擦除（VACUUM），把文件里残留的旧页面一并清掉；安全与审计页里也可以随时手动运行。备份文件是经过校验的加密数据库副本，恢复前会再次验证完整性。" data-en="Deletion is two-stage: records go to a trash area first (recoverable), and permanent deletion overwrites the freed pages (secure-delete mode) and automatically runs a free-space erase (VACUUM) so no stale page survives in the file; it can also be run manually at any time from the Security &amp; Audit page. Backups are verified, encrypted database copies, and their integrity is checked again before a restore.">删除分两段：先进入回收站（可恢复），彻底删除时数据库以安全删除模式覆写对应页面，并自动运行一次空闲空间擦除（VACUUM），把文件里残留的旧页面一并清掉；安全与审计页里也可以随时手动运行。备份文件是经过校验的加密数据库副本，恢复前会再次验证完整性。</p>
+  </div>
+
+  <h2 data-zh="对照 HIPAA 安全规则" data-en="Mapping to the HIPAA Security Rule">对照 HIPAA 安全规则</h2>
+  <table>
+    <tr><th data-zh="要求" data-en="Requirement">要求</th><th data-zh="执业笔记的落实" data-en="How Practice Notes addresses it">执业笔记的落实</th></tr>
+    <tr><td>§164.312(a)(1) <span data-zh="唯一用户标识与访问控制" data-en="Unique user identification &amp; access control">唯一用户标识与访问控制</span></td><td data-zh="独立账户与角色；数据库密钥按用户包裹，停用账户即失去解开数据的能力。" data-en="Individual accounts and roles; the database key is wrapped per user, so disabling an account removes its ability to unlock data.">独立账户与角色；数据库密钥按用户包裹，停用账户即失去解开数据的能力。</td></tr>
+    <tr><td>§164.312(a)(2)(ii) <span data-zh="紧急访问程序" data-en="Emergency access procedure">紧急访问程序</span></td><td data-zh="恢复密钥：创建账户时生成、只显示一次、由使用者离线保管；凭它可重置密码并打开工作区，使用后自动轮换。" data-en="Recovery key: generated at account creation, shown once, kept offline by the user; it resets the password and opens the workspace, then rotates automatically.">恢复密钥：创建账户时生成、只显示一次、由使用者离线保管；凭它可重置密码并打开工作区，使用后自动轮换。</td></tr>
+    <tr><td>§164.312(a)(2)(iii) <span data-zh="自动注销" data-en="Automatic logoff">自动注销</span></td><td data-zh="闲置自动锁定（5–60 分钟或关闭），锁定即关闭数据库并清掉内存中的密钥。" data-en="Idle auto-lock (5–60 minutes or off); locking closes the database and drops the key from memory.">闲置自动锁定（5–60 分钟或关闭），锁定即关闭数据库并清掉内存中的密钥。</td></tr>
+    <tr><td>§164.312(a)(2)(iv) <span data-zh="加密与解密" data-en="Encryption and decryption">加密与解密</span></td><td data-zh="全部记录 AES-256-GCM 加密存储；密钥由 scrypt 从密码派生包裹。" data-en="All records are stored AES-256-GCM encrypted; keys are wrapped under scrypt-derived password keys.">全部记录 AES-256-GCM 加密存储；密钥由 scrypt 从密码派生包裹。</td></tr>
+    <tr><td>§164.312(b) <span data-zh="审计控制" data-en="Audit controls">审计控制</span></td><td data-zh="哈希链审计日志，只追加、不可在界面中修改，覆盖登录、查看、导出、打印、删除、备份等动作，可一键校验。" data-en="Hash-chained, append-only audit log with no UI path to edit it, covering sign-ins, views, exports, printing, deletions and backups, with one-click verification.">哈希链审计日志，只追加、不可在界面中修改，覆盖登录、查看、导出、打印、删除、备份等动作，可一键校验。</td></tr>
+    <tr><td>§164.312(c) <span data-zh="完整性" data-en="Integrity">完整性</span></td><td data-zh="审计哈希链防篡改；备份在创建与恢复时双重校验；程序更新包在安装前校验大小、SHA-256 与完整性标记。" data-en="The audit hash chain detects tampering; backups are verified at creation and again at restore; update packages are checked for size, SHA-256 and integrity markers before install.">审计哈希链防篡改；备份在创建与恢复时双重校验；程序更新包在安装前校验大小、SHA-256 与完整性标记。</td></tr>
+    <tr><td>§164.312(d) <span data-zh="人员与实体鉴别" data-en="Person or entity authentication">人员与实体鉴别</span></td><td data-zh="密码鉴别（校验值比对，不存明文）；12 位起的密码策略、弱密码名单、递增锁定。" data-en="Password authentication against verifiers (never plaintext), a 12-character minimum policy with a common-password blocklist, and escalating lockouts.">密码鉴别（校验值比对，不存明文）；12 位起的密码策略、弱密码名单、递增锁定。</td></tr>
+    <tr><td>§164.312(e) <span data-zh="传输安全" data-en="Transmission security">传输安全</span></td><td data-zh="设计上不存在 PHI 传输：无服务器、无同步、无遥测。导出文件离开本机时可选用密码加密。" data-en="There is no PHI transmission by design: no server, no sync, no telemetry. Export files that leave the device can be password-sealed.">设计上不存在 PHI 传输：无服务器、无同步、无遥测。导出文件离开本机时可选用密码加密。</td></tr>
+    <tr><td>§164.310(d) <span data-zh="设备与介质控制" data-en="Device and media controls">设备与介质控制</span></td><td data-zh="彻底删除时安全覆写 + 空闲空间擦除；整机层面的磁盘加密与介质处置由使用者负责（见共享责任）。" data-en="Permanent deletion overwrites and erases free space; whole-disk encryption and media disposal are the user's side (see Shared Responsibility).">彻底删除时安全覆写 + 空闲空间擦除；整机层面的磁盘加密与介质处置由使用者负责（见共享责任）。</td></tr>
+    <tr><td>§164.308 <span data-zh="管理流程（风险分析、政策、培训）" data-en="Administrative safeguards (risk analysis, policies, training)">管理流程（风险分析、政策、培训）</span></td><td data-zh="属于执业者本人的义务，软件无法代劳。我们提供可直接套用的风险分析模板与政策模板（见下方合规工具包）。" data-en="These are the practitioner's own duties and no software can perform them. We provide ready-to-adapt risk-analysis and policy templates (see the compliance toolkit below).">属于执业者本人的义务，软件无法代劳。我们提供可直接套用的风险分析模板与政策模板（见下方合规工具包）。</td></tr>
+  </table>
+
+  <h2 data-zh="共享责任" data-en="Shared responsibility">共享责任</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 data-zh="执业笔记负责" data-en="Practice Notes provides">执业笔记负责</h3>
+      <p data-zh="本地加密存储与按用户包裹的密钥；账户、角色与密码策略；登录锁定与自动锁定；恢复密钥紧急入口；哈希链审计日志；加密备份与完整性校验；彻底删除时的安全擦除；加密导出选项。本页所述机制随程序版本更新时同步维护。" data-en="Encrypted local storage with per-user wrapped keys; accounts, roles and the password policy; sign-in lockouts and auto-lock; the recovery-key emergency path; the hash-chained audit log; verified encrypted backups; secure erase on permanent deletion; the sealed-export option. The mechanisms described here are maintained as the app evolves.">本地加密存储与按用户包裹的密钥；账户、角色与密码策略；登录锁定与自动锁定；恢复密钥紧急入口；哈希链审计日志；加密备份与完整性校验；彻底删除时的安全擦除；加密导出选项。本页所述机制随程序版本更新时同步维护。</p>
+    </div>
+    <div class="card">
+      <h3 data-zh="使用者负责" data-en="You provide">使用者负责</h3>
+      <p data-zh="电脑的磁盘加密（BitLocker / FileVault）、系统与杀毒软件更新、锁屏习惯；密码与恢复密钥的离线保管；备份文件存放的位置与保留周期；导出文件离开本机后的传递渠道安全；自己的风险分析、书面政策、员工培训与事件响应（§164.308）；便携模式配合云盘使用时，确认该云盘在你的 BAA 覆盖范围内（见漫游指南）。" data-en="Full-disk encryption on the computer (BitLocker / FileVault), OS and antivirus updates, and screen-lock habits; offline custody of your password and recovery key; where backups are kept and for how long; the safety of any channel an export file travels through; your own risk analysis, written policies, workforce training and incident response (§164.308); and, when roaming via a cloud drive in portable mode, confirming that drive is inside your BAA coverage (see the roaming guide).">电脑的磁盘加密（BitLocker / FileVault）、系统与杀毒软件更新、锁屏习惯；密码与恢复密钥的离线保管；备份文件存放的位置与保留周期；导出文件离开本机后的传递渠道安全；自己的风险分析、书面政策、员工培训与事件响应（§164.308）；便携模式配合云盘使用时，确认该云盘在你的 BAA 覆盖范围内（见漫游指南）。</p>
+    </div>
+  </div>
+
+  <h2 data-zh="支持与隐私" data-en="Support &amp; privacy">支持与隐私</h2>
+  <div class="card warn">
+    <h3 data-zh="我们永远不会要求你发送来访者信息" data-en="We will never ask you to send client information">我们永远不会要求你发送来访者信息</h3>
+    <p data-zh="执业笔记的开发与支持方（Mind X Associates）从不接收、查看或处理你的工作区数据。求助时请只提供：程序版本、操作步骤、去掉一切来访者信息的截图（姓名、联系方式、记录内容都请先遮挡）。如果误发了含来访者信息的内容，我们会删除该内容并通知你，不会打开细看。如需正式的技术支持安排并涉及数据接触，双方应事先签署 BAA——模板见下方工具包。" data-en="The developers and support channel for Practice Notes (Mind X Associates) never receive, view or process your workspace data. When asking for help, send only: the app version, the steps you took, and screenshots with all client information removed (names, contact details and record content must be redacted first). If client information is sent by mistake, we delete it unread and let you know. Where a formal support arrangement genuinely requires data contact, both sides should sign a BAA first — a template is in the toolkit below.">执业笔记的开发与支持方（Mind X Associates）从不接收、查看或处理你的工作区数据。求助时请只提供：程序版本、操作步骤、去掉一切来访者信息的截图（姓名、联系方式、记录内容都请先遮挡）。如果误发了含来访者信息的内容，我们会删除该内容并通知你，不会打开细看。如需正式的技术支持安排并涉及数据接触，双方应事先签署 BAA——模板见下方工具包。</p>
+  </div>
+  <p data-zh="补充说明：在德克萨斯州执业的咨询师还需注意州法 HB 300——它对受保护健康信息的培训、时限等要求严于 HIPAA 联邦规则。执业笔记的审计、加密与访问控制同样适用于 HB 300 的技术层面，但培训与行政要求请按州法另行落实。" data-en="Note for Texas practitioners: Texas HB 300 imposes training and timeline requirements that are stricter than the federal HIPAA rules. The auditing, encryption and access controls described here serve the technical side of HB 300 as well, but its training and administrative requirements must be met separately under state law.">补充说明：在德克萨斯州执业的咨询师还需注意州法 HB 300——它对受保护健康信息的培训、时限等要求严于 HIPAA 联邦规则。执业笔记的审计、加密与访问控制同样适用于 HB 300 的技术层面，但培训与行政要求请按州法另行落实。</p>
+
+  <h2 data-zh="合规工具包" data-en="Compliance toolkit">合规工具包</h2>
+  <p data-zh="以下模板随程序源码一同公开在代码仓库的 compliance 文件夹里，可直接改成你自己的版本：" data-en="These templates ship with the source in the repository's compliance folder, ready to adapt as your own:">以下模板随程序源码一同公开在代码仓库的 compliance 文件夹里，可直接改成你自己的版本：</p>
+  <ul>
+    <li><a href="https://github.com/mindxassociates/practice-notes/blob/main/%E6%A1%8C%E9%9D%A2%E7%89%88/compliance/risk-analysis-template.md" data-zh="风险分析模板（§164.308(a)(1)）" data-en="Risk analysis template (§164.308(a)(1))">风险分析模板（§164.308(a)(1)）</a></li>
+    <li><a href="https://github.com/mindxassociates/practice-notes/blob/main/%E6%A1%8C%E9%9D%A2%E7%89%88/compliance/policies-template.md" data-zh="政策模板包（访问控制 / 审计 / 备份 / 事件响应 / 设备安全 / 处置）" data-en="Policy templates (access control / audit / backup / incident response / device security / disposal)">政策模板包（访问控制 / 审计 / 备份 / 事件响应 / 设备安全 / 处置）</a></li>
+    <li><a href="https://github.com/mindxassociates/practice-notes/blob/main/%E6%A1%8C%E9%9D%A2%E7%89%88/compliance/baa-template.md" data-zh="BAA 模板（业务伙伴协议）" data-en="BAA template (Business Associate Agreement)">BAA 模板（业务伙伴协议）</a></li>
+  </ul>
+  <p data-zh="再次提醒：模板是起点，不是合规本身——请结合自己执业的州法与执业形态审阅修改，重大事项请咨询医疗法律师。" data-en="A reminder: templates are a starting point, not compliance itself — review and adapt them to your state law and practice shape, and consult healthcare counsel for anything consequential.">再次提醒：模板是起点，不是合规本身——请结合自己执业的州法与执业形态审阅修改，重大事项请咨询医疗法律师。</p>
+
+  <footer>
+    <span data-zh="执业笔记 · Mind X社区" data-en="Practice Notes · Mind X Associates">执业笔记 · Mind X社区</span>
+    &nbsp;·&nbsp;<a href="index.html" data-zh="产品页" data-en="Product page">产品页</a>
+    &nbsp;·&nbsp;<a href="versions.html" data-zh="版本历史" data-en="Version History">版本历史</a>
+    &nbsp;·&nbsp;<a href="sync-guide.html" data-zh="便携模式 + 云盘漫游指南" data-en="Portable mode + cloud-drive roaming guide">便携模式 + 云盘漫游指南</a>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var TITLES = { zh: "安全说明与共享责任 · 执业笔记 Practice Notes", en: "Security & Shared Responsibility · Practice Notes" };
+  var lang = "zh";
+  function applyLang(next) {
+    lang = next === "en" ? "en" : "zh";
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = TITLES[lang];
+    document.querySelectorAll("[data-zh]").forEach(function (el) { el.textContent = el.getAttribute("data-" + lang); });
+    document.getElementById("langZh").classList.toggle("active", lang === "zh");
+    document.getElementById("langEn").classList.toggle("active", lang === "en");
+    try { localStorage.setItem("pn-lang", lang); } catch (e) {}
+  }
+  var initial = "zh";
+  try { initial = localStorage.getItem("pn-lang") || ((navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"); } catch (e) {}
+  document.getElementById("langZh").addEventListener("click", function () { applyLang("zh"); });
+  document.getElementById("langEn").addEventListener("click", function () { applyLang("en"); });
+  applyLang(initial);
+})();
+</script>
+</body>
+</html>

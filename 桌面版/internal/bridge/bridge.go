@@ -132,6 +132,42 @@ func (b *Bridge) Dispatch(cmd string, argsJSON string) (string, error) {
 			return "", err
 		}
 		return marshalResult(b.RT.StartupLogin(in))
+	case "startup_recover":
+		var in core.RecoverInput
+		if err := input(&in); err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.StartupRecover(in))
+	case "recovery_status":
+		return marshalResult(b.RT.RecoveryStatus())
+	case "recovery_generate":
+		var in core.RecoveryGenerateInput
+		if err := input(&in); err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.RecoveryGenerate(in))
+	case "db_secure_vacuum":
+		return marshalResult(b.RT.SecureVacuum())
+	case "export_encrypt":
+		jsonStr, err := argStr("json")
+		if err != nil {
+			return "", err
+		}
+		pw, err := argStr("password")
+		if err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.SealExportForUser(jsonStr, pw))
+	case "export_decrypt":
+		sealed, err := argStr("sealed")
+		if err != nil {
+			return "", err
+		}
+		pw, err := argStr("password")
+		if err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.OpenSealedExportForUser(sealed, pw))
 	case "auth_status":
 		return marshalResult(b.RT.AuthStatus(), nil)
 	case "auth_lock":

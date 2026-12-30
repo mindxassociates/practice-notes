@@ -10,14 +10,15 @@ import (
 // existing accounts and passwords carry over without any change.
 
 type AccessUser struct {
-	ID          string     `json:"id"`
-	Username    string     `json:"username"`
-	DisplayName string     `json:"displayName"`
-	Role        string     `json:"role"`
-	Active      bool       `json:"active"`
-	Salt        string     `json:"salt"`
-	Verifier    string     `json:"verifier"`
-	WrappedKey  WrappedKey `json:"wrappedKey"`
+	ID          string        `json:"id"`
+	Username    string        `json:"username"`
+	DisplayName string        `json:"displayName"`
+	Role        string        `json:"role"`
+	Active      bool          `json:"active"`
+	Salt        string        `json:"salt"`
+	Verifier    string        `json:"verifier"`
+	WrappedKey  WrappedKey    `json:"wrappedKey"`
+	Recovery    *RecoverySlot `json:"recovery,omitempty"`
 }
 
 type AccessFile struct {

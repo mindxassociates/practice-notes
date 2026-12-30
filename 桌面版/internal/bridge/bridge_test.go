@@ -73,7 +73,7 @@ func TestFullSessionFlow(t *testing.T) {
 	}
 	// Short password is rejected in-band.
 	r = call(t, b, "users_create", `{"input":{"username":"bob","displayName":"Bob","role":"咨询师","password":"short"}}`)
-	if r["ok"] != false || !strings.Contains(r["error"].(string), "10") {
+	if r["ok"] != false || !strings.Contains(r["error"].(string), "12") {
 		t.Fatalf("short password should be rejected: %v", r)
 	}
 	r = call(t, b, "users_create", `{"input":{"username":"bob","displayName":"Bob","role":"咨询师","password":"long-password-2"}}`)
@@ -138,7 +138,7 @@ func TestFullSessionFlow(t *testing.T) {
 		}
 	}
 	r = call(t, b, "startup_login", `{"input":{"username":"admin","password":"long-password-1"}}`)
-	if r["ok"] != false || !strings.Contains(r["error"].(string), "稍后再试") {
+	if r["ok"] != false || !strings.Contains(r["error"].(string), "分钟后再试") {
 		t.Fatalf("locked account should throttle: %v", r)
 	}
 	// Second user can still log in (throttle is per username).

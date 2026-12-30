@@ -100,7 +100,7 @@ type Store struct {
 }
 
 func OpenStore(path string, key []byte) (*Store, error) {
-	dsn := "file:" + filepath.ToSlash(path) + "?_pragma=journal_mode(WAL)&_pragma=synchronous(FULL)&_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)"
+	dsn := "file:" + filepath.ToSlash(path) + "?_pragma=journal_mode(WAL)&_pragma=synchronous(FULL)&_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=secure_delete(ON)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
@@ -121,6 +121,21 @@ func OpenStore(path string, key []byte) (*Store, error) {
 		return nil, err
 	}
 	return s, nil
+}
+
+// SecureVacuum physically purges deleted content: with
+// secure_delete=ON, freed pages are already zeroed as rows are
+// deleted; VACUUM additionally rebuilds the file so no stale page
+// (including pre-upgrade ones) survives, and the WAL is truncated.
+func (s *Store) SecureVacuum() error {
+	if _, err := s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)"); err != nil {
+		return err
+	}
+	if _, err := s.db.Exec("VACUUM"); err != nil {
+		return err
+	}
+	_, err := s.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)")
+	return err
 }
 
 func (s *Store) Close() {

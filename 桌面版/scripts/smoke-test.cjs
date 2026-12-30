@@ -22,6 +22,8 @@ let workspaceJson = null;
 const prefs = new Map();
 const devicePrefs = new Map();
 let user = null;
+let auditLog = [];
+let recoverySet = false;
 const requireFakeUser = () => { if (!user) throw new Error('工作台已锁定，请重新登录。'); };
 const fakeInvoke = async (cmd, args = {}) => {
   switch (cmd) {
@@ -42,13 +44,19 @@ const fakeInvoke = async (cmd, args = {}) => {
     case 'dev_remove_pref': devicePrefs.delete(args.key); return true;
     case 'db_info': return { dbPath: '/fake/Data/workspace.db', backupDir: '/fake/Backups', dataDir: '/fake/Data', portableMode: false, size: 1024, encrypted: true, integrity: 'ok' };
     case 'db_backup': return { ok: true, file: '/fake/Backups/workspace_manual.db', verified: true };
-    case 'audit_list': return [];
+    case 'audit_list': return auditLog.slice(0, (args.limit || 300));
     case 'audit_verify': return { ok: true };
-    case 'audit_event': return true;
+    case 'audit_event': auditLog.unshift({ ts: '2026-12-29T00:00:00Z', username: 'tester', action: args.input.action, object_type: args.input.objectType || '', object_id: args.input.objectId || '', result: '成功', detail: args.input.detail || '' }); return true;
     case 'users_list': return [];
     case 'users_create': return { ok: true };
     case 'users_set_active': return { ok: true };
-    case 'change_password': return { ok: true };
+    case 'change_password': { const np = args.input.newPassword || ''; if ([...np].length < 12) return { ok: false, error: '密码至少 12 位。' }; if (np.toLowerCase() === 'password1234') return { ok: false, error: '该密码过于常见，请换一个。' }; return { ok: true }; }
+    case 'recovery_status': return recoverySet;
+    case 'recovery_generate': if (args.input.currentPassword !== 'test-password-123') throw new Error('当前密码不正确。'); recoverySet = true; return 'K7QX-3MNP-4RST-VWXY-Z2AB-CDEF-GHJK-MNPQ';
+    case 'startup_recover': return { ok: false, error: '恢复密钥不正确或尚未设置。' };
+    case 'db_secure_vacuum': return true;
+    case 'export_encrypt': { const pw = args.password || ''; if ([...pw].length < 10) throw new Error('导出密码至少 10 位。'); return 'PNENC1:' + Buffer.from(JSON.stringify({ p: pw, j: args.json }), 'utf8').toString('base64'); }
+    case 'export_decrypt': { const raw = JSON.parse(Buffer.from(String(args.sealed).slice(7), 'base64').toString('utf8')); if (raw.p !== args.password) throw new Error('密码不正确或文件已损坏。'); return raw.j; }
     case 'open_path': return true;
     case 'open_external': return true;
     default: throw new Error('unknown command ' + cmd);
@@ -1571,12 +1579,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.44.2');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.0');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.44.2');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.0');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -3704,6 +3712,69 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // Form rich-text editor is taller
     check('V3.44.2 rich-text editor min-height raised', html.includes('min-height:52vh;max-height:74vh'));
   } catch (e) { console.error('V3442 TEST ERROR', e); check('V3.44.2 block completed without exception', false); }
+
+  // ================= V3.45.0 安全：密码策略 / 恢复密钥 / 加密导出 / 审计覆盖 / 安全擦除 =================
+  try {
+    await w.eval(`(async()=>{ window.__pol1 = await window.desktopDB.changePassword({currentPassword:'x', newPassword:'short'}); })()`); await flush();
+    check('V3.45 password policy rejects passwords under 12 characters', w.eval(`__pol1.ok === false && /12/.test(__pol1.error || '')`));
+    await w.eval(`(async()=>{ window.__pol2 = await window.desktopDB.changePassword({currentPassword:'x', newPassword:'password1234'}); })()`); await flush();
+    check('V3.45 password policy rejects common passwords', w.eval(`__pol2.ok === false && /常见/.test(__pol2.error || '')`));
+    await w.eval(`window.__rc450 = 'K7QX-3MNP-4RST-VWXY-Z2AB-CDEF-GHJK-MNPQ'; afterLogin()`); await flush();
+    await new Promise(r => setTimeout(r, 600));
+    check('V3.45 recovery code dialog opens after setup/recovery login', w.eval(`!!document.getElementById('rcDlg450') && document.getElementById('rcDlg450').open === true`));
+    check('V3.45 recovery dialog shows the issued code', w.eval(`document.getElementById('rcCode450').textContent.includes('K7QX')`));
+    check('V3.45 recovery dialog Done stays disabled until the saved box is ticked', w.eval(`document.getElementById('rcClose450').disabled === true`));
+    w.eval(`document.getElementById('rcSaved450').checked = true; document.getElementById('rcSaved450').dispatchEvent(new Event('change'))`);
+    check('V3.45 recovery dialog Done enables after confirming saved', w.eval(`document.getElementById('rcClose450').disabled === false`));
+    w.eval(`document.getElementById('rcClose450').click()`);
+    check('V3.45 recovery dialog closes after Done', w.eval(`document.getElementById('rcDlg450').open === false`));
+    w.eval(`showView('settings')`); await flush(); await new Promise(r => setTimeout(r, 250));
+    check('V3.45 settings account card carries the recovery row', w.eval(`!!document.getElementById('rcRow450')`));
+    check('V3.45 recovery status starts as not set', w.eval(`document.getElementById('rcStatus450').textContent.includes('尚未设置')`));
+    w.eval(`document.getElementById('rcGen450').click()`); await flush();
+    check('V3.45 generating a recovery key asks for the current password first', w.eval(`document.getElementById('pwDlg450').open === true`));
+    w.eval(`document.getElementById('pwInput450').value = 'test-password-123'; document.getElementById('pwOk450').click()`); await flush(); await new Promise(r => setTimeout(r, 250));
+    check('V3.45 a fresh recovery code is shown after generation', w.eval(`document.getElementById('rcDlg450').open === true && document.getElementById('rcCode450').textContent.includes('K7QX')`));
+    w.eval(`document.getElementById('rcSaved450').checked = true; document.getElementById('rcSaved450').dispatchEvent(new Event('change')); document.getElementById('rcClose450').click()`);
+    check('V3.45 recovery status flips to set after generation', w.eval(`document.getElementById('rcStatus450').textContent.includes('已设置')`));
+    w.eval(`showView('security')`); await flush(); await new Promise(r => setTimeout(r, 250));
+    check('V3.45 security view carries the secure-erase card', w.eval(`!!document.getElementById('vacCard450')`));
+    w.eval(`document.getElementById('vacBtn450').click()`); await flush(); await new Promise(r => setTimeout(r, 250));
+    check('V3.45 secure erase completes from the security view', w.eval(`document.getElementById('vacMsg450').textContent.includes('已完成')`));
+    await w.eval(`(async()=>{ const rows = await window.desktopDB.auditList(80); window.__audActs = rows.map(r => r.action); })()`); await flush();
+    check('V3.45 chart views are audit-logged', w.eval(`(__audActs || []).includes('查看')`));
+    w.eval(`window.dispatchEvent(new Event('beforeprint'))`); await flush();
+    await w.eval(`(async()=>{ const rows = await window.desktopDB.auditList(80); window.__audActs2 = rows.map(r => r.action); })()`); await flush();
+    check('V3.45 printing is audit-logged', w.eval(`(__audActs2 || []).includes('打印')`));
+    w.eval(`showView('datacenter')`); await flush();
+    check('V3.45 export card offers encrypted export', w.eval(`!!document.getElementById('xferEnc343')`));
+    w.eval(`window.__capBlob = null; URL.createObjectURL = (b) => { window.__capBlob = b; return 'blob:fake'; }; URL.revokeObjectURL = () => {}; document.getElementById('xferEnc343').checked = true; window.__export343(null)`); await flush(); await new Promise(r => setTimeout(r, 250));
+    check('V3.45 encrypted export asks for a password first', w.eval(`document.getElementById('xferPwDlg450').open === true`));
+    w.eval(`document.getElementById('xpPw450').value = 'export-pass-99'; document.getElementById('xpPw2450').value = 'export-pass-99'; document.getElementById('xpOk450').click()`); await flush(); await new Promise(r => setTimeout(r, 350));
+    check('V3.45 sealed export produces a download payload', w.eval(`!!window.__capBlob`));
+    await w.eval(`(async()=>{ window.__sealedTxt = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsText(window.__capBlob); }); })()`); await flush();
+    check('V3.45 sealed payload carries the PNENC1 marker', w.eval(`__sealedTxt.startsWith('PNENC1:')`));
+    await w.eval(`(async()=>{ const j = await window.desktopDB.exportDecrypt(window.__sealedTxt, 'export-pass-99'); window.__roundFmt = JSON.parse(j).format; })()`); await flush();
+    check('V3.45 sealed export decrypts with the export password', w.eval(`__roundFmt === 'practice-notes-export'`));
+    await w.eval(`(async()=>{ try { await window.desktopDB.exportDecrypt(window.__sealedTxt, 'export-pass-00'); window.__wrongPw = 'no-throw'; } catch (e) { window.__wrongPw = String(e.message || e); } })()`); await flush();
+    check('V3.45 sealed export rejects a wrong password', w.eval(`/密码不正确/.test(__wrongPw || '')`));
+    w.eval(`document.getElementById('xferEnc343').checked = false`);
+    await w.eval(`void window.__importSealed450(window.__sealedTxt)`); await flush(); await new Promise(r => setTimeout(r, 250));
+    check('V3.45 sealed import asks for the password', w.eval(`document.getElementById('xferPwDlg450').open === true`));
+    w.eval(`document.getElementById('xpPw450').value = 'export-pass-99'; document.getElementById('xpOk450').click()`); await flush(); await new Promise(r => setTimeout(r, 700));
+    check('V3.45 sealed import reaches the import dialog', w.eval(`!!document.getElementById('cloudImportDialog327') && document.getElementById('cloudImportDialog327').open === true`));
+    w.eval(`document.getElementById('cloudImportDialog327').close()`);
+    w.eval(`lockWorkspace()`); await flush(); await new Promise(r => setTimeout(r, 350));
+    check('V3.45 lock screen offers recovery-key sign-in', w.eval(`!!document.getElementById('rcLink450')`));
+    w.eval(`document.getElementById('rcLink450').click()`); await flush();
+    check('V3.45 recovery dialog opens from the lock screen', w.eval(`document.getElementById('rcForm450').open === true`));
+    w.eval(`document.getElementById('rcUser450').value = 'tester'; document.getElementById('rcKey450').value = 'AAAA-BBBB-CCCC-DDDD'; document.getElementById('rcPw450').value = 'brand-new-pass-2'; document.getElementById('rcPw2450').value = 'brand-new-pass-2'; document.getElementById('rcGo450').click()`); await flush(); await new Promise(r => setTimeout(r, 350));
+    check('V3.45 a wrong recovery key is refused with the backend message', w.eval(`document.getElementById('rcErr450').textContent.includes('恢复密钥不正确')`));
+    w.eval(`document.getElementById('rcCancel450').click()`);
+    w.eval(`document.getElementById('loginUsername').value = 'tester'; document.getElementById('unlockPassword').value = 'test-password-123'; unlockWorkspace()`); await flush(); await new Promise(r => setTimeout(r, 350));
+    check('V3.45 normal sign-in still works after a failed recovery attempt', w.eval(`!document.getElementById('lockScreen').classList.contains('show')`));
+  } catch (e) { console.error('V345 TEST ERROR', e); check('V3.45 block completed without exception', false); }
+
 
   const failed = results.filter(([, ok]) => !ok);
   console.log(`\nSMOKE TEST: ${results.length - failed.length}/${results.length} passed`);
