@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.4</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.5</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -9730,6 +9730,122 @@ function toggleFavNav453(btn){var on=!(btn&&btn.getAttribute('aria-checked')==='
 (function(){try{var _rfn=renderFavNav;renderFavNav=function(){var r=_rfn.apply(null,arguments);applyFavNavVis453();return r}}catch(e){}
 try{var _esn=ensureShortcutNav332;ensureShortcutNav332=function(){var r=_esn.apply(null,arguments);applyFavNavVis453();return r}}catch(e){}
 setTimeout(applyFavNavVis453,400);setTimeout(applyFavNavVis453,1200);setTimeout(applyFavNavVis453,2500)})();
+</script>
+
+<style>
+#drawerBk455{position:fixed;inset:0;background:rgba(20,35,42,.45);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:1190}
+#drawerBk455.open{opacity:1;pointer-events:auto}
+#settingsDrawer455{position:fixed;top:0;left:0;height:100%;width:400px;max-width:92vw;background:#fff;box-shadow:2px 0 18px rgba(20,40,50,.18);transform:translateX(-105%);transition:transform .24s ease;z-index:1200;display:flex;flex-direction:column}
+#settingsDrawer455.open{transform:translateX(0)}
+.sd-head455{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.sd-title455{font-size:17px;font-weight:700}
+.sd-close455{background:none;border:none;cursor:pointer;color:#5b6b72;padding:6px;border-radius:8px;display:flex}
+.sd-close455:hover{background:#eef2f4}
+.sd-close455 svg{width:18px;height:18px}
+.sd-body455{overflow-y:auto;padding:2px 8px 16px}
+.si-row455{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eef2f4;padding:13px 10px;cursor:pointer;font:inherit;color:inherit}
+.si-row455:last-child{border-bottom:none}
+.si-row455:hover{background:#f4f8f9}
+.si-ico455{flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:#eef4f6;color:#4A778B;display:flex;align-items:center;justify-content:center}
+.si-ico455 svg{width:21px;height:21px}
+.si-main455{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.si-name455{font-weight:600;font-size:15px}
+.si-desc455{color:#71828a;font-size:12.5px}
+.si-chev455{color:#9db4bd;font-size:20px;line-height:1}
+.qa-row455{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:9px 0;border-bottom:1px solid #eef2f4}
+.qa-row455:last-child{border-bottom:none}
+.qa-q455{color:#5b6b72}
+.qa-v455{font-weight:700;white-space:nowrap}
+</style>
+<script>
+/* ==== V3.45.5: settings slide-over index (borrowed layout) + Q&A fee card ==== */
+Object.assign(window.__I18N_EN__,{
+'头像、工作台、打印、账户与时区':'Profile, workspace, printing, account & time zone',
+'应用内提醒的开关与模板':'In-app reminder switch and template',
+'记录模板、快捷短语与记录解锁':'Note templates, quick phrases & note unlocking',
+'远程咨询链接与说明':'Telehealth link and instructions',
+'服务项目、价格与收费政策':'Services, prices & fee policies',
+'导出、备份与数据安全':'Export, backups & data security',
+'侧边栏模块与快捷入口开关':'Sidebar modules & the Shortcuts switch',
+'新手引导、版本信息与软件更新':'Guided tour, version info & software updates','随时可以解锁':'Unlockable at any time','仅在签名后':'Only within','小时内':'hours after signing','将当前链接应用到未来日程':'Apply the current link to future appointments'});
+function L455(zh,en){try{return (typeof i18nState!=='undefined'&&i18nState.lang==='en')?en:zh}catch(e){return zh}}
+var SI455=[
+['general','通用','头像、工作台、打印、账户与时区','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'],
+['notify','提醒通知','应用内提醒的开关与模板','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 003.4 0"/></svg>'],
+['notes','记录设置','记录模板、快捷短语与记录解锁','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>'],
+['tele','远程咨询','远程咨询链接与说明','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-3v10l-7-3"/></svg>'],
+['billing','服务与产品','服务项目、价格与收费政策','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>'],
+['export','数据导出','导出、备份与数据安全','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>'],
+['modules','模块管理','侧边栏模块与快捷入口开关','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'],
+['about','关于','新手引导、版本信息与软件更新','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>']];
+function buildSettingsDrawer455(){if(document.getElementById('settingsDrawer455'))return;
+ var bk=document.createElement('div');bk.id='drawerBk455';bk.onclick=closeSettingsDrawer455;document.body.appendChild(bk);
+ var d=document.createElement('div');d.id='settingsDrawer455';
+ d.innerHTML='<div class="sd-head455"><span class="sd-title455">设置</span><button class="sd-close455" onclick="closeSettingsDrawer455()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+ +'<div class="sd-body455">'+SI455.map(function(r){return '<button class="si-row455" onclick="gotoSetting455(\''+r[0]+'\')"><span class="si-ico455">'+r[3]+'</span><span class="si-main455"><span class="si-name455">'+r[1]+'</span><span class="si-desc455">'+r[2]+'</span></span><span class="si-chev455">›</span></button>'}).join('')+'</div>';
+ document.body.appendChild(d);}
+function openSettingsDrawer455(){buildSettingsDrawer455();document.getElementById('drawerBk455').classList.add('open');document.getElementById('settingsDrawer455').classList.add('open')}
+function closeSettingsDrawer455(){var bk=document.getElementById('drawerBk455');if(bk)bk.classList.remove('open');var d=document.getElementById('settingsDrawer455');if(d)d.classList.remove('open')}
+function gotoSetting455(tab){closeSettingsDrawer455();showView('settings');setSettingsTab(tab)}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#mxGear3425'):null;if(t){e.preventDefault();e.stopPropagation();openSettingsDrawer455()}},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSettingsDrawer455()});
+var _sst455=setSettingsTab;
+setSettingsTab=function(t){_sst455(t);if(t==='billing')setTimeout(renderLfSummary455,80)};
+/* ---- Q&A summary for the late-fee card ---- */
+function renderLfSummary455(){var sum=document.getElementById('lfSummary455');if(!sum)return;var st=settings331();var sym=curSym();
+ var late=Number(st.lateFeeAmt331)||0,ns=Number(st.noShowFeeAmt331)||0;
+ function row(q,v){return '<div class="qa-row455"><span class="qa-q455">'+q+'</span><span class="qa-v455">'+v+'</span></div>'}
+ sum.innerHTML=row(L455('迟到取消收费是多少？','What is the late-cancellation fee?'),late?esc(sym+late):L455('不收费','No fee'))
+ +row(L455('爽约收费是多少？','What is the no-show fee?'),ns?esc(sym+ns):L455('不收费','No fee'))
+ +row(L455('新日程默认适用收费吗？','Do new appointments apply these fees by default?'),st.lateFeeDefault331?L455('是（初步咨询永不收费）','Yes (initial consultations are never charged)'):L455('否','No'));}
+function editLateFee455(){var sm=document.getElementById('lfSummary455');if(sm)sm.style.display='none';var fm=document.getElementById('lfForm455');if(fm)fm.style.display='';var eb=document.getElementById('lfEditBtn455');if(eb)eb.style.display='none'}
+function qaLateFee455(){var card=document.getElementById('lateFeeCard331');if(!card||card.dataset.qa455)return;card.dataset.qa455='1';
+ var h3=card.querySelector('h3');
+ var form=document.createElement('div');form.id='lfForm455';form.style.display='none';
+ Array.prototype.slice.call(card.children).forEach(function(ch){if(ch!==h3)form.appendChild(ch)});
+ card.appendChild(form);
+ var sum=document.createElement('div');sum.id='lfSummary455';card.insertBefore(sum,form);
+ if(h3){var eb=document.createElement('button');eb.className='secondary';eb.id='lfEditBtn455';eb.textContent='编辑';eb.style.cssFloat='right';eb.onclick=editLateFee455;h3.appendChild(eb)}
+ renderLfSummary455();}
+if(typeof ensureLateFeeSettings331==='function'){var _elf455=ensureLateFeeSettings331;ensureLateFeeSettings331=function(){_elf455();try{qaLateFee455();renderLfSummary455()}catch(e){}}}
+if(typeof saveLateFeeSettings331==='function'){var _slf455=saveLateFeeSettings331;saveLateFeeSettings331=function(){_slf455();try{renderLfSummary455();var sm=document.getElementById('lfSummary455');if(sm)sm.style.display='';var fm=document.getElementById('lfForm455');if(fm)fm.style.display='none';var eb=document.getElementById('lfEditBtn455');if(eb)eb.style.display=''}catch(e){}}}
+if(typeof setUiLang==='function'){var _sul455=setUiLang;setUiLang=function(l,skip){var r=_sul455(l,skip);setTimeout(renderLfSummary455,90);return r}}
+buildSettingsDrawer455();
+</script>
+
+<style>
+.uc-card455{display:flex;align-items:center;gap:8px;border:1px solid #dbe4e9;border-radius:10px;padding:11px 12px;margin-top:8px;cursor:pointer;background:#fff;font-weight:400}
+.uc-on455{border-color:#4A778B;background:#f4f8f9;box-shadow:0 0 0 1px #4A778B inset}
+</style>
+<script>
+/* ==== V3.45.5 (cont.): unlock radio cards + telehealth apply-to-future ==== */
+function syncUnlockCards455(){var hrs=document.getElementById('stUnlockHours');var a=document.getElementById('ucAny455');var b=document.getElementById('ucWin455');if(!hrs||!a||!b)return;var v=Number(hrs.value)||0;if(v>0){b.checked=true;a.checked=false}else{a.checked=true;b.checked=false}
+ document.querySelectorAll('.uc-card455').forEach(function(c){var r=c.querySelector('input[type=radio]');c.classList.toggle('uc-on455',!!(r&&r.checked))});}
+function buildUnlockCards455(){var hrs=document.getElementById('stUnlockHours');if(!hrs||document.getElementById('unlockCards455'))return;
+ var anchor=hrs.previousElementSibling;
+ var wrap=document.createElement('div');wrap.id='unlockCards455';
+ wrap.innerHTML='<label class="uc-card455"><input type="radio" name="unlockMode455" id="ucAny455" style="width:auto"> <span>随时可以解锁</span></label>'
+ +'<label class="uc-card455"><input type="radio" name="unlockMode455" id="ucWin455" style="width:auto"> <span>仅在签名后</span> <span id="ucHrsSlot455"></span> <span>小时内</span></label>';
+ hrs.parentElement.insertBefore(wrap,anchor||hrs);
+ if(anchor&&anchor.tagName==='LABEL')anchor.style.display='none';
+ document.getElementById('ucHrsSlot455').appendChild(hrs);
+ hrs.style.maxWidth='90px';hrs.style.display='inline-block';hrs.style.margin='0';
+ function fire(){hrs.dispatchEvent(new Event('input',{bubbles:true}));hrs.dispatchEvent(new Event('change',{bubbles:true}))}
+ document.getElementById('ucAny455').addEventListener('change',function(){if(this.checked){hrs.value='0';fire();syncUnlockCards455()}});
+ document.getElementById('ucWin455').addEventListener('change',function(){if(this.checked){if(!(Number(hrs.value)>0))hrs.value='24';fire();syncUnlockCards455();try{hrs.focus()}catch(e){}}});
+ hrs.addEventListener('input',syncUnlockCards455);
+ syncUnlockCards455();}
+function applyTeleFuture455(){var inp=document.getElementById('stTeleUrl');var url=inp?(inp.value||'').trim():'';
+ if(!url){toast(L455('请先填写默认视频会议链接','Enter the default telehealth link first'));return}
+ var today=todayLocal();var n=0;(db.events||[]).forEach(function(e){if(e.date>=today&&e.mode!=='面询'&&e.mode!=='电话'&&e.status!=='已取消'&&e.videoLink!==url){e.videoLink=url;n++}});
+ save();toast(L455('已更新 '+n+' 条未来日程的链接','Updated the link on '+n+' future appointments'));}
+function buildTeleApply455(){var inp=document.getElementById('stTeleUrl');if(!inp||document.getElementById('teleApplyBtn455'))return;
+ var card=inp.closest('.card');if(!card)return;
+ var row=document.createElement('div');row.className='row';row.style.marginTop='10px';
+ row.innerHTML='<button class="secondary" type="button" id="teleApplyBtn455" onclick="applyTeleFuture455()">将当前链接应用到未来日程</button>';
+ card.appendChild(row);}
+if(typeof renderSettings==='function'){var _rs455=renderSettings;renderSettings=function(){_rs455();setTimeout(function(){try{buildUnlockCards455();syncUnlockCards455();buildTeleApply455()}catch(e){}},40)}}
+buildUnlockCards455();buildTeleApply455();
 </script>
 </body>
 </html>

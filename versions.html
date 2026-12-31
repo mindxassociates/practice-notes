@@ -43,6 +43,10 @@
   <h1 data-zh="版本历史" data-en="Version History">版本历史</h1>
   <p class="intro" data-zh="执业笔记桌面版的全部版本记录，按发布时间从新到旧排列。点开任意版本可以看该版的完整更新内容；最新版的下载在产品页和 GitHub 发布页。配套云端功能仅限 Mind X社区临床执业系统内的咨询师使用。" data-en="Every release of the Practice Notes desktop app, newest first. Expand any version for its full notes; downloads live on the product page and the GitHub releases page. Detailed entries are maintained in Chinese. The companion cloud features are available only to therapists in the Mind X Community's Clinician OS.">执业笔记桌面版的全部版本记录，按发布时间从新到旧排列。点开任意版本可以看该版的完整更新内容；最新版的下载在产品页和 GitHub 发布页。配套云端功能仅限 Mind X社区临床执业系统内的咨询师使用。</p>
   <details class="ver" open>
+      <summary><span class="vtitle">V3.45.5 - 2026-12-30</span></summary>
+      <div class="vbody"><ul><li>设置入口改成滑出索引面板（参考同类产品的设置区排版，只借排版）：点侧边栏的设置齿轮，索引面板从左侧滑出、背景变暗——八个去向（通用 / 提醒通知 / 记录设置 / 远程咨询 / 服务与产品 / 数据导出 / 模块管理 / 关于）逐行列出，每行带图标、名称和一句话说明；点一行直接跳到对应页签，点面板外或按 Esc 不做任何改动地关掉。程序内部跳转到设置页的路径不变。</li><li>记录设置里的「可解锁时限」改成单选卡片（同为借鉴的排版）： 总开关不变，时限二选一——「随时可以解锁」/「仅在签名后 N 小时内」（N 直接在卡片里填），与原设置键完全兼容（0 小时 = 随时）。</li><li>远程咨询设置新增「将当前链接应用到未来日程」：默认链接只带入新建日程，已约好的未来日程仍是旧链接；点此按钮把未取消的未来视频日程（不含面询 / 电话）的链接统一更新为当前默认链接，并报告更新条数。补充说明不强制覆盖已有日程备注。</li><li>「迟到取消与爽约收费」卡改成问答式只读汇总（同为借鉴的排版）：默认以问答行呈现当前值（迟到取消收费是多少？/ 爽约收费是多少？/ 新日程默认适用收费吗？+ 加粗现值），点卡片右上角「编辑」才展开表单，保存后自动回到汇总。其他卡片维持原样。</li><li>存储集合无新增（仍 23 个）；加密契约不变。</li></ul></div>
+    </details>
+  <details class="ver">
       <summary><span class="vtitle">V3.45.4 - 2026-12-30</span></summary>
       <div class="vbody"><ul><li>修复关闭「显示快捷入口」后日常模块从侧边栏消失（Tim 实机回报）：侧边栏一直有去重逻辑——加进常用区的模块，主列表里的同一按钮会被隐藏，只保留快捷入口区那一份（applyModuleVisibilityV314 的去重包装）。V3.45.3 的新开关把整个快捷入口区藏起来时，去重仍在生效，于是今日工作台、日程表、来访者、咨询记录、收入 / 收费这些默认在常用区的模块两边都看不见了。修复：去重改为只在快捷入口显示时生效；拨动开关时立即重算模块可见性与分隔线。真浏览器探针覆盖开 / 关两态与多组模块开关组合（15/15），冒烟新增往返断言。</li><li>存储集合无新增（仍 23 个）；加密契约不变。</li></ul></div>
     </details>

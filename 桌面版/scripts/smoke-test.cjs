@@ -1579,12 +1579,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.4');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.5');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.4');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.5');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -3288,7 +3288,9 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // V3.42.5: settings lives at the bottom-left as a gear icon button
     check('V3.42.5 settings button moved into the developer footer as gear', w.eval(`(function(){var b=document.getElementById('mxGear3425');return !!b&&b.dataset.view==='settings'&&b.closest('.nav-developer')&&!b.closest('.nav-scroll3341')&&b.querySelector('svg')&&b.textContent.trim()===''})()`));
     w.eval(`document.getElementById('mxGear3425').click()`);
-    check('V3.42.5 gear click opens the settings view and lights the gear', w.eval(`document.getElementById('settings').classList.contains('active')&&document.getElementById('mxGear3425').classList.contains('active')`));
+    check('V3.42.5 gear click opens the slide-over index since V3.45.5 (was: straight to the settings view)', w.eval(`document.getElementById('settingsDrawer455').classList.contains('open')`));
+    w.eval(`gotoSetting455('general')`); await tick();
+    check('V3.42.5 choosing a destination opens the settings view and lights the gear', w.eval(`document.getElementById('settings').classList.contains('active')&&document.getElementById('mxGear3425').classList.contains('active')`));
     check('V3.42.5 nav drag commit de-dups bunched separators immediately', w.eval(`(function(){var host=document.querySelector('.nav-scroll3341');var seq=[...host.children].filter(function(k){return (k.classList&&k.classList.contains('nav-sep3341'))||(k.tagName==='BUTTON'&&k.getAttribute('data-view')&&k.style.display!=='none')});for(var i=1;i<seq.length;i++){var a=seq[i-1],b=seq[i];if(a.classList.contains('nav-sep3341')&&b.classList.contains('nav-sep3341')&&b.style.display!=='none')return false}return true})()`));
 
     // V3.42.7: theme "Follow system"
@@ -3829,6 +3831,30 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.45.4 turning shortcuts OFF brings the main nav copies back', w.eval(`(()=>{const b=[...document.querySelectorAll('nav button[data-view]')].find(x=>x.dataset.view==='dashboard'&&!x.closest('#favNav'));return !!b&&b.style.display!=='none'})()`));
     w.eval(`document.getElementById('favNavToggle453').click()`); await tick();
     check('V3.45.4 turning it back ON re-dedupes the main copies', w.eval(`(()=>{const b=[...document.querySelectorAll('nav button[data-view]')].find(x=>x.dataset.view==='dashboard'&&!x.closest('#favNav'));return !!b&&b.style.display==='none'})()`));
+    // ===== V3.45.5: settings slide-over index + Q&A fee card =====
+    w.eval(`document.getElementById('mxGear3425').click()`); await tick();
+    check('V3.45.5 the settings gear opens the slide-over index', w.eval(`document.getElementById('settingsDrawer455').classList.contains('open')`));
+    check('V3.45.5 the index lists all 8 destinations', w.eval(`document.querySelectorAll('#settingsDrawer455 .si-row455').length`) === 8);
+    w.eval(`document.getElementById('drawerBk455').click()`); await tick();
+    check('V3.45.5 clicking the backdrop closes the panel', !w.eval(`document.getElementById('settingsDrawer455').classList.contains('open')`));
+    w.eval(`openSettingsDrawer455(); gotoSetting455('billing')`); await tick();
+    check('V3.45.5 choosing a destination closes the panel and lands on its tab', !w.eval(`document.getElementById('settingsDrawer455').classList.contains('open')`) && w.eval(`settingsTab`) === 'billing' && w.eval(`document.getElementById('lateFeeCard331').style.display`) !== 'none');
+    check('V3.45.5 fee card opens as a Q&A summary (form hidden)', w.eval(`!!document.getElementById('lfSummary455')`) && w.eval(`document.querySelectorAll('#lfSummary455 .qa-row455').length`) === 3 && w.eval(`document.getElementById('lfForm455').style.display`) === 'none');
+    w.eval(`document.getElementById('lfEditBtn455').click()`); await tick();
+    check('V3.45.5 Edit reveals the fee form', w.eval(`document.getElementById('lfForm455').style.display`) !== 'none');
+    w.eval(`document.getElementById('lfLate331').value='80'; document.getElementById('lfNoShow331').value='100'; saveLateFeeSettings331()`); await tick();
+    check('V3.45.5 saving returns to the summary with the new values', w.eval(`document.getElementById('lfForm455').style.display`) === 'none' && w.eval(`document.getElementById('lfSummary455').textContent`).includes('80') && w.eval(`document.getElementById('lfSummary455').textContent`).includes('100'));
+    w.eval(`gotoSetting455('notes')`); await tick();
+    check('V3.45.5 the drawer notes row lands on the notes tab', w.eval(`settingsTab`) === 'notes' && w.eval(`document.getElementById('stUnlockOn').closest('.card').style.display`) !== 'none');
+    check('V3.45.5 unlock choices render as radio cards', w.eval(`!!document.getElementById('unlockCards455')`) && w.eval(`document.querySelectorAll('.uc-card455').length`) === 2);
+    w.eval(`document.getElementById('stUnlockHours').value='48'; syncUnlockCards455()`);
+    check('V3.45.5 a positive hour window selects the within-card', w.eval(`document.getElementById('ucWin455').checked`));
+    w.eval(`document.getElementById('ucAny455').click()`); await tick();
+    check('V3.45.5 choosing Anytime zeroes the window', w.eval(`document.getElementById('stUnlockHours').value`) === '0' && w.eval(`document.getElementById('ucAny455').checked`));
+    const tmrw = w.eval(`addDaysStr(todayLocal(), 3)`);
+    w.eval(`db.events.push({id:'ev455a',clientId:'',date:'${tmrw}',time:'10:00',type:'心理咨询',mode:'视频',status:'已确认',videoLink:'https://old.example/x'});db.events.push({id:'ev455b',clientId:'',date:'${tmrw}',time:'11:00',type:'心理咨询',mode:'面询',status:'已确认',videoLink:''});save();`);
+    w.eval(`setSettingsTab('tele'); document.getElementById('stTeleUrl').value='https://new.example/y'; applyTeleFuture455()`); await tick();
+    check('V3.45.5 apply-to-future rewrites future video links only', w.eval(`db.events.find(e=>e.id==='ev455a').videoLink`) === 'https://new.example/y' && w.eval(`db.events.find(e=>e.id==='ev455b').videoLink`) === '');
     w.eval(`setSettingsTab('general')`); await tick();
   } catch (e) { console.error('V3453 TEST ERROR', e); check('V3.45.3 block completed without exception', false); }
 
