@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.8</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.9</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -3907,7 +3907,7 @@ I18N_PATTERNS.push(
 [/^([A-Za-z][A-Za-z0-9\- ]*?) (\d+) 分$/, function(m,s,n){return s+' · '+n}]
 );
 var st3261=document.createElement('style');st3261.id='v3261css';st3261.textContent='#navToggleBtn{display:inline-flex;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:18px}';document.head.appendChild(st3261);
-function fixBrand3261(){try{var en=i18nState.lang==='en';var bn=document.querySelector('.brand-name');if(bn){var v=en?'Practice Notes':'执业笔记';if(bn.textContent.trim()!==v)bn.textContent=v}var ln=document.querySelector('#lockBrand .lock-name');if(ln){var v2=en?'Practice Notes':'执业笔记';if(ln.textContent.trim()!==v2)ln.textContent=v2}var ls=document.querySelector('#lockBrand .lock-sub');if(ls){var v3=en?'Local counseling records & practice management':'本地心理咨询记录与工作管理';if(ls.textContent.trim()!==v3)ls.textContent=v3}}catch(e){}}
+function fixBrand3261(){try{var en=i18nState.lang==='en';var st=(typeof db!=='undefined'&&db&&db.settings)||{};var custom=String(st.toolName||'').trim();var named=(custom&&custom!=='执业笔记')?custom:(en?'Practice Notes':'执业笔记');var bn=document.querySelector('.brand-name');if(bn&&bn.textContent.trim()!==named)bn.textContent=named;var ln=document.querySelector('#lockBrand .lock-name');if(ln&&ln.textContent.trim()!==named)ln.textContent=named;var sub=String(st.subtitle||'').trim();var subDef=['本地心理咨询记录与工作管理','Local counseling records & practice management'];var subV=(sub&&subDef.indexOf(sub)<0)?sub:(en?subDef[1]:subDef[0]);var ls=document.querySelector('#lockBrand .lock-sub');if(ls&&ls.textContent.trim()!==subV)ls.textContent=subV;if(custom&&custom!=='执业笔记')document.title=custom}catch(e){}}
 var rwkT3261=null;
 function rewalk3261(){if(i18nState.lang!=='en')return;if(rwkT3261)return;rwkT3261=setTimeout(function(){rwkT3261=null;try{applyUiLang()}catch(e){}},240)}
 var _ra3261=renderAll;renderAll=function(){_ra3261();fixBrand3261();rewalk3261()};
@@ -9883,7 +9883,7 @@ if(typeof setUiLang==='function'){var _sul456=setUiLang;setUiLang=function(l,ski
 settingsHead456();renderSettingsHead456();
 </script>
 <script>
-// ===== V3.45.8 startup module visibility: boot-time apply can run before the
+// ===== V3.45.9 startup module visibility: boot-time apply can run before the
 // device prefs are readable (defaults get used); re-apply the REAL prefs once
 // the workspace has loaded, so hidden modules stay hidden without a re-toggle.
 (function(){try{var _al458=afterLogin;afterLogin=async function(){await _al458();try{if(typeof applyFavNavVis453==='function')applyFavNavVis453();else if(typeof applyModuleVisibilityV314==='function')applyModuleVisibilityV314()}catch(e){}window.__alWrapped458=true}}catch(e){}})();
@@ -9897,7 +9897,7 @@ settingsHead456();renderSettingsHead456();
 .wx-row458{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
 </style>
 <script>
-/* ===== V3.45.8 items 1/2/6: rich-text popup editor, customizable WeChat
+/* ===== V3.45.9 items 1/2/6: rich-text popup editor, customizable WeChat
  * scripts, org config packs for shortcuts. ===== */
 
 /* ---------- item 2: rich-text body popup editor ---------- */
@@ -10075,5 +10075,12 @@ function packDownload458(){ var blob=new Blob([JSON.stringify(packBuild458(),nul
 })();
 </script>
 
+
+<script>
+/* ===== V3.45.9: a custom tool name reaches the sidebar brand + lock screen
+ * at once, without waiting for the next full render. ===== */
+(function(){try{var _as459=autoSaveSettingsV3152;if(typeof _as459==='function'){autoSaveSettingsV3152=function(){var r=_as459.apply(null,arguments);setTimeout(function(){try{fixBrand3261()}catch(e){}},80);return r}}}catch(e){}
+try{var _ss459=saveSettings;if(typeof _ss459==='function'){saveSettings=function(){var r=_ss459.apply(null,arguments);try{fixBrand3261()}catch(e){}return r}}}catch(e){}})();
+</script>
 </body>
 </html>
