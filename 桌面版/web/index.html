@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.5</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.6</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -9846,6 +9846,38 @@ function buildTeleApply455(){var inp=document.getElementById('stTeleUrl');if(!in
  card.appendChild(row);}
 if(typeof renderSettings==='function'){var _rs455=renderSettings;renderSettings=function(){_rs455();setTimeout(function(){try{buildUnlockCards455();syncUnlockCards455();buildTeleApply455()}catch(e){}},40)}}
 buildUnlockCards455();buildTeleApply455();
+</script>
+
+<style>
+#settings #settingsTabs{display:none}
+#settings>h2{display:none}
+#settingsHead456{padding:2px 0 4px}
+.sh-title456{font-size:21px;font-weight:700}
+.sh-sub456{margin:4px 0 0}
+</style>
+<script>
+/* ==== V3.45.6: the slide-over panel owns settings navigation — hide the
+   in-page tab bar + generic H2, show a per-section title header instead ==== */
+function settingsHead456(){var sec=document.getElementById('settings');if(!sec)return null;
+ var h=document.getElementById('settingsHead456');
+ if(!h){h=document.createElement('div');h.id='settingsHead456';
+  h.innerHTML='<div class="sh-title456" id="shTitle456"></div><p class="sh-sub456 muted" id="shSub456"></p>';
+  var tabs=document.getElementById('settingsTabs');
+  if(tabs&&tabs.parentElement===sec)sec.insertBefore(h,tabs.nextSibling);else sec.insertBefore(h,sec.children[1]||null);}
+ return h;}
+function renderSettingsHead456(){var h=settingsHead456();if(!h)return;var t=(typeof settingsTab!=='undefined'&&settingsTab)?settingsTab:'general';
+ var row=null;for(var i=0;i<SI455.length;i++)if(SI455[i][0]===t){row=SI455[i];break}
+ var en=false;try{en=(typeof i18nState!=='undefined'&&i18nState.lang==='en')}catch(e){}
+ var btn=document.querySelector('#settingsTabs button[data-stab="'+t+'"]');
+ var title=btn?btn.textContent.trim():(row?row[1]:t);
+ var desc=row?row[2]:'';
+ if(en&&row&&window.__I18N_EN__&&window.__I18N_EN__[desc])desc=window.__I18N_EN__[desc];
+ document.getElementById('shTitle456').textContent=title;
+ document.getElementById('shSub456').textContent=desc;}
+var _sst456=setSettingsTab;
+setSettingsTab=function(t){_sst456(t);renderSettingsHead456()};
+if(typeof setUiLang==='function'){var _sul456=setUiLang;setUiLang=function(l,skip){var r=_sul456(l,skip);setTimeout(renderSettingsHead456,120);return r}}
+settingsHead456();renderSettingsHead456();
 </script>
 </body>
 </html>
