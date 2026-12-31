@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.3</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.4</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -9221,7 +9221,7 @@ function sevNow3431(a){if(!a)return{severity:'',detail:''};if(Array.isArray(a.an
 }catch(e){}})();
 
 /* ---- #6 侧边栏去重：常用 = 置顶，主列表不再重复 ---- */
-(function(){try{if(typeof applyModuleVisibilityV314!=='function')return;var _amv=applyModuleVisibilityV314;applyModuleVisibilityV314=function(){_amv();try{var favs=(typeof favViewsGet==='function')?favViewsGet():[];document.querySelectorAll('nav button[data-view]').forEach(function(b){if(b.closest('#favNav'))return;if(favs.indexOf(b.dataset.view)>=0)b.style.display='none'})}catch(e){}};applyModuleVisibilityV314()}catch(e){}})();
+(function(){try{if(typeof applyModuleVisibilityV314!=='function')return;var _amv=applyModuleVisibilityV314;applyModuleVisibilityV314=function(){_amv();try{var favs=(typeof favViewsGet==='function')?favViewsGet():[];var scOn453=(typeof favNavVisible453!=='function')||favNavVisible453();document.querySelectorAll('nav button[data-view]').forEach(function(b){if(b.closest('#favNav'))return;if(scOn453&&favs.indexOf(b.dataset.view)>=0)b.style.display='none'})}catch(e){}};applyModuleVisibilityV314()}catch(e){}})();
 
 /* ---- #7/#8 日程与时区设置卡 ---- */
 function defTz3431(){try{var v=db.settings&&db.settings.defaultTz3431;if(!v)return 'Asia/Shanghai';if(v!=='system')return v;var sys='';try{sys=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}if(sys&&typeof TZ322!=='undefined'&&TZ322.some(function(o){return o[0]===sys}))return sys;return 'Asia/Shanghai'}catch(e){return 'Asia/Shanghai'}}
@@ -9725,7 +9725,7 @@ window.addEventListener('beforeprint',function(){
 try{window.__I18N_EN__=window.__I18N_EN__||{};Object.assign(window.__I18N_EN__,{"显示快捷入口":"Show Shortcuts","关闭后，侧边栏顶部的快捷入口区域（常用模块与自定义快捷方式）整体隐藏。":"When off, the Shortcuts area at the top of the sidebar (favorite modules and custom shortcuts) is hidden entirely."})}catch(e){}
 function favNavVisible453(){try{var p=window.desktopDB?desktopDB.getPref('favNavVisible'):null;return p!=='0'}catch(e){return true}}
 function wireFavNavToggle453(){try{var t=document.getElementById('favNavToggle453');if(t&&!t.dataset.wired453){t.dataset.wired453='1';t.onclick=function(){toggleFavNav453(t)};t.setAttribute('aria-checked',String(favNavVisible453()))}}catch(e){}}
-function applyFavNavVis453(){try{wireFavNavToggle453();var on=favNavVisible453();['favNav','scGroup332','scList332'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=on?'':'none'});var t=document.getElementById('favNavToggle453');if(t)t.setAttribute('aria-checked',String(on));if(typeof fixNavSeps343==='function')fixNavSeps343()}catch(e){}}
+function applyFavNavVis453(){try{wireFavNavToggle453();var on=favNavVisible453();['favNav','scGroup332','scList332'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=on?'':'none'});var t=document.getElementById('favNavToggle453');if(t)t.setAttribute('aria-checked',String(on));if(typeof applyModuleVisibilityV314==='function')applyModuleVisibilityV314();if(typeof fixNavSeps343==='function')fixNavSeps343()}catch(e){}}
 function toggleFavNav453(btn){var on=!(btn&&btn.getAttribute('aria-checked')==='true');try{if(window.desktopDB)desktopDB.setPref('favNavVisible',on?'1':'0')}catch(e){}applyFavNavVis453()}
 (function(){try{var _rfn=renderFavNav;renderFavNav=function(){var r=_rfn.apply(null,arguments);applyFavNavVis453();return r}}catch(e){}
 try{var _esn=ensureShortcutNav332;ensureShortcutNav332=function(){var r=_esn.apply(null,arguments);applyFavNavVis453();return r}}catch(e){}
