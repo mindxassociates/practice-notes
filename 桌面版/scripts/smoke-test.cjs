@@ -412,7 +412,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
   w.initStatement();
   w.document.getElementById('stmtClient').value = clientId;
   w.renderStatement();
-  check('statement uses branded letterhead with logo', w.document.getElementById('stmtBody').innerHTML.includes('data:image/png') && w.document.getElementById('stmtBody').innerHTML.includes('linear-gradient(125deg,#132228'));
+  check('statement uses the simple letterhead with logo, no gradient banner (V3.45.8)', w.document.getElementById('stmtBody').innerHTML.includes('data:image/png') && w.document.getElementById('stmtBody').innerHTML.includes('border-bottom:1px solid') && !w.document.getElementById('stmtBody').innerHTML.includes('linear-gradient'));
   w.eval("db.settings.docHeaderStyle='minimal';db.settings.pdfFooter='页脚测试文字'");
   w.renderStatement();
   check('minimal letterhead + footer text applied', !w.document.getElementById('stmtBody').innerHTML.includes('linear-gradient(125deg,#132228,#355564') && w.document.getElementById('stmtBody').innerHTML.includes('页脚测试文字'));
@@ -1579,12 +1579,12 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.26 simple dialog string translates', w.eval(`window.__trMsg326('确认删除？')`) === 'Confirm deletion?');
     check('V3.26 composed merge dialog translates', w.eval(`window.__trMsg326(['确认把「甲」合并到「乙」？','将移动：咨询记录 2 条、日程 1 条、收费 3 条、量表 1 条、风险评估 0 条、表单 1 份、文件 0 个。','「甲」的档案将移到回收站（可恢复档案本身，但合并不会自动撤销）。'].join(String.fromCharCode(10)))`).startsWith('Merge "甲" into "乙"?'));
     check('V3.26 composed save-failure translates', w.eval(`window.__trMsg326(['数据保存失败：磁盘已满','','数据尚未写入本地数据库，请不要关闭程序，并先复制当前录入内容后重试。'].join(String.fromCharCode(10)))`).startsWith('Save failed: 磁盘已满'));
-    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.7');
+    check('V3.26 nav version shows Desktop in EN', w.eval(`document.querySelector('.nav-version').textContent`) === 'Desktop V3.45.8');
     w.eval(`showView('assessments')`);
     check('V3.26 crisis card is English in EN mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('call or text 988')`));
     w.eval(`setUiLang('zh')`);
     check('V3.26 dialog string stays Chinese in ZH', w.eval(`window.__trMsg326('确认删除？')`) === '确认删除？');
-    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.7');
+    check('V3.26 nav version shows 桌面版 in ZH', w.eval(`document.querySelector('.nav-version').textContent`) === '桌面版 V3.45.8');
     check('V3.26 crisis card is Chinese in ZH mode', w.eval(`document.getElementById('usCrisis322').textContent.includes('美国自杀与危机热线') && !document.getElementById('usCrisis322').textContent.includes('call or text')`));
   } catch (e) { console.error('V326 TEST ERROR', e); check('V3.26 block completed without exception', false); }
 
@@ -2082,8 +2082,8 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.34.1 notice print doc is a standalone A4 page with signature line and no app chrome', capNotice.includes('@page') && capNotice.includes('A4') && capNotice.includes('签名') && !capNotice.includes('navSearch') && !capNotice.includes('lockScreen'));
     // 7) rich text editor
     w.eval(`db.forms.push({id:'rt3341',name:'3341同意书',kind:'知情同意',richText:'<p>你好<b>世界</b></p>',fields:[],createdAt:'2026-12-27',updatedAt:'2026-12-27'});openFormEditor332('rt3341')`); await flush();
-    check('V3.34.1 rich form opens in a contenteditable editor, not a textarea', w.eval(`(()=>{const ed=document.getElementById('feRich332');return !!ed&&ed.tagName==='DIV'&&ed.getAttribute('contenteditable')==='true'&&ed.innerHTML.includes('<b>世界</b>')})()`));
-    check('V3.34.1 rich editor saves innerHTML back to the form', w.eval(`(()=>{const ed=document.getElementById('feRich332');ed.innerHTML='<p>改后</p>';feSaveRich332();return db.forms.find(f=>f.id==='rt3341').richText==='<p>改后</p>'})()`));
+    check('V3.34.1 rich form shows a preview and opens the popup contenteditable editor (V3.45.8)', w.eval(`(()=>{const prev=document.querySelector('#feBody332 .fe-richprev332');const noInline=!document.getElementById('feRich332');feOpenRichDlg458();const ed=document.getElementById('feRichEd458');return !!prev&&prev.innerHTML.includes('<b>世界</b>')&&noInline&&!!ed&&ed.getAttribute('contenteditable')==='true'&&ed.innerHTML.includes('<b>世界</b>')})()`));
+    check('V3.34.1 popup rich editor saves innerHTML back to the form', w.eval(`(()=>{const ed=document.getElementById('feRichEd458');ed.innerHTML='<p>改后</p>';feSaveRichDlg458();return db.forms.find(f=>f.id==='rt3341').richText==='<p>改后</p>'})()`));
     // 8) safety plan rename migration
     w.eval(`db.forms.push({id:'spOld3341',name:'安全计划（美国版 Safety Plan）',kind:'其他',richText:'<p>旧名正文</p>',createdAt:'2026-12-27',updatedAt:'2026-12-27'});migrateSafetyPlan3341()`);
     check('V3.34.1 legacy safety plan renamed in place, no old name left', w.eval(`(()=>{const olds=db.forms.filter(f=>f.name==='安全计划（美国版 Safety Plan）');const sp=db.forms.find(f=>f.id==='spOld3341');return olds.length===0&&!!sp&&sp.name==='安全计划'&&sp.richText.includes('旧名正文')})()`));
@@ -2813,10 +2813,10 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.40.0 telehealth consent canonical body is English only after heal', fTele.rt.includes('What is Telehealth?') && !fTele.rt.includes('中文译文') && !fTele.rt.includes('什么是远程医疗'));
     check('V3.40.0 telehealth consent gained a Chinese body', fTele.rz.includes('什么是远程医疗') && !fTele.rz.includes('What is Telehealth'));
     w.eval(`(()=>{const f=db.forms.find(x=>x.name==='远程咨询知情同意书');openFormEditor332(f.id)})()`); await tick();
-    check('V3.40.0 form editor shows the Chinese body in ZH mode', w.eval(`document.getElementById('feRich332').innerHTML.includes('什么是远程医疗')`));
+    check('V3.40.0 form editor preview shows the Chinese body in ZH mode', w.eval(`document.getElementById('feBody332').innerHTML.includes('什么是远程医疗')`));
     w.eval(`setUiLang('en')`); await tick();
     w.eval(`(()=>{const f=db.forms.find(x=>x.name==='远程咨询知情同意书');openFormEditor332(f.id)})()`); await tick();
-    check('V3.40.0 form editor shows the English body in EN mode', w.eval(`document.getElementById('feRich332').innerHTML.includes('What is Telehealth?') && !document.getElementById('feRich332').innerHTML.includes('什么是远程医疗')`));
+    check('V3.40.0 form editor preview shows the English body in EN mode', w.eval(`document.getElementById('feBody332').innerHTML.includes('What is Telehealth?') && !document.getElementById('feBody332').innerHTML.includes('什么是远程医疗')`));
     w.eval(`setUiLang('zh'); showView('forms')`); await tick();
     // a user-modified builtin is skipped by the heal and reported
     w.eval(`(()=>{const f=db.forms.find(x=>x.name==='社交媒体政策同意书');window.__keep340={rt:f.richText,rz:f.richTextZh};f.richText='USER EDITED BODY';f.richTextZh=null;window.__formHealed340=false;healForms340()})()`);
@@ -3088,7 +3088,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.41.0 questionnaire (richText:"" + 11 fields) opens in field mode with all 11 field cards', w.eval(`document.querySelectorAll('#feBody332 .fe-card332').length`) === 11 && w.eval(`!document.getElementById('feRich332')`));
     check('V3.41.0 questionnaire editor shows Add Element', w.eval(`document.getElementById('feAddBtn332').style.display`) !== 'none');
     w.eval(`openFormEditor332('c341')`);
-    check('V3.41.0 consent-shaped form (body + 3 fields) still opens in body mode with the body loaded', w.eval(`!!document.getElementById('feRich332')`) && w.eval(`document.getElementById('feRich332').innerHTML.includes('正文内容341')`) && w.eval(`document.getElementById('feAddBtn332').style.display`) === 'none');
+    check('V3.41.0 consent-shaped form (body + 3 fields) opens in body-preview mode with the body loaded (V3.45.8)', w.eval(`!document.getElementById('feRich332')`) && w.eval(`document.getElementById('feBody332').innerHTML.includes('正文内容341')`) && w.eval(`document.getElementById('feAddBtn332').style.display`) === 'none');
     w.eval(`openFormEditor332('e341')`);
     check('V3.41.0 truly empty form opens field mode with the empty state + Add Element', w.eval(`!document.getElementById('feRich332')`) && w.eval(`document.getElementById('feBody332').textContent.includes('还没有元素')`) && w.eval(`document.getElementById('feAddBtn332').style.display`) !== 'none');
     w.eval(`printFormTemplate('q341')`);
@@ -3120,8 +3120,8 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.41.0 user-modified body is left untouched and reported as skipped', w.eval(`db.forms.find(x=>x.id==='${consentId341}').richTextZh.endsWith('<p>用户补充内容</p>')`) && w.eval(`(window.__formFmtSkipped341||[]).some(s=>s.indexOf('心理咨询知情同意书')>=0)`));
     w.eval(`(()=>{const f=db.forms.find(x=>x.id==='${consentId341}');f.richTextZh=window.__fmtHealedZh341})()`);
     w.eval(`openFormEditor332('${consentId341}')`);
-    check('V3.41.0 formatted body loads into the rich-text editor with heading markup', w.eval(`document.getElementById('feRich332').innerHTML.includes('<h3>第一部分：治疗过程</h3>')`));
-    w.eval(`feSaveRich332()`);
+    check('V3.41.0 formatted body loads into the popup rich-text editor with heading markup', w.eval(`(()=>{feOpenRichDlg458();return document.getElementById('feRichEd458').innerHTML.includes('<h3>第一部分：治疗过程</h3>')})()`));
+    w.eval(`feSaveRichDlg458()`);
     check('V3.41.0 editor save round-trips the heading markup', w.eval(`db.forms.find(x=>x.id==='${consentId341}').richTextZh.includes('<h3>第一部分：治疗过程</h3>')`));
     check('V3.41.0 print path renders the formatted body inside the styled doc body', w.eval(`formDocHtml(db.forms.find(x=>x.id==='${consentId341}'),null).includes('docbody341')`) && w.eval(`formDocHtml(db.forms.find(x=>x.id==='${consentId341}'),null).includes('<h3>第一部分：治疗过程</h3>')`));
     // ---- Item 8: jurisdiction expansion ----
