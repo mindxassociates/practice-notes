@@ -781,6 +781,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     w.eval("openSession('" + sesId + "')"); await flush();
     check('V3.8 sign button visible for unsigned note', w.document.getElementById('sSignBtn').style.display !== 'none');
     await w.eval('signSession()'); await flush();
+    w.eval("document.getElementById('signOk460').click()"); await flush();
     st38 = savedState();
     const signedSes = st38.sessions.find(s => s.id === sesId);
     check('V3.8 signing stamps signedAt + signedBy', !!signedSes.signedAt && !!signedSes.signedBy);
@@ -956,6 +957,7 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     // 6) sign + unlock policy
     w.eval(`openSession('${newSid}')`); await flush();
     await w.eval(`signSession()`); await flush();
+    w.eval(`document.getElementById('signOk460').click()`); await flush();
     check('V3.10 signed session shows unlock button per settings', w.eval(`(db.sessions.find(x => x.id === '${newSid}') || {}).signedAt`) && [...w.document.querySelectorAll('#sLockBar button')].some(b => b.textContent === '解锁记录'));
     w.eval(`db.settings.notesAllowUnlock = false; applySessionLockState(db.sessions.find(x => x.id === '${newSid}'))`);
     check('V3.10 unlock hidden when setting off', ![...w.document.querySelectorAll('#sLockBar button')].some(b => b.textContent === '解锁记录'));
@@ -1471,13 +1473,16 @@ const check = (name, cond) => { results.push([name, !!cond]); if (!cond) console
     check('V3.20.1 to-sign queue lists unsigned notes but not signed ones', w.eval(`document.getElementById('sessionsTable').textContent`).includes('自动草稿测试') && !w.eval(`document.getElementById('sessionsTable').textContent`).includes('已签主题xyz'));
     w.eval(`setSessionTab('all')`); await flush();
     check('V3.20.1 auto-drafts are tagged in the main list', w.eval(`document.getElementById('sessionsTable').textContent`).includes('草稿') && !w.eval(`document.getElementById('sessionsTable').textContent`).includes('草稿 · 未签名'));
-    w.eval(`window.__cfMsgs=[]; window.confirm=(m)=>{window.__cfMsgs.push(m); return false}; db.events.push({id:'v321x1',date:todayLocal(),time:'10:00',endTime:'10:50',type:'个人事务',clientId:'',title:'已有安排',notes:'',mode:'',timezone:'Asia/Shanghai',status:'已确认',videoLink:'',createdAt:'',updatedAt:''}); save()`);
+    w.eval(`db.events.push({id:'v321x1',date:todayLocal(),time:'10:00',endTime:'10:50',type:'个人事务',clientId:'',title:'已有安排',notes:'',mode:'',timezone:'Asia/Shanghai',status:'已确认',videoLink:'',createdAt:'',updatedAt:''}); save()`);
     await flush();
     w.eval(`openEvent(); eDate.value=todayLocal(); eTime.value='10:30'; eEndTime.value='11:20'; eTitle.value='冲突测试'; eType.value='个人事务'`);
     const evBefore = w.eval(`db.events.length`);
     w.eval(`saveEvent()`);
-    check('V3.20.1 overlap asks before saving and blocks on No', w.eval(`db.events.length`) === evBefore && w.eval(`window.__cfMsgs.some(m=>m.includes('时间重叠提醒'))`));
-    w.eval(`window.confirm=()=>true; saveEvent()`);
+    check('V3.20.1 overlap asks before saving and blocks on No', w.eval(`db.events.length`) === evBefore && w.eval(`document.getElementById('evGate460').open && document.getElementById('evGateTitle460').textContent.includes('冲突') && document.getElementById('evGateBody460').textContent.trim().length>0`));
+    w.eval(`[...document.querySelectorAll('#evGateBtns460 button')].find(b=>b.textContent.includes('返回修改')).click()`);
+    await flush();
+    w.eval(`saveEvent()`);
+    w.eval(`[...document.querySelectorAll('#evGateBtns460 button')].find(b=>b.textContent.includes('仍然保存')).click()`);
     await flush();
     check('V3.20.1 overlap saves after confirmation', w.eval(`db.events.length`) === evBefore + 1);
   } catch (e) { console.error('V321 TEST ERROR', e); check('V3.20.1 block completed without exception', false); }

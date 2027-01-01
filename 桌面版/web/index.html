@@ -407,7 +407,7 @@ tbody tr{transition:background .12s ease}
 <button data-view="recent">最近查看</button>
 <div class="nav-sep3341" aria-hidden="true"></div>
 <button data-view="settings">系统设置</button>
-<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.45.9</div></div>
+<div class="nav-developer"><div>程序开发</div><a onclick="openMindX()">Mind X社区 ↗</a><div class="nav-version">桌面版 V3.46.0</div></div>
 </nav>
 <main>
 <section id="dashboard" class="view active">
@@ -555,7 +555,7 @@ tbody tr{transition:background .12s ease}
 <section id="groups" class="view"><div class="between row"><div><h2>团体咨询</h2><div class="muted">管理团体（成员、出勤与每期记录），可为出席成员一键生成收费记录。<span class="hint" data-hint="生成收费后该期会标记「已生成」，重复点击不会重复收费；金额取团体设置里的每期每人收费。">i</span></div></div><button class="primary" onclick="openGroup()">+ 新建团体</button></div><div id="groupList"></div><div id="groupDetail"></div></section>
 <section id="assessments" class="view"><div class="between row"><div><h2>量表评估</h2><div class="muted">使用标准化量表记录来访者的症状变化；保存时自动计分并给出严重程度分级。<span class="hint" data-hint="SCL-90 会同时给出总分、阳性项目数与十个因子分；SDS / SAS 含反向计分题并自动换算标准分；PSQI 按七个成分计分；PCL-5 总分 0–80 分，31 分起为临床关注阈值；ACE 为 10 项是 / 否筛查，总分为「是」的题数；WHO-5 为 5 题幸福感指数，总分 0–25（百分制 = 总分 × 4），12 分及以下提示幸福感偏低。">i</span>量表结果仅供临床参考，不能替代临床判断。</div></div><button class="primary" onclick="openAssessment()">+ 新增评估</button></div><div class="card"><div class="row"><select id="assessmentClientFilter" onchange="renderAssessments()"><option value="">全部来访者</option></select></div><div id="assessmentList" style="margin-top:10px"></div></div><div id="riskWatch"></div><div class="card"><div class="between row"><div><h3>危机风险评估</h3><div class="muted">结构化记录自伤/自杀风险评估与处置。<span class="hint" data-hint="填了随访日期的记录会在临近或逾期时自动出现在上方「需关注」里，量表出现自伤意念阳性也会提示。">i</span>紧急情况请立即联系当地急救（120 / 110）或危机热线：全国心理援助热线 <b>12356</b> · 希望24热线 <b>400-161-9995</b> · 北京心理危机研究与干预中心 <b>010-82951332</b>。</div></div><button class="primary" onclick="openCrisis()">+ 新增风险评估</button></div><div class="row"><select id="riskClientFilter" onchange="renderCrises()"><option value="">全部来访者</option></select></div><div id="riskList" style="margin-top:10px"></div></div></section>
 <section id="waitlist" class="view"><div class="between row"><div><h2>候补名单</h2><div class="muted">登记正在等待空缺的潜在来访者；有空缺时按登记顺序联系，可一键转为正式来访者档案。</div></div><button class="primary" onclick="openWaitlist()">+ 新增候补</button></div><div id="waitlistBoard"></div></section>
-<section id="forms" class="view"><div class="between row"><div><h2>表单中心</h2><div class="muted">登记表、知情同意与自定义问卷：建立表单模板，分发给来访者并跟踪填写与签署状态；可打印空白表单或已填写的表单。</div></div><button class="primary" onclick="openFormTpl()">+ 新建表单</button></div><div class="view-toggle" style="margin:14px 0 4px"><button id="formsTabTpl" class="active" onclick="setFormsTab('tpl')">表单</button><button id="formsTabRec" onclick="setFormsTab('rec')">分发记录</button><button id="formsTabArch" onclick="setFormsTab('arch')">内部文件（已归档）</button></div><div class="card" id="formTplCard"><div class="between row"><h3 style="margin:0">表单模板</h3><button class="secondary" onclick="openFormAssign()">分发表单</button></div><div id="formTplList" style="margin-top:10px"></div></div><div class="card" id="formRecCard"><div class="between row"><h3 style="margin:0">分发记录</h3><select id="formRecClientFilter" onchange="renderForms()"><option value="">全部来访者</option></select> <button class="secondary" onclick="printFormPacket()">打印该来访者表单包</button></div><div id="formRecList" style="margin-top:10px"></div></div><div class="card" id="formArchCard" style="display:none"><div class="between row"><h3 style="margin:0">内部文件 · 已归档模板</h3></div><div id="formArchList" style="margin-top:10px"></div></div></section>
+<section id="forms" class="view"><div class="between row"><div><h2>表单中心</h2><div class="muted">登记表、知情同意与自定义问卷：建立表单模板，分发给来访者并跟踪填写与签署状态；可打印空白表单或已填写的表单。</div></div><button class="primary" onclick="openFormTpl()">+ 新建表单</button></div><div class="view-toggle" style="margin:14px 0 4px"><button id="formsTabTpl" class="active" onclick="setFormsTab('tpl')">表单</button><button id="formsTabRec" onclick="setFormsTab('rec')">分发记录</button><button id="formsTabArch" onclick="setFormsTab('arch')">已归档模板</button></div><div class="card" id="formTplCard"><div class="between row"><h3 style="margin:0">表单模板</h3><button class="secondary" onclick="openFormAssign()">分发表单</button></div><div id="formTplList" style="margin-top:10px"></div></div><div class="card" id="formRecCard"><div class="between row"><h3 style="margin:0">分发记录</h3><select id="formRecClientFilter" onchange="renderForms()"><option value="">全部来访者</option></select> <button class="secondary" onclick="printFormPacket()">打印该来访者表单包</button></div><div id="formRecList" style="margin-top:10px"></div></div><div class="card" id="formArchCard" style="display:none"><div class="between row"><h3 style="margin:0">已归档模板</h3></div><div id="formArchList" style="margin-top:10px"></div></div></section>
 
 <section id="insights" class="view"><div class="between row"><div><h2>数据洞察</h2><div class="muted">执业运营概览：收入、来访者与咨询量，全部由本机数据即时计算。</div></div></div>
 <div class="view-toggle" style="margin:12px 0"><button id="insTabOverview" class="active" onclick="setInsTab('overview')">总览</button><button id="insTabReports" onclick="setInsTab('reports')">报表</button><button id="insTabActivity" onclick="setInsTab('activity')">最近活动</button></div>
@@ -802,7 +802,7 @@ tbody tr{transition:background .12s ease}
   "为导出文件设置密码（至少 10 位）": "Set a password for the export file (at least 10 characters)",
   "这是加密导出文件，请输入导出时设置的密码": "This is an encrypted export file — enter the password set at export",
   "再次输入密码": "Repeat the password",
-  "请输入密码。": "Enter a password.", "创建用户": "Create user", "创建管理员账户": "Create administrator account", "初始密码": "Initial password", "初始评估": "Initial assessment", "初步咨询思路 / 工作重点": "Initial formulation / focus of work", "删除": "Delete", "删除本机数据库中的全部工作台数据": "Delete all workstation data in the local database", "刷新": "Refresh", "副标题": "Subtitle", "勾选的页面会出现在侧边栏顶部的「常用」区，一键直达。": "Checked pages appear in the \"Favorites\" section at the top of the sidebar for one-click access.", "北京时间（UTC+8）": "Beijing time (UTC+8)", "医院": "Hospitals", "单位报销一般需要抬头 + 税号；个人抬头通常只需姓名。开票状态在每笔收费记录里标记。": "Organization reimbursement usually needs an invoice title + tax ID; a personal title usually needs only the name. Invoice status is marked on each fee record.", "单独同意": "Separate consent", "危机干预记录": "Crisis intervention note", "危机评估": "Crisis assessment", "危机风险评估": "Crisis risk assessment", "危险因素（意念/计划/手段、既往行为、诱发事件、物质使用等）": "Risk factors (ideation / plans / means, past behavior, triggering events, substance use, etc.)", "原日程会被标记为「已取消」并注明改期去向，新日程按原设置（来访者、形式等）生成。": "The original event will be marked \"Cancelled\" with a note of the new time, and a new event will be created with the original settings (client, format, etc.).", "去完成": "Do it", "双方协商结束": "Ended by mutual agreement", "反应": "Responses", "发票号（可选）": "Invoice number (optional)", "取消": "Cancel", "取消 / 改期政策": "Cancellation / rescheduling policy", "取消 / 改期政策已确认": "Cancellation / rescheduling policy confirmed", "取消置顶": "Unpin", "只记关键点": "Key points only", "可以": "Yes", "可以新建咨询、督导、行政或个人安排。": "You can create counseling, supervision, administrative, or personal events.", "后续建议": "Follow-up recommendations", "后续计划": "Follow-up plan", "后续跟进": "Follow-up", "向前 14 天": "Back 14 days", "向后 14 天": "Forward 14 days", "呈现": "Presentation", "咨询 / 顾问": "Consultants / advisors", "咨询、督导、行政与个人安排": "Counseling, supervision, administrative, and personal events", "咨询关系存续期间及结束后依专业伦理与相关规范要求的期限保存；超期或应你的合法请求予以删除。": "Retained during the counseling relationship and afterwards for the period required by professional ethics and relevant regulations; deleted after that period or upon your lawful request.", "咨询前提醒": "Pre-session reminder", "咨询历程": "Counseling course", "咨询场次（记录）": "Sessions (notes)", "咨询工作": "Counseling work", "咨询师": "Counselor", "咨询师姓名": "Counselor name", "咨询师与来访者一起检验了其对〔主题〕的负面想法及其证据。": "The counselor and client together examined the evidence for and against the client's negative thoughts about [topic].", "咨询师与来访者制定活动安排，增加积极强化活动。": "The counselor and client developed an activity schedule to increase positively reinforcing activities.", "咨询师与来访者开展行为激活，制定愉悦与成就类活动安排以对抗退缩。": "The counselor and client used behavioral activation, scheduling pleasurable and mastery activities to counter withdrawal.", "咨询师与来访者探讨〔行为〕的利弊权衡，来访者识别出自己想要改变的理由。": "The counselor and client explored the pros and cons of [behavior]; the client identified their own reasons for wanting to change.", "咨询师与来访者探讨了〔早年经历/家庭模式〕对当前感受与行为的影响。": "The counselor and client explored how [early experiences / family patterns] influence current feelings and behavior.", "咨询师与来访者进行行为链分析，识别触发因素、易感因素与行为后果。": "The counselor and client conducted a behavior chain analysis, identifying triggers, vulnerability factors, and consequences.", "咨询师为来访者提供安全的空间，处理与〔逝者〕相关的哀伤与丧失感受。": "The counselor provided a safe space for the client to process grief and loss related to [the deceased].", "咨询师介绍了暴露与反应预防的原则，并与来访者制定循序渐进的暴露等级。": "The counselor introduced the principles of exposure and response prevention and built a gradual exposure hierarchy with the client.", "咨询师以无条件积极关注与温暖接纳建立咨询关系与信任。": "The counselor built rapport and trust through unconditional positive regard and warm acceptance.", "咨询师优先关注关系、思维、行为与情绪层面的安全感，遵循创伤知情照护原则。": "The counselor prioritized safety in relationships, thoughts, behaviors, and emotions, following trauma-informed care principles.", "咨询师促进双方讨论冲突模式，并指导减少升级的沟通方式。": "The counselor facilitated discussion of the couple's conflict pattern and coached communication that reduces escalation.", "咨询师促进家庭成员之间更健康的沟通，并澄清家庭中的角色与界限。": "The counselor facilitated healthier communication among family members and clarified roles and boundaries in the family.", "咨询师促进更健康的家庭沟通，并澄清彼此的期待与界限。": "The counselor facilitated healthier family communication and clarified expectations and boundaries.", "咨询师协助来访者制定以平静、一致的方式回应孩子行为的计划。": "The counselor helped the client develop a plan to respond to the child's behavior calmly and consistently.", "咨询师协助来访者制定具体的行动计划与下一步安排。": "The counselor helped the client develop a concrete action plan and next steps.", "咨询师协助来访者强化适应性行为，减少对不良模式的强化。": "The counselor helped the client reinforce adaptive behaviors and reduce reinforcement of maladaptive patterns.", "咨询师协助来访者识别与〔问题〕相关的触发因素。": "The counselor helped the client identify triggers related to [the problem].", "咨询师协助来访者识别内在与外在触发因素及早期康复技巧。": "The counselor helped the client identify internal and external triggers and early recovery skills.", "咨询师协助来访者识别强迫思维及其用以抵消焦虑的强迫行为。": "The counselor helped the client identify obsessive thoughts and the compulsive behaviors used to neutralize the anxiety.", "咨询师协助来访者识别愤怒的触发因素与升级的早期信号。": "The counselor helped the client identify anger triggers and early signs of escalation.", "咨询师协助来访者识别维持其焦虑的认知扭曲与灾难化预期。": "The counselor helped the client identify the cognitive distortions and catastrophic expectations maintaining their anxiety.", "咨询师协助来访者识别自动思维及其背后的核心信念。": "The counselor helped the client identify automatic thoughts and the core beliefs behind them.", "咨询师协助来访者识别自己在反复关系冲突中的角色与替代回应。": "The counselor helped the client recognize their role in recurring relationship conflicts and alternative responses.", "咨询师协助来访者识别高危情境与渴求应对策略。": "The counselor helped the client identify high-risk situations and strategies for coping with cravings.", "咨询师协助来访者领悟其在关系中重复出现的模式，包括在本次咨询中呈现的模式。": "The counselor helped the client gain insight into patterns that repeat in their relationships, including the pattern appearing in this session.", "咨询师回顾了复发预防技巧与来访者应对高危情境的计划。": "The counselor reviewed relapse prevention skills and the client's plan for high-risk situations.", "咨询师回顾了来访者在戒断目标上的进展，并强化支持康复的日常安排。": "The counselor reviewed the client's progress toward abstinence goals and reinforced daily routines that support recovery.", "咨询师回顾并强化来访者对 DBT 技巧（痛苦耐受、情绪调节、人际效能）的运用。": "The counselor reviewed and reinforced the client's use of DBT skills (distress tolerance, emotion regulation, interpersonal effectiveness).", "咨询师在咨询中教授并练习了〔放松/稳定化/问题解决〕技巧。": "The counselor taught and practiced [relaxation / stabilization / problem-solving] skills in session.", "咨询师处理了咨询关系中出现的移情议题。": "The counselor addressed transference issues arising in the counseling relationship.", "咨询师将来访者的〔情绪〕感受正常化，并肯定其应对努力。": "The counselor normalized the client's feelings of [emotion] and affirmed their coping efforts.", "咨询师将来访者的哀伤反应正常化，并探讨丧失对其的意义。": "The counselor normalized the client's grief reactions and explored the meaning of the loss for them.", "咨询师将症状理解为来访者应对创伤的适应方式，并识别其自身的优势与资源。": "The counselor framed the symptoms as the client's adaptive responses to trauma and identified their own strengths and resources.", "咨询师就〔主题〕提供了心理教育，并联系来访者的症状表现加以说明。": "The counselor provided psychoeducation on [topic] and related it to the client's symptom presentation.", "咨询师就儿童发展与一致、正向的管教策略提供了心理教育。": "The counselor provided psychoeducation on child development and consistent, positive discipline strategies.", "咨询师就惊恐发作的循环及对身体感觉的灾难化解释提供了心理教育。": "The counselor provided psychoeducation on the panic cycle and catastrophic interpretations of bodily sensations.", "咨询师工作 / 使用的干预": "Counselor's work / interventions used", "咨询师工作 / 干预：": "Counselor's work / interventions:", "咨询师工作：": "Counselor's work:", "咨询师布置了〔思维记录/活动安排/书写练习〕作为课后作业。": "The counselor assigned [thought record / activity scheduling / writing exercise] as homework.", "咨询师引入思维记录表，帮助来访者监测并重构认知扭曲。": "The counselor introduced thought records to help the client monitor and restructure cognitive distortions.", "咨询师强化来访者对〔应对技巧/积极自我对话〕的运用。": "The counselor reinforced the client's use of [coping skills / positive self-talk].", "咨询师强化来访者的优势以及在自我肯定方面取得的积极进展。": "The counselor reinforced the client's strengths and positive progress in self-affirmation.", "咨询师指导来访者在咨询之外练习正念与自我安抚技巧。": "The counselor coached the client to practice mindfulness and self-soothing skills between sessions.", "咨询师挑战来访者整体性的负面自我评价，并识别其能力与价值的证据。": "The counselor challenged the client's global negative self-evaluation and identified evidence of their competence and worth.", "咨询师探讨了家庭内部的冲突模式及每位成员在其中的参与方式。": "The counselor explored the family's conflict patterns and how each member participates in them.", "咨询师探讨了家庭沟通模式如何在当前关系中重现。": "The counselor explored how family communication patterns recur in the client's current relationships.", "咨询师探讨了早年经历与原生家庭模式如何塑造来访者当下的感受与行为。": "The counselor explored how early experiences and family-of-origin patterns shape the client's present feelings and behavior.", "咨询师探讨了来访者的负面自我对话及其在维持抑郁情绪中的作用。": "The counselor explored the client's negative self-talk and its role in maintaining depressed mood.", "咨询师教授并练习稳定化（着陆）技巧，帮助来访者在创伤症状出现时保持当下感。": "The counselor taught and practiced stabilization (grounding) skills to help the client stay present when trauma symptoms arise.", "咨询师教授来访者控制呼吸与应对惊恐发作的内感受应对技巧。": "The counselor taught the client breathing control and interoceptive coping skills for panic attacks.", "咨询师教授来访者放松与呼吸技巧，以降低焦虑升级时的生理唤起。": "The counselor taught the client relaxation and breathing skills to reduce physiological arousal as anxiety escalates.", "咨询师教授来访者暂停与自我安抚策略，以控制冲动行为。": "The counselor taught the client pause and self-soothing strategies to control impulsive behavior.", "咨询师评估了来访者的改变阶段，并支持其向行动阶段推进。": "The counselor assessed the client's stage of change and supported movement toward the action stage.", "咨询师运用开放式提问与反映性倾听，引出来访者自身的改变动机。": "The counselor used open questions and reflective listening to evoke the client's own motivation for change.", "咨询师运用支持性心理治疗技术，包括共情倾听与肯定，为来访者提供安全的表达空间。": "The counselor used supportive psychotherapy techniques, including empathic listening and affirmation, providing a safe space for expression.", "咨询师运用积极倾听、反映与肯定，支持来访者表达感受。": "The counselor used active listening, reflection, and affirmation to support the client in expressing feelings.", "未填写": "Not provided", "咨询师运用苏格拉底式提问，协助来访者检验自动思维的真实性。": "The counselor used Socratic questioning to help the client test the validity of automatic thoughts.", "咨询师通过角色扮演与来访者练习〔沟通/设立界限〕技巧。": "The counselor used role play to practice [communication / boundary-setting] skills with the client.", "咨询形式（可选）": "Session format (optional)", "咨询方案": "Treatment plan", "咨询方案字段（方案模板使用）": "Plan fields (used by plan templates)", "咨询方案模板": "Plan templates", "咨询档案与工作记录": "Counseling records & work notes", "咨询目标": "Counseling goals", "咨询目标 / 待办": "Goals / to-dos", "咨询目标完成情况 / 阶段总结": "Goal completion / stage summary", "咨询目标进展 / 课后练习": "Progress toward goals / homework", "咨询计划：": "Counseling plan:", "咨询议题": "Session topics", "咨询记录": "Session Notes", "咨询记录模板": "Note templates", "咨询记录模板与咨询方案模板都可以在这里自定义：内置模板可以编辑或删除，也可以新建只属于你的模板；写记录、做方案时直接套用，再按实际情况修改。": "Both session note templates and plan templates can be customized here: built-in templates can be edited or deleted, and you can create your own. Apply them when writing notes or plans, then adapt them to the situation.", "咨询诉求 / 目标": "Presenting concerns / goals", "咨询量 Top 来访者": "Top clients by sessions", "咨询频率": "Session frequency", "咨询频率与预计时长：": "Frequency and expected duration:", "咳嗽或鼾声高": "Coughing or snoring loudly", "品牌横幅（深青渐变）": "Brand banner (dark teal gradient)", "回访， 行政， 文档": "Follow-ups, Admin, Documents", "团体": "Group", "团体名称": "Group name", "团体咨询": "Group counseling", "团体咨询记录": "Group session note", "在打印窗口里把打印机选为「另存为 PDF」即可得到 PDF 文件。导出的文件包含敏感信息，请妥善保管。": "In the print window, choose \"Save as PDF\" as the printer to get a PDF file. Exported files contain sensitive information — keep them safe.", "在文档页眉 / 页脚显示联系方式": "Show contact details in document header / footer", "在记录框里直接输入脚本快捷词（如 hx），或输入 / 加关键词搜索，会弹出下拉，方向键选择、回车插入，不必打开面板。": "Type a script shortcut (e.g. hx) directly in a note field, or type / plus keywords to search. A dropdown appears — use the arrow keys and Enter to insert, without opening the panel.", "在过去两周内，以下问题困扰来访者的程度是？（完全不会 0 / 有几天 1 / 一半以上时间 2 / 几乎每天 3）": "Over the last two weeks, how often has the client been bothered by the following problems? (Not at all 0 / Several days 1 / More than half the days 2 / Nearly every day 3)", "培训 / 讲座": "Training / lectures", "填了随访日期的记录会在临近或逾期时自动出现在上方「需关注」里，量表出现自伤意念阳性也会提示。": "Records with a follow-up date appear automatically in \"Needs attention\" above when the date is near or overdue; a positive self-harm item on a scale is also flagged.", "填写咨询记录": "Write session note", "处理敏感个人信息应事前进行影响评估并留存记录（评估报告与审计日志建议至少保存三年）。评估要点：处理目的与必要性、信息种类与敏感程度、安全措施、共享/委托/出境情况（本工作台均为无）、事故应急预案。": "Before processing sensitive personal information, an impact assessment should be conducted and documented (assessment reports and audit logs should be kept for at least three years). Key points: purpose and necessity, types and sensitivity of the information, security measures, sharing / entrustment / cross-border transfers (none for this workstation), and incident response plans.", "处理目的与方式：": "Purpose and method of processing:", "处理者采取数据库加密、账户密码、自动锁定、操作审计与加密备份等措施保护你的信息。如发生信息安全事件，处理者将依法及时告知你。": "The processor protects your information with database encryption, account passwords, auto-lock, operation auditing, and encrypted backups. If a data security incident occurs, the processor will notify you promptly as required by law.", "处置与安全计划（已采取的动作、约定、安全计划要点）": "Actions & safety plan (steps taken, agreements, key points of the safety plan)", "备份与恢复": "Backup & restore", "备份提醒": "Backup reminder", "备注": "Notes", "复制文本": "Copy text", "复制脚本": "Copy script", "夜间去厕所": "Bathroom trips at night", "夜间易醒或早醒": "Waking in the night or too early", "大": "Large", "大写锁定已开启": "Caps Lock is on", "失联": "Lost contact", "套用方案模板": "Apply plan template", "套用模板": "Apply template", "女性": "Female", "如发生或可能发生数据泄露，应立即采取补救措施，并依法通知主管部门与受影响的来访者。": "If a data breach occurs or may occur, take remedial action immediately and notify the competent authorities and affected clients as required by law.", "如来访者正处于即时危险中，请拨打": "If the client is in immediate danger, call", "姓名 / 机构名称": "Name / organization", "姓名 / 称呼": "Name / how to address", "子任务清单": "Subtask list", "字号": "Font size", "安全与审计": "Security & audit", "安全事件处置（第五十七条）：": "Security incident handling (Article 57):", "安全保护：": "Security protection:", "安全措施（第五十一条）：": "Security measures (Article 51):", "安全计划（危机干预）": "Safety plan (crisis intervention)", "完全不会": "Not at all", "完成咨询后，可在这里建立记录并使用你设置的记录模板。": "After a session, create the note here and use the note templates you set up.", "完成并归档": "Complete & archive", "实收": "Received", "实收金额（元）": "Amount received (¥)", "审计日志": "Audit log", "审计日志带哈希链：任何一条被改动，后续校验都会失败。普通界面无法修改或删除日志。": "The audit log is hash-chained: if any entry is altered, later verification fails. Entries cannot be edited or deleted from the regular interface.", "审计日志用于记录登录、锁定以及工作台数据修改。普通界面不提供修改或删除审计日志的功能。": "The audit log records logins, lock events, and changes to workstation data. The regular interface offers no way to edit or delete audit log entries.", "家庭咨询": "Family counseling", "家庭暴力 / 虐待或其他安全问题需要关注": "Domestic violence / abuse or other safety concerns need attention", "密码": "Password", "导出 PDF": "Export PDF", "导出全部来访者记录 PDF": "Export all client records as PDF", "导出完整 JSON 备份": "Export full JSON backup", "导出本档案数据": "Export this profile's data", "导出记录 PDF": "Export records as PDF", "小": "Small", "小提示：在记录框里输入脚本的快捷词（如 hx），或输入 / 再打字搜索脚本，会弹出下拉，方向键选择、回车即可插入——写记录时不用打开这个面板。": "Tip: type a script shortcut (e.g. hx) in a note field, or type / and search — a dropdown appears; use the arrow keys and Enter to insert, without opening this panel.", "尚未核对": "Not yet reconciled", "尚未自动保存": "Not auto-saved yet", "尚未记录": "Not recorded yet", "工作台": "Workstation", "工作台使用独立用户账户控制访问。锁定后必须重新输入当前用户密码。": "Access to the workstation is controlled by individual user accounts. After locking, the current user's password must be entered again.", "工作室 Logo（用于分享给来访者的文档）": "Practice logo (for documents shared with clients)", "工作方式与主要取向：": "Approach and main orientations:", "工作重点 / 思路": "Focus / approach", "工具名称": "Tool name", "巩固整合": "Consolidation & integration", "已保存在本机": "Saved locally", "已关闭": "Closed", "已发送": "Sent", "已取消": "Cancelled", "已完成": "Completed", "已完成的任务保留 14 天后自动归档，可在「归档」中恢复。带重复设置的任务完成后会自动生成下一次。": "Completed tasks are kept for 14 days, then auto-archived; they can be restored from \"Archive\". A task with a repeat setting generates its next occurrence when completed.", "已实收": "Received", "已建档": "Filed", "已建议精神科 / 医疗评估": "Psychiatric / medical evaluation recommended", "已开票": "Invoiced", "已归档": "Archived", "已收款": "Paid", "已收款总额": "Total received", "已有工作数据但还没有记录过完整备份。 建议导出一份当前数据。": "You have work data but no full backup has been recorded yet. Consider exporting a copy of the current data.", "已生成记录文档，请在打印窗口选择「另存为 PDF」": "The records document is ready — in the print window, choose \"Save as PDF\"", "已确认无未结费用": "Confirmed no outstanding fees", "已签署": "Signed", "已结束": "Ended", "已结束或归档的咨询关系与任务": "Ended or archived counseling relationships and tasks", "已联系": "Contacted", "已进行转介": "Referral made", "已逾期": "Overdue", "常用": "Favorites", "干预 · CBT／认知行为": "Interventions · CBT / cognitive-behavioral", "干预 · DBT／辩证行为": "Interventions · DBT / dialectical behavior", "干预 · 创伤知情": "Interventions · trauma-informed", "干预 · 动机式访谈": "Interventions · motivational interviewing", "干预 · 家庭／系统": "Interventions · family / systemic", "干预 · 心理动力学": "Interventions · psychodynamic", "干预 · 成瘾／物质使用": "Interventions · addiction / substance use", "干预 · 支持性／人本": "Interventions · supportive / humanistic", "干预 · 行为取向": "Interventions · behavioral", "干预 · 通用": "Interventions · general", "应收": "Billed", "应收金额（元）": "Amount billed (¥)", "建档未完成": "Intake incomplete", "建档清单": "Intake checklist", "建立工作关系": "Building the working relationship", "建议备份数据": "Back up your data", "开始日期": "Start date", "开票信息（可选）": "Invoice details (optional)", "开票备注（邮箱、地址电话等）": "Invoice notes (email, address, phone, etc.)", "开票抬头": "Invoice title", "开票状态": "Invoice status", "归档": "Archive", "归档为空": "Archive is empty", "当前关注级别": "Current concern level", "当前密码": "Current password", "当前用户": "Current user", "当前阶段": "Current stage", "当前阶段与进展标志：": "Current stage and progress markers:", "形式": "Format", "彻底删除": "Delete permanently", "待办事项": "To-dos", "待开始": "Not started", "待开票": "To invoice", "待收款": "Pending payment", "待收款总额": "Total pending", "待收费": "To charge", "待收金额": "Amount due", "待签署": "To sign", "待补咨询记录": "Session notes to write", "待补记录": "Notes to write", "很好": "Very good", "很差": "Very poor", "很轻": "Very light", "微信": "WeChat", "微信 / 邮箱": "WeChat / email", "微信脚本": "WeChat scripts", "微信脚本（复制后粘贴发送）": "WeChat script (copy, paste, and send)", "心理健康信息属于《个人信息保护法》第二十八条规定的敏感个人信息。处理前应取得来访者的": "Mental health information is sensitive personal information under Article 28 of the Personal Information Protection Law. Before processing it, the client's", "呼吸不畅": "Breathing difficulties", "感觉冷": "Feeling cold", "感觉热": "Feeling hot", "疼痛不适": "Pain or discomfort", "心理咨询师": "Counselor", "心理咨询师工作台": "Practice Notes", "心理咨询机构": "Counseling practice", "心理咨询记录": "Counseling records", "快捷操作": "Quick actions", "快捷词（选填，如 hx）": "Shortcut (optional, e.g. hx)", "快速记录想法，可选择关联来访者；置顶的随手记会排在最前面": "Jot down thoughts quickly, optionally linked to a client; pinned notes come first", "快速跳转": "Quick jump", "怎么使用": "How to use", "性别": "Gender", "总体睡眠质量评价": "Overall sleep quality rating", "总分": "Total score", "总分：": "Total score:", "总是如此": "Always", "恢复品牌主题色、浅色主题、标准字号、舒适密度与极光标题栏；不影响机构与账户设置。": "Restore the brand accent color, light theme, standard font size, comfortable density, and aurora title bar; practice and account settings are not affected.", "恢复备份": "Restore backup", "恢复默认外观": "Restore default appearance", "悉尼时间": "Sydney time", "成员（勾选已建档的来访者）": "Members (check clients who have a profile)", "我的模板": "My templates", "截止日期": "Due date", "所在地区": "Location / region", "所有进行中来访者的建档清单均已完成": "Intake checklists are complete for all active clients", "打印 / PDF": "Print / PDF", "打印 / 保存为 PDF": "Print / Save as PDF", "打印 / 导出 PDF": "Print / Export PDF", "打印来访者档案时，这些信息会显示在记录底部。": "When a client profile is printed, this information appears at the bottom of the record.", "打开": "Open", "打开任一来访者档案后，会自动显示在这里。": "Open any client profile and it will appear here automatically.", "打开备份文件夹": "Open backups folder", "打开微信脚本": "Open WeChat script", "打开数据文件夹": "Open data folder", "执业管理": "Practice Management", "执业运营概览：咨询量、出勤情况与收入统计，全部由本机数据即时计算。": "Practice operations at a glance: session volume, attendance, and income statistics, computed instantly from local data.", "把信任的同行、精神科医生和机构保存在这里，转介时不用再临时查找。": "Keep trusted colleagues, psychiatrists, and organizations here so referrals never need a last-minute search.", "把全部来访者的记录（档案、咨询记录、量表、风险评估、目标与收费）生成一份可打印文档，在打印窗口选择「另存为 PDF」即可保存。单个来访者的导出在来访者档案页的「导出记录 PDF」。": "Generate one printable document of all client records (profiles, session notes, scales, risk assessments, goals, and fees); in the print window, choose \"Save as PDF\". For a single client, use \"Export records as PDF\" on the client profile page.", "拖拽任务卡片即可调整任务状态。任务可以关联来访者，也可以用于一般工作事项。": "Drag task cards to change their status. Tasks can be linked to a client or used for general work items.", "按分组展开或搜索关键词定位句式，点击即可插入到当前正在填写的字段光标处；句式中的〔〕请按实际内容修改。": "Expand groups or search keywords to find a phrase; click to insert it at the cursor in the field you are filling. Replace the 〔〕 placeholders with the actual content.", "按名称、类型、擅长领域、地区搜索…": "Search by name, type, specialty, region…", "按姓名、标签、状态搜索…": "Search by name, tag, status…", "按来访者与时间段生成对账单，可打印或保存为 PDF 交来访者核对。": "Generate statements by client and period; print or save as PDF for the client to review.", "按顺序完成这几步，工作台就跑起来了；完成的会自动打勾。": "Complete these steps in order and the workstation is up and running; finished steps are checked automatically.", "提供 24 小时心理援助。": "Provides 24-hour psychological support.", "搜索任务…": "Search tasks…", "搜索句式（例如：焦虑、共情、作业、结束、睡眠）": "Search phrases (e.g. anxiety, empathy, homework, closing, sleep)", "搜索来访者、记录、目标、随手记、标签…": "Search clients, notes, goals, quick notes, tags…",
+  "请输入密码。": "Enter a password.", "创建用户": "Create user", "创建管理员账户": "Create administrator account", "初始密码": "Initial password", "初始评估": "Initial assessment", "初步咨询思路 / 工作重点": "Initial formulation / focus of work", "删除": "Delete", "删除本机数据库中的全部工作台数据": "Delete all workstation data in the local database", "刷新": "Refresh", "副标题": "Subtitle", "勾选的页面会出现在侧边栏顶部的「常用」区，一键直达。": "Checked pages appear in the \"Favorites\" section at the top of the sidebar for one-click access.", "北京时间（UTC+8）": "Beijing time (UTC+8)", "医院": "Hospitals", "单位报销一般需要抬头 + 税号；个人抬头通常只需姓名。开票状态在每笔收费记录里标记。": "Organization reimbursement usually needs an invoice title + tax ID; a personal title usually needs only the name. Invoice status is marked on each fee record.", "单独同意": "Separate consent", "危机干预记录": "Crisis intervention note", "危机评估": "Crisis assessment", "危机风险评估": "Crisis risk assessment", "危险因素（意念/计划/手段、既往行为、诱发事件、物质使用等）": "Risk factors (ideation / plans / means, past behavior, triggering events, substance use, etc.)", "原日程会被标记为「已取消」并注明改期去向，新日程按原设置（来访者、形式等）生成。": "The original event will be marked \"Cancelled\" with a note of the new time, and a new event will be created with the original settings (client, format, etc.).", "去完成": "Do it", "双方协商结束": "Ended by mutual agreement", "反应": "Responses", "发票号（可选）": "Invoice number (optional)", "取消": "Cancel", "取消 / 改期政策": "Cancellation / rescheduling policy", "取消 / 改期政策已确认": "Cancellation / rescheduling policy confirmed", "取消置顶": "Unpin", "只记关键点": "Key points only", "可以": "Yes", "可以新建咨询、督导、行政或个人安排。": "You can create counseling, supervision, administrative, or personal events.", "后续建议": "Follow-up recommendations", "后续计划": "Follow-up plan", "后续跟进": "Follow-up", "向前 14 天": "Back 14 days", "向后 14 天": "Forward 14 days", "呈现": "Presentation", "咨询 / 顾问": "Consultants / advisors", "咨询、督导、行政与个人安排": "Counseling, supervision, administrative, and personal events", "咨询关系存续期间及结束后依专业伦理与相关规范要求的期限保存；超期或应你的合法请求予以删除。": "Retained during the counseling relationship and afterwards for the period required by professional ethics and relevant regulations; deleted after that period or upon your lawful request.", "咨询前提醒": "Pre-session reminder", "咨询历程": "Counseling course", "咨询场次（记录）": "Sessions (notes)", "咨询工作": "Counseling work", "咨询师": "Counselor", "咨询师姓名": "Counselor name", "咨询师与来访者一起检验了其对〔主题〕的负面想法及其证据。": "The counselor and client together examined the evidence for and against the client's negative thoughts about [topic].", "咨询师与来访者制定活动安排，增加积极强化活动。": "The counselor and client developed an activity schedule to increase positively reinforcing activities.", "咨询师与来访者开展行为激活，制定愉悦与成就类活动安排以对抗退缩。": "The counselor and client used behavioral activation, scheduling pleasurable and mastery activities to counter withdrawal.", "咨询师与来访者探讨〔行为〕的利弊权衡，来访者识别出自己想要改变的理由。": "The counselor and client explored the pros and cons of [behavior]; the client identified their own reasons for wanting to change.", "咨询师与来访者探讨了〔早年经历/家庭模式〕对当前感受与行为的影响。": "The counselor and client explored how [early experiences / family patterns] influence current feelings and behavior.", "咨询师与来访者进行行为链分析，识别触发因素、易感因素与行为后果。": "The counselor and client conducted a behavior chain analysis, identifying triggers, vulnerability factors, and consequences.", "咨询师为来访者提供安全的空间，处理与〔逝者〕相关的哀伤与丧失感受。": "The counselor provided a safe space for the client to process grief and loss related to [the deceased].", "咨询师介绍了暴露与反应预防的原则，并与来访者制定循序渐进的暴露等级。": "The counselor introduced the principles of exposure and response prevention and built a gradual exposure hierarchy with the client.", "咨询师以无条件积极关注与温暖接纳建立咨询关系与信任。": "The counselor built rapport and trust through unconditional positive regard and warm acceptance.", "咨询师优先关注关系、思维、行为与情绪层面的安全感，遵循创伤知情照护原则。": "The counselor prioritized safety in relationships, thoughts, behaviors, and emotions, following trauma-informed care principles.", "咨询师促进双方讨论冲突模式，并指导减少升级的沟通方式。": "The counselor facilitated discussion of the couple's conflict pattern and coached communication that reduces escalation.", "咨询师促进家庭成员之间更健康的沟通，并澄清家庭中的角色与界限。": "The counselor facilitated healthier communication among family members and clarified roles and boundaries in the family.", "咨询师促进更健康的家庭沟通，并澄清彼此的期待与界限。": "The counselor facilitated healthier family communication and clarified expectations and boundaries.", "咨询师协助来访者制定以平静、一致的方式回应孩子行为的计划。": "The counselor helped the client develop a plan to respond to the child's behavior calmly and consistently.", "咨询师协助来访者制定具体的行动计划与下一步安排。": "The counselor helped the client develop a concrete action plan and next steps.", "咨询师协助来访者强化适应性行为，减少对不良模式的强化。": "The counselor helped the client reinforce adaptive behaviors and reduce reinforcement of maladaptive patterns.", "咨询师协助来访者识别与〔问题〕相关的触发因素。": "The counselor helped the client identify triggers related to [the problem].", "咨询师协助来访者识别内在与外在触发因素及早期康复技巧。": "The counselor helped the client identify internal and external triggers and early recovery skills.", "咨询师协助来访者识别强迫思维及其用以抵消焦虑的强迫行为。": "The counselor helped the client identify obsessive thoughts and the compulsive behaviors used to neutralize the anxiety.", "咨询师协助来访者识别愤怒的触发因素与升级的早期信号。": "The counselor helped the client identify anger triggers and early signs of escalation.", "咨询师协助来访者识别维持其焦虑的认知扭曲与灾难化预期。": "The counselor helped the client identify the cognitive distortions and catastrophic expectations maintaining their anxiety.", "咨询师协助来访者识别自动思维及其背后的核心信念。": "The counselor helped the client identify automatic thoughts and the core beliefs behind them.", "咨询师协助来访者识别自己在反复关系冲突中的角色与替代回应。": "The counselor helped the client recognize their role in recurring relationship conflicts and alternative responses.", "咨询师协助来访者识别高危情境与渴求应对策略。": "The counselor helped the client identify high-risk situations and strategies for coping with cravings.", "咨询师协助来访者领悟其在关系中重复出现的模式，包括在本次咨询中呈现的模式。": "The counselor helped the client gain insight into patterns that repeat in their relationships, including the pattern appearing in this session.", "咨询师回顾了复发预防技巧与来访者应对高危情境的计划。": "The counselor reviewed relapse prevention skills and the client's plan for high-risk situations.", "咨询师回顾了来访者在戒断目标上的进展，并强化支持康复的日常安排。": "The counselor reviewed the client's progress toward abstinence goals and reinforced daily routines that support recovery.", "咨询师回顾并强化来访者对 DBT 技巧（痛苦耐受、情绪调节、人际效能）的运用。": "The counselor reviewed and reinforced the client's use of DBT skills (distress tolerance, emotion regulation, interpersonal effectiveness).", "咨询师在咨询中教授并练习了〔放松/稳定化/问题解决〕技巧。": "The counselor taught and practiced [relaxation / stabilization / problem-solving] skills in session.", "咨询师处理了咨询关系中出现的移情议题。": "The counselor addressed transference issues arising in the counseling relationship.", "咨询师将来访者的〔情绪〕感受正常化，并肯定其应对努力。": "The counselor normalized the client's feelings of [emotion] and affirmed their coping efforts.", "咨询师将来访者的哀伤反应正常化，并探讨丧失对其的意义。": "The counselor normalized the client's grief reactions and explored the meaning of the loss for them.", "咨询师将症状理解为来访者应对创伤的适应方式，并识别其自身的优势与资源。": "The counselor framed the symptoms as the client's adaptive responses to trauma and identified their own strengths and resources.", "咨询师就〔主题〕提供了心理教育，并联系来访者的症状表现加以说明。": "The counselor provided psychoeducation on [topic] and related it to the client's symptom presentation.", "咨询师就儿童发展与一致、正向的管教策略提供了心理教育。": "The counselor provided psychoeducation on child development and consistent, positive discipline strategies.", "咨询师就惊恐发作的循环及对身体感觉的灾难化解释提供了心理教育。": "The counselor provided psychoeducation on the panic cycle and catastrophic interpretations of bodily sensations.", "咨询师工作 / 使用的干预": "Counselor's work / interventions used", "咨询师工作 / 干预：": "Counselor's work / interventions:", "咨询师工作：": "Counselor's work:", "咨询师布置了〔思维记录/活动安排/书写练习〕作为课后作业。": "The counselor assigned [thought record / activity scheduling / writing exercise] as homework.", "咨询师引入思维记录表，帮助来访者监测并重构认知扭曲。": "The counselor introduced thought records to help the client monitor and restructure cognitive distortions.", "咨询师强化来访者对〔应对技巧/积极自我对话〕的运用。": "The counselor reinforced the client's use of [coping skills / positive self-talk].", "咨询师强化来访者的优势以及在自我肯定方面取得的积极进展。": "The counselor reinforced the client's strengths and positive progress in self-affirmation.", "咨询师指导来访者在咨询之外练习正念与自我安抚技巧。": "The counselor coached the client to practice mindfulness and self-soothing skills between sessions.", "咨询师挑战来访者整体性的负面自我评价，并识别其能力与价值的证据。": "The counselor challenged the client's global negative self-evaluation and identified evidence of their competence and worth.", "咨询师探讨了家庭内部的冲突模式及每位成员在其中的参与方式。": "The counselor explored the family's conflict patterns and how each member participates in them.", "咨询师探讨了家庭沟通模式如何在当前关系中重现。": "The counselor explored how family communication patterns recur in the client's current relationships.", "咨询师探讨了早年经历与原生家庭模式如何塑造来访者当下的感受与行为。": "The counselor explored how early experiences and family-of-origin patterns shape the client's present feelings and behavior.", "咨询师探讨了来访者的负面自我对话及其在维持抑郁情绪中的作用。": "The counselor explored the client's negative self-talk and its role in maintaining depressed mood.", "咨询师教授并练习稳定化（着陆）技巧，帮助来访者在创伤症状出现时保持当下感。": "The counselor taught and practiced stabilization (grounding) skills to help the client stay present when trauma symptoms arise.", "咨询师教授来访者控制呼吸与应对惊恐发作的内感受应对技巧。": "The counselor taught the client breathing control and interoceptive coping skills for panic attacks.", "咨询师教授来访者放松与呼吸技巧，以降低焦虑升级时的生理唤起。": "The counselor taught the client relaxation and breathing skills to reduce physiological arousal as anxiety escalates.", "咨询师教授来访者暂停与自我安抚策略，以控制冲动行为。": "The counselor taught the client pause and self-soothing strategies to control impulsive behavior.", "咨询师评估了来访者的改变阶段，并支持其向行动阶段推进。": "The counselor assessed the client's stage of change and supported movement toward the action stage.", "咨询师运用开放式提问与反映性倾听，引出来访者自身的改变动机。": "The counselor used open questions and reflective listening to evoke the client's own motivation for change.", "咨询师运用支持性心理治疗技术，包括共情倾听与肯定，为来访者提供安全的表达空间。": "The counselor used supportive psychotherapy techniques, including empathic listening and affirmation, providing a safe space for expression.", "咨询师运用积极倾听、反映与肯定，支持来访者表达感受。": "The counselor used active listening, reflection, and affirmation to support the client in expressing feelings.", "未填写": "Not provided", "咨询师运用苏格拉底式提问，协助来访者检验自动思维的真实性。": "The counselor used Socratic questioning to help the client test the validity of automatic thoughts.", "咨询师通过角色扮演与来访者练习〔沟通/设立界限〕技巧。": "The counselor used role play to practice [communication / boundary-setting] skills with the client.", "咨询形式（可选）": "Session format (optional)", "咨询方案": "Treatment plan", "咨询方案字段（方案模板使用）": "Plan fields (used by plan templates)", "咨询方案模板": "Plan templates", "咨询档案与工作记录": "Counseling records & work notes", "咨询目标": "Counseling goals", "咨询目标 / 待办": "Goals / to-dos", "咨询目标完成情况 / 阶段总结": "Goal completion / stage summary", "咨询目标进展 / 课后练习": "Progress toward goals / homework", "咨询计划：": "Counseling plan:", "咨询议题": "Session topics", "咨询记录": "Session Notes", "咨询记录模板": "Note templates", "咨询记录模板与咨询方案模板都可以在这里自定义：内置模板可以编辑或删除，也可以新建只属于你的模板；写记录、做方案时直接套用，再按实际情况修改。": "Both session note templates and plan templates can be customized here: built-in templates can be edited or deleted, and you can create your own. Apply them when writing notes or plans, then adapt them to the situation.", "咨询诉求 / 目标": "Presenting concerns / goals", "咨询量 Top 来访者": "Top clients by sessions", "咨询频率": "Session frequency", "咨询频率与预计时长：": "Frequency and expected duration:", "咳嗽或鼾声高": "Coughing or snoring loudly", "品牌横幅（深青渐变）": "Brand banner (dark teal gradient)", "回访， 行政， 文档": "Follow-ups, Admin, Documents", "团体": "Group", "团体名称": "Group name", "团体咨询": "Group counseling", "团体咨询记录": "Group session note", "在打印窗口里把打印机选为「另存为 PDF」即可得到 PDF 文件。导出的文件包含敏感信息，请妥善保管。": "In the print window, choose \"Save as PDF\" as the printer to get a PDF file. Exported files contain sensitive information — keep them safe.", "在文档页眉 / 页脚显示联系方式": "Show contact details in document header / footer", "在记录框里直接输入脚本快捷词（如 hx），或输入 / 加关键词搜索，会弹出下拉，方向键选择、回车插入，不必打开面板。": "Type a script shortcut (e.g. hx) directly in a note field, or type / plus keywords to search. A dropdown appears — use the arrow keys and Enter to insert, without opening the panel.", "在过去两周内，以下问题困扰来访者的程度是？（完全不会 0 / 有几天 1 / 一半以上时间 2 / 几乎每天 3）": "Over the last two weeks, how often has the client been bothered by the following problems? (Not at all 0 / Several days 1 / More than half the days 2 / Nearly every day 3)", "培训 / 讲座": "Training / lectures", "填了随访日期的记录会在临近或逾期时自动出现在上方「需关注」里，量表出现自伤意念阳性也会提示。": "Records with a follow-up date appear automatically in \"Needs attention\" above when the date is near or overdue; a positive self-harm item on a scale is also flagged.", "填写咨询记录": "Write session note", "处理敏感个人信息应事前进行影响评估并留存记录（评估报告与审计日志建议至少保存三年）。评估要点：处理目的与必要性、信息种类与敏感程度、安全措施、共享/委托/出境情况（本工作台均为无）、事故应急预案。": "Before processing sensitive personal information, an impact assessment should be conducted and documented (assessment reports and audit logs should be kept for at least three years). Key points: purpose and necessity, types and sensitivity of the information, security measures, sharing / entrustment / cross-border transfers (none for this workstation), and incident response plans.", "处理目的与方式：": "Purpose and method of processing:", "处理者采取数据库加密、账户密码、自动锁定、操作审计与加密备份等措施保护你的信息。如发生信息安全事件，处理者将依法及时告知你。": "The processor protects your information with database encryption, account passwords, auto-lock, operation auditing, and encrypted backups. If a data security incident occurs, the processor will notify you promptly as required by law.", "处置与安全计划（已采取的动作、约定、安全计划要点）": "Actions & safety plan (steps taken, agreements, key points of the safety plan)", "备份与恢复": "Backup & restore", "备份提醒": "Backup reminder", "备注": "Notes", "复制文本": "Copy text", "复制脚本": "Copy script", "夜间去厕所": "Bathroom trips at night", "夜间易醒或早醒": "Waking in the night or too early", "大": "Large", "大写锁定已开启": "Caps Lock is on", "失联": "Lost contact", "套用方案模板": "Apply plan template", "套用模板": "Apply template", "女性": "Female", "如发生或可能发生数据泄露，应立即采取补救措施，并依法通知主管部门与受影响的来访者。": "If a data breach occurs or may occur, take remedial action immediately and notify the competent authorities and affected clients as required by law.", "如来访者正处于即时危险中，请拨打": "If the client is in immediate danger, call", "姓名 / 机构名称": "Name / organization", "姓名 / 称呼": "Name / how to address", "子任务清单": "Subtask list", "字号": "Font size", "安全与审计": "Security & audit", "安全事件处置（第五十七条）：": "Security incident handling (Article 57):", "安全保护：": "Security protection:", "安全措施（第五十一条）：": "Security measures (Article 51):", "安全计划（危机干预）": "Safety plan (crisis intervention)", "完全不会": "Not at all", "完成咨询后，可在这里建立记录并使用你设置的记录模板。": "After a session, create the note here and use the note templates you set up.", "完成并归档": "Complete & archive", "实收": "Received", "实收金额（元）": "Amount received (¥)", "审计日志": "Audit log", "审计日志带哈希链：任何一条被改动，后续校验都会失败。普通界面无法修改或删除日志。": "The audit log is hash-chained: if any entry is altered, later verification fails. Entries cannot be edited or deleted from the regular interface.", "审计日志用于记录登录、锁定以及工作台数据修改。普通界面不提供修改或删除审计日志的功能。": "The audit log records logins, lock events, and changes to workstation data. The regular interface offers no way to edit or delete audit log entries.", "家庭咨询": "Family counseling", "家庭暴力 / 虐待或其他安全问题需要关注": "Domestic violence / abuse or other safety concerns need attention", "密码": "Password", "导出 PDF": "Export PDF", "导出全部来访者记录 PDF": "Export all client records as PDF", "导出完整 JSON 备份": "Export full JSON backup", "导出本档案数据": "Export this profile's data", "导出记录 PDF": "Export records as PDF", "小": "Small", "小提示：在记录框里输入脚本的快捷词（如 hx），或输入 / 再打字搜索脚本，会弹出下拉，方向键选择、回车即可插入——写记录时不用打开这个面板。": "Tip: type a script shortcut (e.g. hx) in a note field, or type / and search — a dropdown appears; use the arrow keys and Enter to insert, without opening this panel.", "尚未核对": "Not yet reconciled", "尚未自动保存": "Not auto-saved yet", "尚未记录": "Not recorded yet", "工作台": "Workstation", "工作台使用独立用户账户控制访问。锁定后必须重新输入当前用户密码。": "Access to the workstation is controlled by individual user accounts. After locking, the current user's password must be entered again.", "工作室 Logo（用于分享给来访者的文档）": "Practice logo (for documents shared with clients)", "工作方式与主要取向：": "Approach and main orientations:", "工作重点 / 思路": "Focus / approach", "工具名称": "Tool name", "巩固整合": "Consolidation & integration", "已保存在本机": "Saved locally", "已关闭": "Closed", "已发送": "Sent", "已取消": "Cancelled", "已完成": "Completed", "已完成的任务保留 14 天后自动归档，可在「归档」中恢复。带重复设置的任务完成后会自动生成下一次。": "Completed tasks are kept for 14 days, then auto-archived; they can be restored from \"Archive\". A task with a repeat setting generates its next occurrence when completed.", "已实收": "Received", "已建档": "Filed", "已建议精神科 / 医疗评估": "Psychiatric / medical evaluation recommended", "已开票": "Invoiced", "已归档": "Archived", "已收款": "Paid", "已收款总额": "Total received", "已有工作数据但还没有记录过完整备份。 建议导出一份当前数据。": "You have work data but no full backup has been recorded yet. Consider exporting a copy of the current data.", "已生成记录文档，请在打印窗口选择「另存为 PDF」": "The records document is ready — in the print window, choose \"Save as PDF\"", "已确认无未结费用": "Confirmed no outstanding fees", "已签署": "Signed", "已结束": "Ended", "已结束或归档的咨询关系与任务": "Ended or archived counseling relationships and tasks", "已联系": "Contacted", "已进行转介": "Referral made", "已逾期": "Overdue", "常用": "Favorites", "干预 · CBT／认知行为": "Interventions · CBT / cognitive-behavioral", "干预 · DBT／辩证行为": "Interventions · DBT / dialectical behavior", "干预 · 创伤知情": "Interventions · trauma-informed", "干预 · 动机式访谈": "Interventions · motivational interviewing", "干预 · 家庭／系统": "Interventions · family / systemic", "干预 · 心理动力学": "Interventions · psychodynamic", "干预 · 成瘾／物质使用": "Interventions · addiction / substance use", "干预 · 支持性／人本": "Interventions · supportive / humanistic", "干预 · 行为取向": "Interventions · behavioral", "干预 · 通用": "Interventions · general", "应收": "Billed", "应收金额（元）": "Amount billed (¥)", "建档未完成": "Intake incomplete", "建档清单": "Intake checklist", "建立工作关系": "Building the working relationship", "建议备份数据": "Back up your data", "开始日期": "Start date", "开票信息（可选）": "Invoice details (optional)", "开票备注（邮箱、地址电话等）": "Invoice notes (email, address, phone, etc.)", "开票抬头": "Invoice title", "开票状态": "Invoice status", "归档": "Archive", "归档为空": "Archive is empty", "当前关注级别": "Current concern level", "当前密码": "Current password", "当前用户": "Current user", "当前阶段": "Current stage", "当前阶段与进展标志：": "Current stage and progress markers:", "形式": "Format", "彻底删除": "Delete permanently", "待办事项": "To-dos", "待开始": "Not started", "待开票": "To invoice", "待收款": "Pending payment", "待收款总额": "Total pending", "待收费": "To charge", "待收金额": "Amount due", "待签署": "To sign", "待补咨询记录": "Session notes to write", "待补记录": "Notes to write", "很好": "Very good", "很差": "Very poor", "很轻": "Very light", "微信": "WeChat", "微信 / 邮箱": "WeChat / email", "微信脚本": "WeChat scripts", "微信脚本（复制后粘贴发送）": "WeChat script (copy, paste, and send)", "心理健康信息属于《个人信息保护法》第二十八条规定的敏感个人信息。处理前应取得来访者的": "Mental health information is sensitive personal information under Article 28 of the Personal Information Protection Law. Before processing it, the client's", "呼吸不畅": "Breathing difficulties", "感觉冷": "Feeling cold", "感觉热": "Feeling hot", "疼痛不适": "Pain or discomfort", "心理咨询师": "Counselor", "心理咨询师工作台": "Practice Notes", "心理咨询机构": "Counseling practice", "心理咨询记录": "Counseling records", "心理治疗笔记": "Psychotherapy note", "快捷操作": "Quick actions", "快捷词（选填，如 hx）": "Shortcut (optional, e.g. hx)", "快速记录想法，可选择关联来访者；置顶的随手记会排在最前面": "Jot down thoughts quickly, optionally linked to a client; pinned notes come first", "快速跳转": "Quick jump", "怎么使用": "How to use", "性别": "Gender", "总体睡眠质量评价": "Overall sleep quality rating", "总分": "Total score", "总分：": "Total score:", "总是如此": "Always", "恢复品牌主题色、浅色主题、标准字号、舒适密度与极光标题栏；不影响机构与账户设置。": "Restore the brand accent color, light theme, standard font size, comfortable density, and aurora title bar; practice and account settings are not affected.", "恢复备份": "Restore backup", "恢复默认外观": "Restore default appearance", "悉尼时间": "Sydney time", "成员（勾选已建档的来访者）": "Members (check clients who have a profile)", "我的模板": "My templates", "截止日期": "Due date", "所在地区": "Location / region", "所有进行中来访者的建档清单均已完成": "Intake checklists are complete for all active clients", "打印 / PDF": "Print / PDF", "打印 / 保存为 PDF": "Print / Save as PDF", "打印 / 导出 PDF": "Print / Export PDF", "打印来访者档案时，这些信息会显示在记录底部。": "When a client profile is printed, this information appears at the bottom of the record.", "打开": "Open", "打开任一来访者档案后，会自动显示在这里。": "Open any client profile and it will appear here automatically.", "打开备份文件夹": "Open backups folder", "打开微信脚本": "Open WeChat script", "打开数据文件夹": "Open data folder", "执业管理": "Practice Management", "执业运营概览：咨询量、出勤情况与收入统计，全部由本机数据即时计算。": "Practice operations at a glance: session volume, attendance, and income statistics, computed instantly from local data.", "把信任的同行、精神科医生和机构保存在这里，转介时不用再临时查找。": "Keep trusted colleagues, psychiatrists, and organizations here so referrals never need a last-minute search.", "把全部来访者的记录（档案、咨询记录、量表、风险评估、目标与收费）生成一份可打印文档，在打印窗口选择「另存为 PDF」即可保存。单个来访者的导出在来访者档案页的「导出记录 PDF」。": "Generate one printable document of all client records (profiles, session notes, scales, risk assessments, goals, and fees); in the print window, choose \"Save as PDF\". For a single client, use \"Export records as PDF\" on the client profile page.", "拖拽任务卡片即可调整任务状态。任务可以关联来访者，也可以用于一般工作事项。": "Drag task cards to change their status. Tasks can be linked to a client or used for general work items.", "按分组展开或搜索关键词定位句式，点击即可插入到当前正在填写的字段光标处；句式中的〔〕请按实际内容修改。": "Expand groups or search keywords to find a phrase; click to insert it at the cursor in the field you are filling. Replace the 〔〕 placeholders with the actual content.", "按名称、类型、擅长领域、地区搜索…": "Search by name, type, specialty, region…", "按姓名、标签、状态搜索…": "Search by name, tag, status…", "按来访者与时间段生成对账单，可打印或保存为 PDF 交来访者核对。": "Generate statements by client and period; print or save as PDF for the client to review.", "按顺序完成这几步，工作台就跑起来了；完成的会自动打勾。": "Complete these steps in order and the workstation is up and running; finished steps are checked automatically.", "提供 24 小时心理援助。": "Provides 24-hour psychological support.", "搜索任务…": "Search tasks…", "搜索句式（例如：焦虑、共情、作业、结束、睡眠）": "Search phrases (e.g. anxiety, empathy, homework, closing, sleep)", "搜索来访者、记录、目标、随手记、标签…": "Search clients, notes, goals, quick notes, tags…",
   "搜索来访者、记录、目标、标签…": "Search clients, notes, goals, tags…", "搜索随手记标题、内容、议题…": "Search note titles, content, topics…", "擅长领域（用逗号分隔）": "Specialties (comma-separated)", "支付宝": "Alipay", "支持 PNG / JPG，建议透明背景。图片会自动压缩并保存在本机，会显示在收费对账单、个人信息处理告知等文档的页眉（PDF 版式）。": "PNG / JPG supported; a transparent background is recommended. The image is compressed automatically and stored locally, and appears in the header of documents such as fee statements and the Personal Information Processing Notice (PDF layout).", "收入 / 收费": "Income", "收入 / 收费记录": "Income / fee records", "收款方式": "Payment method", "收款状态": "Payment status", "收藏到「★ 我的常用」": "Save to \"★ My favorites\"", "收费": "Fees", "收费 / 收入记录": "Fee / income records", "收费对账单": "Fee statement", "收费标准及付款方式": "Fees and payment methods", "收费标准及付款方式已确认": "Fees and payment methods confirmed", "收费记录": "Fee records", "收费说明": "Fee notes", "改期": "Reschedule", "改期协商": "Rescheduling", "敏感个人信息": "Sensitive personal information", "敏感个人信息单独同意": "Separate consent for sensitive personal information", "敏感个人信息单独同意已取得（健康信息等敏感信息，依《个人信息保护法》须单独同意；不满 14 周岁来访者须经监护人同意）": "Separate consent for sensitive personal information obtained (health and other sensitive information requires separate consent under the Personal Information Protection Law; for clients under 14, a guardian's consent is required)", "敏感个人信息：": "Sensitive personal information:", "数据中心": "Data center", "数据保存及隐私说明": "Data storage & privacy explanation", "数据保存及隐私说明已告知": "Data storage & privacy explanation provided", "数据只保存在本机加密数据库中，不上传云端": "Data is stored only in the local encrypted database — never uploaded to the cloud", "数据只保存在本机加密数据库中，不上传云端。": "Data is stored only in the local encrypted database — never uploaded to the cloud.", "数据库加密存储；本地多账户与角色权限；无操作自动锁定；登录、锁定、备份、导出、删除等操作写入防篡改审计日志；每日自动加密备份（保留最近 30 份）+ 手动备份。": "Encrypted database storage; local multi-account access with role permissions; auto-lock after inactivity; logins, locks, backups, exports, and deletions are written to a tamper-evident audit log; daily automatic encrypted backups (last 30 kept) plus manual backups.", "数据洞察": "Insights", "文档名称": "Document name", "文档联系方式": "Document contact details", "文档记录": "Document records", "文档页眉风格": "Document header style", "新增评估": "New assessment", "新增转介资源": "Add referral resource", "新密码": "New password", "新建咨询记录": "New session note", "新建收费记录时自动带入": "Filled in automatically when creating a fee record", "新建日程": "New event", "新建随手记": "New quick note", "新日期": "New date", "新时间": "New time", "方式": "Method", "方案复盘日期": "Plan review date", "方案开始日期": "Plan start date", "无": "None", "无操作自动锁定": "Auto-lock after inactivity", "无需开票": "No invoice needed", "日期": "Date", "日期 / 截止日期": "Date / due date", "日程": "Event", "日程表": "Calendar", "时区": "Time zone", "时长": "Duration", "时长（分钟）": "Duration (minutes)", "时间": "Time", "时间线": "Timeline", "显示姓名": "Display name", "显示密码": "Show password", "显示过去日程": "Show past events", "暂停": "Paused", "暂无": "None yet", "暂无到期或未设日期的待办": "No due or undated to-dos", "暂无子任务": "No subtasks", "暂无安排": "Nothing scheduled", "暂无审计日志": "No audit log entries", "暂无归档任务": "No archived tasks", "暂无待收费项目": "No pending fee items", "暂无收费 / 收入记录": "No fee / income records", "暂无来访者": "No clients", "暂无目标或待办": "No goals or to-dos", "暂无记录": "No records", "暖棕": "Warm brown", "更新": "Update", "最近咨询": "Most recent session", "最近查看": "Recently viewed", "最近评估日期": "Most recent assessment date", "最近评估：未记录": "Most recent assessment: not recorded", "月": "Month", "有几天": "Several days", "有时": "Sometimes", "服务协议 / 知情同意": "Service agreement / informed consent", "服务协议 / 知情同意已完成": "Service agreement / informed consent completed", "期望时段": "Preferred times", "未完成：服务协议 / 知情同意、保密原则及例外、收费标准及付款方式、联系方式、紧急联系人 / 紧急安排、取消 / 改期政策、网络咨询安全安排、未成年人 / 监护人事项、转介 / 医疗信息、数据保存及隐私说明、敏感个人信息单独同意": "Incomplete: service agreement / informed consent, confidentiality and its limits, fees and payment methods, contact details, emergency contact / arrangements, cancellation / rescheduling policy, online counseling safety arrangements, minor / guardian matters, referral / medical information, data storage & privacy explanation, separate consent for sensitive personal information", "未开票": "Not invoiced", "未成年人及监护人事项": "Minor & guardian matters", "未成年人及监护人同意事项已确认（如适用）": "Minor & guardian consent items confirmed (if applicable)", "未来重新联系": "Re-contact in the future", "未结费用": "Outstanding fees", "未记录": "Not recorded", "未设置": "Not set", "本人已阅读并理解上述内容，同意处理者按上述目的与方式处理本人的个人信息（包括敏感个人信息）。如本人不满 14 周岁，本告知须由监护人签署。": "I have read and understood the above and agree that the processor may process my personal information (including sensitive personal information) for the purposes and by the methods described. If I am under 14, this notice must be signed by my guardian.", "本周到期": "Due this week", "本地储存、不上传云端：": "Stored locally, never uploaded to the cloud:", "本地心理咨询记录与工作管理": "Local counseling records & practice management", "本工作台如何处理个人信息": "How this workstation handles personal information", "本月": "This month", "本月已收": "Received this month", "本模块用于记录咨询师的风险关注、处置和转介工作，不用于精神障碍诊断。": "This module records the counselor's risk concerns, actions, and referrals. It is not for diagnosing mental disorders.", "本次主要关注：\n来访者希望讨论：": "Main focus today:\nThe client hopes to discuss:", "本次主题": "Topic of this session", "本次主题 / 主诉：": "Topic / presenting concern:", "本次主题 / 来访者主诉": "Topic of this session / client's presenting concern", "本次使用的干预：\n咨询师回应：": "Interventions used:\nCounselor responses:", "本次重点": "Focus of this session", "本次重点：": "Focus of this session:", "机构 / 工作室名称": "Practice / studio name", "来源": "Source", "来访者": "Client", "来访者 / 来源": "Clients / sources", "来访者主动结束": "Ended at the client's initiative", "来访者仍反复进行仪式行为，耗时明显并造成困扰。": "The client still engages in repetitive ritual behaviors that take significant time and cause distress.", "来访者仍回避与惊恐相关的情境，日常活动因此受限。": "The client still avoids panic-related situations, and daily activities are restricted as a result.", "来访者仍感到育儿压力沉重，执行规则时难以保持一致。": "The client still feels heavy parenting stress and has difficulty staying consistent when enforcing rules.", "来访者仍报告兴趣减退、精力不足，完成日常事务困难。": "The client still reports reduced interest and low energy, with difficulty completing daily tasks.", "来访者仍持续负面自我评价，并害怕他人的不认可。": "The client still engages in persistent negative self-evaluation and fears others' disapproval.", "来访者仍持续过度担忧，已影响日常功能与睡眠。": "The client still worries excessively, affecting daily functioning and sleep.", "来访者仍经历强烈的哀伤波动，影响注意力与日常安排。": "The client still experiences intense waves of grief, affecting concentration and daily routines.", "来访者仍难以保持戒断，自述上次咨询后出现反复，本次咨询中以不评判的方式进行了处理。": "The client still has difficulty maintaining abstinence and reported a lapse since the last session, which was addressed nonjudgmentally in this session.", "来访者仍频繁经历家庭冲突，难以与家庭成员设立界限。": "The client still experiences frequent family conflict and has difficulty setting boundaries with family members.", "来访者反应 / 洞察": "Client responses / insights", "来访者反应 / 洞察：": "Client responses / insights:", "来访者反应：": "Client responses:", "来访者在〔情绪调节/冲突处理/自我理解〕方面持续取得进展。": "The client continues to make progress in [emotion regulation / conflict handling / self-understanding].", "来访者在〔方面〕仍存在困难，改变尚未稳定。": "The client still has difficulties with [area]; the change is not yet stable.", "来访者在〔方面〕仍有困难，咨询师提供了示例与额外支持。": "The client still has difficulties with [area]; the counselor provided examples and additional support.", "来访者在关系中仍反复出现冲突，难以表达自身需要。": "The client still experiences recurring conflict in relationships and has difficulty expressing their own needs.", "来访者在感到被批评或拒绝时，仍难以控制愤怒爆发。": "The client still has difficulty controlling angry outbursts when feeling criticized or rejected.", "来访者在治疗目标上取得部分进展，〔方面〕仍是后续工作的重点。": "The client has made partial progress on treatment goals; [area] remains a focus of further work.", "来访者对〔模式〕的领悟有所增加。": "The client's insight into [pattern] has increased.", "来访者对人际互动模式及其对当前功能的影响形成了新的领悟。": "The client formed new insight into their interpersonal patterns and how they affect current functioning.", "来访者对反馈持开放态度，积极参与干预过程。": "The client was open to feedback and actively engaged in the intervention process.", "来访者对自身反应模式的觉察有所提升，能够识别引发情绪反应的触发因素。": "The client's awareness of their own reaction patterns has improved; they can identify triggers that set off emotional responses.", "来访者将在下次咨询前继续练习〔技巧/作业〕，并记录〔症状/行为〕的变化。": "The client will continue practicing [skill / assignment] before the next session and track changes in [symptoms / behavior].", "来访者有权查阅、复制、更正其个人信息，并在法定情形下请求删除。来访者档案页提供「导出本档案数据」与「彻底删除」功能以便响应这些请求；删除前请先确认专业伦理与相关规范对记录保存期限的要求。": "Clients have the right to access, copy, and correct their personal information, and to request deletion where provided by law. The client profile page provides \"Export this profile's data\" and \"Delete permanently\" to respond to these requests; before deleting, confirm the retention requirements of professional ethics and relevant regulations.", "来访者本次咨询主要报告了〔问题/症状〕，情绪状态表现为〔情感〕。": "In this session the client mainly reported [problem / symptoms], with an emotional state of [affect].", "来访者权利：": "Client rights:", "来访者档案": "Client profile", "来访者的反应：\n新的觉察或理解：": "Client responses:\nNew awareness or understanding:", "来访者的症状与整体困扰程度有所减轻。": "The client's symptoms and overall level of distress have lessened.", "来访者神情〔紧张/落泪/防备/投入〕，能够较为开放地谈论〔主题〕。": "The client appeared [tense / tearful / guarded / engaged] and was able to speak fairly openly about [topic].", "来访者能够将在咨询中学到的技巧运用到日常生活中。": "The client is able to apply skills learned in counseling to daily life.", "来访者能够开放地表达悲伤与思念，并自述开始适应丧失后的生活。": "The client was able to express grief and longing openly and reported beginning to adjust to life after the loss.", "来访者自述一段时间内保持戒断，并增加了对康复支持的使用。": "The client reported a period of abstinence and increased use of recovery supports.", "来访者自述与伴侣的沟通有所改善，激烈争吵减少。": "The client reported improved communication with their partner and fewer intense arguments.", "来访者自述家庭紧张有所缓解，对家庭冲突的回应更为建设性。": "The client reported eased family tension and more constructive responses to family conflict.", "来访者自述情绪、精力与对日常活动的兴趣有轻度改善。": "The client reported mild improvement in mood, energy, and interest in daily activities.", "来访者自述惊恐发作减少，对恐惧情境的回避有所下降。": "The client reported fewer panic attacks and reduced avoidance of feared situations.", "来访者自述焦虑发作的频率与强度较上次咨询有所下降。": "The client reported that the frequency and intensity of anxiety episodes have decreased since the last session.", "来访者自述用于仪式行为的时间减少，抵抗强迫行为的能力提升。": "The client reported spending less time on ritual behaviors and an improved ability to resist compulsions.", "来访者自述育儿信心提升，孩子的配合度有所改善。": "The client reported greater parenting confidence and improved cooperation from the child.", "来访者自述自上次咨询以来，在〔方面〕仍感到困难。": "The client reported still feeling difficulty with [area] since the last session.", "来访者表现出在愤怒反应前停顿并运用应对技巧的能力有所提升。": "The client showed an improved ability to pause before an angry reaction and use coping skills.", "来访者表现出自信提升，对自我的看法更为平衡。": "The client showed increased confidence and a more balanced view of themselves.", "来访者表示理解了〔概念〕，并同意在下次咨询前练习〔技巧〕。": "The client indicated understanding of [concept] and agreed to practice [skill] before the next session.", "来访者记录档案": "Client records", "来访者谈到〔生活事件/压力源〕及其对日常功能的影响。": "The client spoke about [life event / stressor] and its impact on daily functioning.", "来访者资料只保存在你电脑上的加密数据库中，本软件不联网传输、不设云端账户、不做数据分析或广告。": "Client data is stored only in the encrypted database on your computer. This software does not transmit data over the network, has no cloud accounts, and does no analytics or advertising.", "来访者跟进": "Client follow-ups", "来访者较多时文档会很长，生成与打印都需要一点时间；文件包含敏感个人信息，请妥善保管。": "With many clients the document will be long, and generating and printing it takes a little time; the file contains sensitive personal information — keep it safe.", "来访者需要发票报销时填写，会带入收费对账单。": "Fill in when the client needs an invoice for reimbursement; it is carried into the fee statement.", "来访者（或监护人）签名：＿＿＿＿＿＿＿＿　　日期：＿＿＿＿年＿＿月＿＿日": "Client (or guardian) signature: ____________　　Date: ______ / ______ / ______", "极光渐变（品牌默认）": "Aurora gradient (brand default)", "极简（仅标题与名称）": "Minimal (title and name only)", "查看": "View", "查看任务": "View task", "查看收费": "View fee", "查看日程": "View event", "查看来访者": "View client", "标准": "Standard", "标准模式下，数据库位于系统为本应用分配的本地数据目录（实际路径见下方）；便携版自带": "In standard mode, the database sits in the local data directory the system assigns to this app (see the actual path below); the portable edition carries its own", "标签": "Tags", "标记，数据保存在程序同文件夹的 Data 子文件夹中，可整体放在 U 盘或移动硬盘上使用；安装版如在程序旁放置该标记文件，也会切换为便携模式。删除数据文件夹、云盘同步冲突、磁盘或设备故障都可能导致数据丢失，请保留备份，并避免在公共或共享设备上使用；": "marker file, with data stored in a Data subfolder next to the program, so the whole folder can be used from a USB drive or external disk; the installed edition also switches to portable mode if the marker file is placed next to the program. Deleting the data folder, cloud-sync conflicts, or disk/device failure can cause data loss — keep backups and avoid use on public or shared devices;", "标题": "Title", "标题栏风格": "Title bar style", "校验审计日志完整性": "Verify audit log integrity", "核心工作": "Core work", "根据最近一个月的实际睡眠情况填写；系统按匹兹堡睡眠质量指数的七个成分自动计分（总分 0–21）。": "Answer based on your actual sleep over the past month; the system scores the seven PSQI components automatically (total 0–21).", "根据最近一周的实际感觉作答（没有 1 / 很轻 2 / 中等 3 / 偏重 4 / 严重 5），共 90 题，系统自动计算总分、阳性项目数与十个因子分。": "Answer based on how you have actually felt over the past week (None 1 / Very mild 2 / Moderate 3 / Somewhat heavy 4 / Severe 5), 90 items in total; the system calculates the total score, number of positive items, and ten factor scores automatically.", "根据最近一周的实际感觉作答；含反向计分题，系统自动换算标准分（粗分 × 1.25）。": "Answer based on how you have actually felt over the past week; reverse-scored items are included, and the system converts to the standard score automatically (raw score × 1.25).", "桌面版在每次成功登录后，若当天尚无自动备份，会自动创建一份加密数据库备份，并保留最近 30 份自动备份；也可以随时手动备份。JSON 导出是明文文件，仅作为额外备份手段，请只保存到安全位置。": "After each successful login, if no automatic backup exists for that day, the desktop edition creates an encrypted database backup automatically and keeps the most recent 30; you can also back up manually at any time. JSON export is a plaintext file — treat it only as an extra backup and keep it in a secure location.", "模板": "Templates", "模板 ≠ 咨询记录。": "A template is not a session note.", "模板名称": "Template name", "模板用途": "Template purpose", "模板适合放记录框架，不要预先填写某位来访者的实际咨询内容。使用模板时，只会填入当前为空的字段，不会覆盖你已经输入的内容。": "Templates are for note frameworks — do not pre-fill an actual client's session content. When a template is applied, only fields that are currently empty are filled; what you have typed is never overwritten.", "正在读取审计日志…": "Loading the audit log…", "正常": "Normal", "每 14 天": "Every 14 days", "每 30 天": "Every 30 days", "每 7 天": "Every 7 days", "每两周": "Every two weeks", "每周": "Weekly", "每周 1–2 次": "1–2 times a week", "每周 3 次或以上": "3 or more times a week", "每周少于 1 次": "Less than once a week", "每周重复": "Repeat weekly", "每晚实际睡眠时长（小时）": "Actual hours of sleep per night", "每月": "Monthly", "每期每人收费（¥）": "Fee per person per session (¥)", "没有": "None", "没有已发生但尚未填写记录的咨询": "No past sessions without notes", "没有或很少时间": "None, or very little of the time", "治疗目标": "Treatment goals", "注意：第 9 题（自伤念头）为阳性，请结合临床评估及时关注来访者的自伤风险，必要时进行危机风险评估并使用安全计划。": "Note: item 9 (self-harm thoughts) is positive. Assess the client's self-harm risk promptly in light of your clinical evaluation; conduct a crisis risk assessment and use a safety plan if needed.", "活跃来访者": "Active clients", "浅色": "Light", "跟随系统": "Follow system", "浅色简洁": "Light & simple", "海松绿": "Pine green", "深色": "Dark", "添加": "Add", "添加一个子任务…": "Add a subtask…", "清单": "Checklist", "点「生成汇编初稿」后，这里会出现可编辑的阶段小结。": "After you click \"Generate draft\", an editable stage summary will appear here.", "点击任意句式右侧的 ☆ 即可收藏到这里，也可以添加你自己的常用句式。": "Click the ☆ next to any phrase to save it here, or add your own frequently used phrases.", "爽约": "No-show", "爽约 / 迟到取消": "No-shows / late cancellations", "爽约跟进": "No-show follow-up", "状态": "Status", "玫瑰灰": "Rose gray", "现金": "Cash", "生成对账单": "Generate statement", "生成收费后该期会标记「已生成」，重复点击不会重复收费；金额取团体设置里的每期每人收费。": "Once fees are generated, the session is marked \"Generated\" and clicking again will not charge twice; the amount is the group's per-person per-session fee.", "生成汇编初稿": "Generate draft", "生成跟进任务": "Create follow-up task", "用户与权限": "Users & permissions", "用户名": "Username", "由本机数据汇编（咨询次数、议题、量表变化、风险记录），不是 AI 生成；请修改后再使用。": "Assembled from local data (session counts, topics, scale changes, risk records) — not AI-generated. Please edit before use.", "电话": "Phone", "电话 / 线上简短沟通记录": "Brief phone / online contact note", "男性": "Male", "界面密度": "Interface density", "登录": "Sign in", "登录、锁定和数据操作会自动记录在这里。": "Logins, locks, and data operations are recorded here automatically.", "登录后默认打开": "Open after sign-in", "登记日期": "Registration date", "登记正在等待空缺的潜在来访者；有空缺时按登记顺序联系，可一键转为正式来访者档案。": "Register prospective clients who are waiting for an opening; contact them in registration order when a slot frees up, and convert to a formal client profile in one click.", "白天感到困倦": "Feeling sleepy during the day", "目标 / 待办": "Goals / to-dos", "目标基本完成": "Goal largely achieved", "目标进展 / 课后练习：": "Progress toward goals / homework:", "目标进展：\n本次约定或练习：": "Progress toward goals:\nAgreements or practice from this session:", "督导": "Supervision", "督导学习": "Supervision & learning", "督导记录": "Supervision note", "确认改期": "Confirm reschedule", "移除 Logo": "Remove logo", "程序开发": "Development", "程序开发：": "Development:", "税号 / 统一社会信用代码": "Tax ID / unified social credit code", "立即备份数据库": "Back up the database now", "立即导出备份": "Export a backup now", "立即锁定": "Lock now", "等待中": "Waiting", "筹备中": "In preparation", "简洁记录": "Brief note", "简洁（Logo + 名称）": "Simple (logo + name)", "管理员": "Administrator", "管理员可以创建或停用用户。咨询师账户可使用工作台，但不能管理其他用户。": "Administrators can create or deactivate users. Counselor accounts can use the workstation but cannot manage other users.", "管理团体（成员、出勤与每期记录），可为出席成员一键生成收费记录。": "Manage groups (members, attendance, and per-session logs) and generate fee records for attending members in one click.", "类型": "Type", "精神状态明显异常需要关注": "Markedly abnormal mental status needs attention", "精神科医生": "Psychiatrists", "系统设置": "Settings", "紧凑（同屏显示更多）": "Compact (show more on screen)", "紧急": "Urgent", "紧急情况请立即联系当地急救（120 / 110）或危机热线：全国心理援助热线": "In an emergency, contact local emergency services (120 / 110) immediately or a crisis hotline: National Psychological Assistance Hotline", "紧急情况（中国大陆）：": "Emergencies (mainland China):", "紧急联系人 / 紧急情况安排": "Emergency contact / arrangements", "紧急联系人 / 紧急情况安排已确认": "Emergency contact / arrangements confirmed", "紫灰": "Purple gray", "纯色深青": "Solid dark teal", "经常": "Often", "结束原因": "Reason for ending", "结束咨询": "End counseling", "结束咨询后，来访者将从进行中的来访者列表移至归档区域。既有咨询记录、收费、任务等不会删除。": "After counseling ends, the client moves from the active list to the archive. Existing session notes, fees, and tasks are not deleted.", "结束日期": "End date", "结束记录 / 总结已完成": "Closing note / summary completed", "结束阶段": "Closing stage", "结构化咨询记录": "Structured session note", "结构化记录每次心理咨询": "Record each counseling session in a structured way", "结构化记录自伤/自杀风险评估与处置。": "Record self-harm / suicide risk assessment and actions in a structured way.", "继续上次记录": "Continue from last note", "维持当前咨询计划，下次咨询时评估目标进展。": "Maintain the current counseling plan; evaluate progress toward goals at the next session.", "编辑": "Edit", "编辑方案": "Edit plan", "网络咨询所在地 / 紧急处理方式": "Online counseling location / emergency procedures", "网络咨询所在地 / 紧急处理方式已确认（如适用）": "Online counseling location / emergency procedures confirmed (if applicable)", "置顶这条随手记": "Pin this note", "美国东部时间": "US Eastern time", "美国中部时间": "US Central time", "美国太平洋时间": "US Pacific time", "美国山地时间": "US Mountain time", "联系方式": "Contact details", "联系方式已确认": "Contact details confirmed", "联系方式：": "Contact:", "联系电话": "Phone", "背景与重要信息": "Background & key information", "脚本": "Scripts", "脚本与句式": "Scripts & phrases", "脚本类型": "Script type", "自上次咨询以来的重要变化：\n本次主要讨论：": "Important changes since the last session:\nMain topics discussed:", "自伤 / 自杀风险需要关注": "Self-harm / suicide risk needs attention", "自动归类": "Auto-categorize", "自动锁定": "Auto-lock", "自定义": "Custom", "自定义建档项目": "Custom intake items", "自定义频率 / 安排": "Custom frequency / schedule", "至少 10 位": "At least 10 characters", "舒适（间距较大）": "Comfortable (wider spacing)", "若症状加重，来访者同意使用〔应对/安全步骤〕。": "If symptoms worsen, the client agrees to use [coping / safety steps].", "行政": "Admin", "行政事务": "Administrative work", "补写咨询记录": "Write the session note", "视频会议链接（可选）": "Video meeting link (optional)", "角色": "Role", "计划": "Plan", "议题（用逗号分隔）": "Topics (comma-separated)", "记录": "Notes", "记录与工作": "Notes", "记录临时想法、提醒或工作备忘；也可以选择关联到某位来访者。": "Record passing thoughts, reminders, or work memos; optionally link them to a client.", "记录咨询收费、收款状态和其他执业收入。金额仅作本地记录。": "Record counseling fees, payment status, and other practice income. Amounts are kept as local records only.", "记录咨询目标、家庭作业和后续事项": "Record counseling goals, homework, and follow-ups", "记录导出（PDF）": "Records export (PDF)", "记录方式": "Note format", "记录模板": "Note template", "设为常用（排在前面）": "Set as favorite (shown first)", "设置登录密码": "Set a login password", "评估与调整": "Evaluation & adjustment", "评估与进展": "Assessment & progress", "评估日期": "Assessment date", "详情": "Details", "详细记录": "Full note", "请勿做的事：": "Things not to do:", "请输入关键词": "Enter keywords", "请选择来访者": "Please select a client", "课后练习": "Homework", "财务收费": "Finance & fees", "账户与自动锁定": "Account & auto-lock", "起始日期": "Start date", "转为来访者": "Convert to client", "转介": "Referral", "转介 / 精神科或医疗信息": "Referral / psychiatric or medical information", "转介 / 精神科或医疗就诊信息已确认（如适用）": "Referral / psychiatric or medical care information confirmed (if applicable)", "转介机构 / 专业人员": "Referral organizations / professionals", "转介网络": "Referral network", "转介记录": "Referral note", "转介资源": "Referral resources", "较好": "Fairly good", "较差": "Fairly poor", "输入来访者姓名或页面名称…": "Type a client name or page name…", "输入脚本内容（可用〔〕留空位），保存为我的脚本": "Enter the script content (use 〔〕 for blanks) and save it as my script", "输入自定义项目": "Enter a custom item", "达到设定的无操作时间后，工作台会遮蔽全部来访者资料并要求重新登录。": "After the set period of inactivity, the workstation hides all client data and requires sign-in again.", "过去一个月，下列情况发生的频率": "During the past month, how often the following occurred", "近 6 个月收入趋势": "Income trend — last 6 months", "近三个月": "Last three months", "近况更新：": "Updates:", "返回收费": "Back to fees", "还没有咨询记录": "No session notes yet", "还没有最近查看": "Nothing viewed recently", "还没有转介资源": "No referral resources yet", "还没有随手记": "No quick notes yet", "这段时间没有日程": "No events in this period", "这里是在设计「模板框架」，不是填写某一次咨询的实际内容。可以写提示语、问题框架或你每次都会使用的固定文字。记录模板填写下方六个记录字段；方案模板填写再下方的方案字段；通用模板两处都可套用。": "Here you design a template framework — not the actual content of a particular session. Write prompts, question frameworks, or standard text you use every time. Note templates fill the six note fields below; plan templates fill the plan fields further down; general templates can be applied in both places.", "进入团体": "Enter group", "迟到取消": "Late cancellation", "选择按钮、链接、标签和当前菜单使用的主要颜色。": "Choose the main color used for buttons, links, tags, and the current menu.", "选择来访者与日期范围后生成。": "Generated after you choose a client and a date range.", "选择模板：套用固定的记录框架。": "Choose a template to apply a fixed note framework.", "通常上床时间": "Usual bedtime", "通常起床时间": "Usual wake time", "通用模板": "General template", "通用（记录与方案都可套用）": "General (applies to notes and plans)", "部分收款": "Partially paid", "重复": "Repeat", "重要内容与变化": "Key content & changes", "重要内容与变化：": "Key content & changes:", "重要变化": "Important changes", "量表": "Scale", "量表复测提醒": "Scale re-test reminders", "量表结果仅供临床参考，不能替代临床判断。": "Scale results are for clinical reference only and cannot replace clinical judgment.", "量表评估": "Scale assessments", "金额 ¥": "Amount ¥", "银行转账": "Bank transfer", "锁定": "Lock", "门户蓝灰（Mind X Provider Portal）": "Portal blue-gray (Mind X Provider Portal)", "问题句式：亲职与育儿": "Question phrases: parenting", "问题句式：关系冲突": "Question phrases: relationship conflict", "问题句式：哀伤与丧失": "Question phrases: grief & loss", "问题句式：家庭冲突": "Question phrases: family conflict", "问题句式：强迫": "Question phrases: obsessive-compulsive", "问题句式：惊恐与恐惧": "Question phrases: panic & fear", "问题句式：愤怒管理": "Question phrases: anger management", "问题句式：抑郁": "Question phrases: depression", "问题句式：焦虑": "Question phrases: anxiety", "问题句式：物质使用": "Question phrases: substance use", "问题句式：自尊与自我价值": "Question phrases: self-esteem & self-worth", "阶段小结": "Stage summary", "阶段小结 / 结案小结": "Stage summary / closing summary", "阶段小结初稿已生成，请修改后使用": "The stage summary draft is ready — please edit it before use", "阶段性咨询方案": "Stage counseling plan", "阶段性评估 / 调整计划": "Stage evaluation / adjustment plan", "阶段目标（具体、可观察）：": "Stage goals (specific, observable):", "阶段评估与调整计划：": "Stage evaluation & adjustment plan:", "随手记": "Quick notes", "随着来访者练习〔技巧〕，其自述〔症状〕有所减轻。": "As the client practices [skill], they report that [symptoms] have lessened.", "随访日期（可选）": "Follow-up date (optional)", "隐私与合规": "Privacy & compliance", "集中处理今日咨询、待办、待收费和建档未完成项目": "Handle today's sessions, to-dos, pending fees, and incomplete intake items in one place", "需关注": "Needs attention", "需重新评估": "Needs re-evaluation", "静谧蓝": "Serene blue", "靛青": "Indigo", "非二元": "Non-binary", "面询": "In person", "页脚文字": "Footer text", "页面": "Page", "项目": "Item", "项目 / 说明": "Item / description", "预约确认": "Appointment confirmation", "预计咨询总时间（月）": "Expected total counseling time (months)", "预计总时间": "Expected total time", "频率与时长": "Frequency & duration", "风险 / 重要变化": "Risk / important changes", "风险 / 重要变化：": "Risk / important changes:", "风险与转介": "Risk & referral", "风险提示：": "Risk note:", "风险等级": "Risk level", "风险观察、处置与转介备注": "Risk observations, actions, and referral notes", "首次使用：创建管理员账户": "First use: create an administrator account", "首次咨询": "First session", "首次咨询 / 初始评估": "First session / initial assessment", "首次咨询日期": "First session date", "首次咨询须知": "First-session information", "首次咨询：": "First session:", "首页显示模块": "Home page modules", "香港时间（UTC+8）": "Hong Kong time (UTC+8)", "高": "High", "高风险": "High risk", "默认取该来访者的默认收费，可改": "Defaults to this client's standard fee; editable", "默认收费标准（¥）": "Standard fee (¥)", "鼠尾草绿": "Sage green", "（咨询师：（姓名），以下简称\"处理者\"）在为你提供心理咨询服务的过程中，将处理你的以下个人信息：姓名 / 称呼、出生年月日、联系方式、咨询诉求与背景信息、每次咨询的记录、收费记录，以及紧急联系人信息。其中，心理健康相关信息属于": "(Counselor: (name), hereafter \"the processor\"), in providing counseling services to you, will process the following personal information: name / how to address you, date of birth, contact details, presenting concerns and background information, notes from each session, fee records, and emergency contact information. Among these, mental-health-related information is", "（建档清单已内置该确认项）；处理不满 14 周岁未成年人的个人信息，还应取得其监护人同意。": "(the intake checklist includes this confirmation item); when processing the personal information of a minor under 14, the guardian's consent must also be obtained.", "（急救）；全国统一心理援助热线": "(emergency); National Psychological Assistance Hotline", "（报警）或": "(police) or", "（机构 / 工作室名称）": "(Practice / studio name)", "，以免造成个人信息失控扩散或出境风险。": ", to avoid uncontrolled spread or cross-border transfer of personal information.", "＋ 写咨询记录": "＋ Write session note", "＋ 写随手记": "＋ Write quick note", "＋ 安排日程": "＋ Schedule event", "＋ 新建来访者": "＋ New client", "＋ 记录收费": "＋ Record fee", "上次主题：": "Last topic:", "上次安排：": "Last plan:", "登记于": "Registered on", "Mind X社区 ↗": "Mind X Associates ↗", "已归档任务": "Archived tasks", "一": "Mon", "二": "Tue", "三": "Wed", "四": "Thu", "五": "Fri", "六": "Sat", "日": "Sun", "周": "Week", "成员：": "Members:", "回访, 行政, 文档": "Follow-ups, Admin, Documents", "表单中心": "Forms", "受督记录": "Supervision log", "登记表、知情同意与自定义问卷：建立表单模板，分发给来访者并跟踪填写与签署状态；可打印空白表单或已填写的表单。": "Intake forms, consents and custom questionnaires: build templates, assign them to clients, track completion and signing, and print blank or completed forms.", "记录接受督导的会谈：督导师、主题、讨论个案与主要收获，回看自己的专业成长轨迹。": "Log your supervision sessions — supervisor, topics, cases discussed and key takeaways — and look back on your professional growth.", "表单模板": "Form templates", "分发记录": "Assignments", "分发表单": "Assign form", "+ 新建表单": "+ New form", "+ 新建受督记录": "+ New supervision record", "暂无分发记录": "No assignments yet", "待处理队列": "Pending queue", "未写记录": "Note not written", "未签名记录": "Unsigned note", "逾期未收": "Overdue payment", "未发提醒": "Reminder not sent", "写记录": "Write note", "打开签名": "Open to sign", "去填写": "Complete it", "备份健康": "Backup health", "立即备份": "Back up now", "回收站": "Trash", "恢复": "Restore", "彻底删除": "Delete permanently", "清空回收站": "Empty trash", "回收站为空": "Trash is empty", "已移到回收站": "Moved to trash", "撤销": "Undo", "已恢复": "Restored", "已彻底删除": "Permanently deleted", "回收站已清空": "Trash emptied", "复制明日全部提醒": "Copy all of tomorrow's reminders", "打印该来访者表单包": "Print form packet for the selected client", "下次咨询": "Next session", "未结费用": "Outstanding", "最近量表": "Latest scale", "操作": "Action", "记一笔收费": "Record a payment", "还没有来访者档案": "No client files yet", "暂无收费记录": "No fee records yet", "暂无分发记录2": "x",  "还没有表单模板": "No form templates yet", "还没有受督记录": "No supervision records yet", "（模板已删除）": "(template deleted)", "填写 / 查看": "Fill / view", "打印空白": "Print blank", "分发日期": "Assigned date", "表单": "Form", "字段": "Fields", "分发": "Assign", "咨询提醒": "Session reminders", "今天与明天的已确认日程。复制提醒话术发给来访者后，可勾选「已提醒」。": "Confirmed appointments for today and tomorrow. After sending the reminder, tick \"Reminded\".", "复制微信提醒": "Copy WeChat reminder", "已提醒": "Reminded", "服务项目与收费标准": "Services & rates", "维护机构的服务项目、默认时长与标准收费；在收费记录与日程中可一键套用。": "Maintain your services, default durations and standard fees; apply them in fee records and events with one pick.", "+ 新增服务项目": "+ Add service", "服务项目": "Service", "默认时长": "Default duration", "标准收费": "Standard fee", "还没有服务项目": "No services yet", "请填写服务项目名称。": "Please enter a service name.", "服务项目已保存": "Service saved", "不套用服务项目": "No service", "服务项目（可选）": "Service (optional)", "服务项目（可选，套用标准收费）": "Service (optional, applies standard fee)", "标准收费（元，可空）": "Standard fee (¥, optional)", "默认时长（分钟）": "Default duration (minutes)", "名称": "Name", "签名": "Signature", "已签名": "Signed", "未签名": "Unsigned", "已签名锁定": "Signed & locked", "追加附注": "Add addendum", "添加附注": "Add addendum", "更正或补充说明…": "Correction or supplement…", "签名锁定": "Sign & lock", "该记录已签名锁定，不可修改；如需更正，请使用附注。": "This note is signed and locked and cannot be edited; use an addendum for corrections.", "签名锁定后，记录内容将不可修改，只能通过附注更正。确定要签名锁定这条记录吗？": "After signing, this note cannot be edited; corrections can only be made via addendums. Sign and lock this note?", "记录已签名锁定": "Note signed & locked", "附注已添加": "Addendum added", "请先填写附注内容。": "Please write the addendum first.", "已签名锁定的记录不能删除。": "A signed & locked note cannot be deleted.", "表单名称": "Form name", "例如：来访者登记表": "e.g. Client intake form", "字段名称": "Field label", "选项（单选/多选，逗号分隔）": "Options (single/multi choice, comma-separated)", "选项1，选项2": "Option 1, Option 2", "例如：联系电话": "e.g. Phone", "单行文本": "Short text", "多行文本": "Long text", "单选": "Single choice", "多选": "Multiple choice", "必填": "Required", "+ 添加字段": "+ Add field", "请填写表单名称。": "Please enter a form name.", "请至少添加一个字段。": "Please add at least one field.", "表单已保存": "Form saved", "请先新建表单模板。": "Please create a form template first.", "表单已分发，可在分发记录中填写": "Form assigned — fill it in from the assignments", "填写表单": "Fill in form", "待填写": "To complete", "已填写": "Completed", "表单模板已被删除，无法填写。": "The form template was deleted and can no longer be filled in.", "表单模板已被删除。": "The form template was deleted.", "请来访者签名（填写姓名）": "Client signature (print name)", "来访者登记表": "Client intake form", "心理咨询知情同意确认": "Informed consent confirmation", "咨询设置确认": "Session setup confirmation", "登记表": "Intake form", "知情同意": "Informed consent", "问卷": "Questionnaire", "确认书": "Confirmation", "出生日期": "Date of birth", "电子邮箱": "Email", "紧急联系人": "Emergency contact", "紧急联系人电话": "Emergency contact phone", "目前主要困扰": "Current main concerns", "既往咨询 / 治疗经历": "Previous counseling / treatment", "希望通过咨询达成的目标": "Goals for counseling", "我已阅读并理解《心理咨询知情同意书》的内容，包括咨询设置、保密与保密例外、收费与取消政策": "I have read and understood the Informed Consent, including session setup, confidentiality and its limits, fees and the cancellation policy", "已阅读并理解": "Read & understood", "来访者签名": "Client signature", "咨询形式": "Session format", "期望频率": "Preferred frequency", "每周一次": "Once a week", "每两周一次": "Every two weeks", "灵活安排": "Flexible", "已知晓：取消或改期需提前 24 小时通知": "Understood: cancellations or rescheduling require 24 hours' notice", "个体咨询": "Individual counseling", "心理评估": "Psychological assessment", "临床督导": "Clinical supervision", "督导师": "Supervisor", "下次督导": "Next supervision", "督导主题": "Supervision topics", "讨论个案（请勿填写可识别来访者身份的信息）": "Cases discussed (do not enter information that identifies a client)", "主要收获": "Key takeaways", "行动项 / 后续计划": "Action items / follow-ups", "下次督导日期（可选）": "Next supervision date (optional)", "督导师姓名": "Supervisor's name", "个体督导": "Individual supervision", "团体督导": "Group supervision", "同辈督导": "Peer supervision", "请填写督导师姓名。": "Please enter the supervisor's name.", "受督记录已保存": "Supervision record saved", "批量导入": "Import", "批量导入来访者": "Import clients", "选择一个 CSV 文件（例如从其他系统或 Excel 导出的表格，另存为 CSV）。第一行需为表头，包含「姓名」列；可识别：联系方式、性别、出生日期、状态、默认收费、标签、备注。": "Choose a CSV file (for example, a spreadsheet exported from another system or Excel and saved as CSV). The first row must be a header containing a Name column. Recognized columns: contact, gender, date of birth, status, default fee, tags, notes.", "选择 CSV 文件后，这里会预览将要导入的来访者。表头需包含「姓名」，可识别的列：姓名、联系方式（电话/微信）、性别、出生日期、状态、默认收费、标签、备注。": "After you choose a CSV file, the clients to be imported are previewed here. The header must include a Name column; recognized columns: name, contact (phone/WeChat), gender, date of birth, status, default fee, tags, notes.", "文件为空或无法解析。": "The file is empty or could not be parsed.", "没有在表头中找到「姓名」列，无法导入。": "No Name column found in the header; cannot import.", "与现有来访者「姓名 + 联系方式」相同的行、以及文件内重复的行会被跳过。": "Rows matching an existing client (same name + contact), and duplicates within the file, are skipped.", "请先选择有效的 CSV 文件。": "Please choose a valid CSV file first.", "CSV 解析失败，请检查文件格式。": "CSV parsing failed; please check the file format.", "导出日历": "Export calendar", "导入日历": "Import calendar", "日历文件已导出": "Calendar file exported", "没有在文件中找到可导入的日程。": "No importable events found in the file.", "提醒话术已复制，可粘贴到微信发送": "Reminder copied — paste it into WeChat to send", "复制失败，请手动复制。": "Copy failed; please copy it manually.", "默认收费": "Default fee"};</script>
 <script>
 
@@ -1191,7 +1191,7 @@ function renderSessions(){const isMissing=sessionTab==='missing';if(typeof sessi
 function syncEventDefaults(){if(eClient.value&&eType.value==='心理咨询'&&!eTitle.value.trim())eTitle.value='心理咨询';if(eType.value!=='心理咨询'&&eTitle.value==='心理咨询')eTitle.value=''}
 function openEvent(eid='',cid='',date=''){options();fillServiceSelects();const e=db.events.find(x=>x.id===eid)||{id:'',date:date||todayLocal(),time:'',type:'心理咨询',clientId:cid,title:cid?'心理咨询':'',notes:'',mode:'',timezone:'Asia/Shanghai',status:'已确认',videoLink:''};eId.value=e.id;eDate.value=e.date;eTime.value=e.time;eType.value=e.type;eClient.value=e.clientId;eMode.value=e.mode||'';eTimezone.value=e.timezone||'Asia/Shanghai';eTitle.value=e.title||(e.clientId&&e.type==='心理咨询'?'心理咨询':'');eNotes.value=e.notes;eStatus.value=e.status||'已确认';eVideo.value=e.videoLink||'';eEndTime.value=e.endTime||'';eKind.value=e.kind||(e.type==='心理咨询'?'咨询会谈':'其他事项');eColor.value=e.color||'';const rec=e.id?sessionForEvent(e):null;eRecordBtn.style.display=(e.id&&e.type==='心理咨询'&&e.clientId)?'inline-block':'none';eRecordBtn.textContent=rec?'查看咨询记录':'填写咨询记录';eRescheduleBtn.style.display=e.id?'inline-block':'none';eRepeatRow.style.display=e.id?'none':'grid';eRepeat.value='';eventDialog.showModal()}
 function openRecordFromEvent(){const e=db.events.find(x=>x.id===eId.value);if(!e||!e.clientId)return;const rec=sessionForEvent(e);eventDialog.close();rec?openSession(rec.id):openSession('',e.clientId,e.date,e.id)}
-function saveEvent(){eDate.value=normalizeDateValue(eDate.value);if(!requireDate(eDate.value,'日程日期'))return;if(eClient.value&&eType.value==='心理咨询'&&!eTitle.value.trim())eTitle.value='心理咨询';if(!eTitle.value.trim())return alert('请填写标题。');const prevEv=db.events.find(e=>e.id===eId.value);const x={id:eId.value||uid(),date:eDate.value,time:eTime.value,type:eType.value,clientId:eClient.value,title:eTitle.value.trim(),notes:eNotes.value,mode:eMode.value,timezone:eTimezone.value||'Asia/Shanghai',status:eStatus.value,videoLink:eVideo.value.trim(),endTime:eEndTime.value,kind:eKind.value,color:eColor.value,updatedAt:new Date().toISOString()};const i=db.events.findIndex(e=>e.id===x.id);i>=0?db.events[i]={...db.events[i],...x}:db.events.push({...x,createdAt:new Date().toISOString()});eventDialog.close();save();renderCalendar();renderTodayWorkspace();const _repN=(!prevEv&&document.getElementById('eRepeat').value==='weekly')?spawnWeeklyRepeats(x):0;const _cf=eventConflict(x,x.id);toast((_repN?'日程已保存，并生成了 '+_repN+' 个每周重复日程':'日程已保存')+(_cf?'；注意：与 '+(_cf.time||'')+' 的「'+(_cf.title||_cf.type||'日程')+'」时间可能重叠':''));if(prevEv&&prevEv.status!==x.status&&['爽约','迟到取消','已取消'].includes(x.status)&&x.clientId)openFollowup(x)}
+function saveEvent(){eDate.value=normalizeDateValue(eDate.value);if(!requireDate(eDate.value,'日程日期'))return;if(eClient.value&&eType.value==='心理咨询'&&!eTitle.value.trim())eTitle.value='心理咨询';if(!eTitle.value.trim())return alert('请填写标题。');const prevEv=db.events.find(e=>e.id===eId.value);const x={id:eId.value||uid(),date:eDate.value,time:eTime.value,type:eType.value,clientId:eClient.value,title:eTitle.value.trim(),notes:eNotes.value,mode:eMode.value,timezone:eTimezone.value||'Asia/Shanghai',status:eStatus.value,videoLink:eVideo.value.trim(),endTime:eEndTime.value,kind:eKind.value,color:eColor.value,updatedAt:new Date().toISOString()};const i=db.events.findIndex(e=>e.id===x.id);i>=0?db.events[i]={...db.events[i],...x}:db.events.push({...x,createdAt:new Date().toISOString()});eventDialog.close();save();renderCalendar();renderTodayWorkspace();const _repN=(!prevEv&&document.getElementById('eRepeat').value==='weekly')?spawnWeeklyRepeats(x):0;const _cf=window.__cfHandled460?null:eventConflict(x,x.id);window.__cfHandled460=false;toast((_repN?'日程已保存，并生成了 '+_repN+' 个每周重复日程':'日程已保存')+(_cf?'；注意：与 '+(_cf.time||'')+' 的「'+(_cf.title||_cf.type||'日程')+'」时间可能重叠':''));if(prevEv&&prevEv.status!==x.status&&['爽约','迟到取消','已取消'].includes(x.status)&&x.clientId)openFollowup(x)}
 function sessionForEvent(e){return db.sessions.find(s=>s.eventId===e.id)||db.sessions.find(s=>s.clientId===e.clientId&&s.date===e.date)}
 function eventRecordAction(e){if(!(e.type==='心理咨询'&&e.clientId))return '';const existing=sessionForEvent(e);return existing?`<a class="action" onclick="event.stopPropagation();openSession('${existing.id}')">${L3341('查看咨询记录','View session note')}</a>`:`<a class="action" onclick="event.stopPropagation();openSession('','${e.clientId}','${e.date}','${e.id}')">${L3341('填写咨询记录','Write session note')}</a>`}
 let calendarView=(window.desktopDB&&window.desktopDB.getPref('calendarView'))||'month';
@@ -1213,7 +1213,7 @@ function setupSessionExtras(isNew,draftApplied){const cid=sClient.value;if(isNew
 function maybeGenFeeForSession(x){const chk=document.getElementById('sGenFee');if(!chk||!chk.checked)return;const amt=Number(document.getElementById('sFeeAmount').value);if(!(amt>0))return;const dup=db.finance.some(f=>f.clientId===x.clientId&&f.date===x.date&&Number(f.amount)===amt&&f.type==='心理咨询');if(dup)return;db.finance.push({id:uid(),date:x.date,type:'心理咨询',clientId:x.clientId,title:'心理咨询',amount:amt,received:0,status:'待收款',paymentMethod:'',invoiceStatus:'未开票',invoiceNo:'',dueDate:'',notes:'',createdAt:new Date().toISOString()})}
 // ===== V3.5.0: 重复日程 / 改期 / 爽约后续 / 拖拽 =====
 function addDaysStr(ds,n){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return dateStr(d)}
-function spawnWeeklyRepeats(x){const n=Math.min(52,Math.max(1,Number(document.getElementById('eRepeatCount').value)||1));let made=0;for(let k=1;k<n;k++){const ds=addDaysStr(x.date,7*k);if(db.events.some(e=>e.clientId===x.clientId&&e.date===ds&&e.time===x.time))continue;db.events.push({...x,id:uid(),date:ds,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});made++}if(made){save();renderCalendar();renderTodayWorkspace()}return made}
+function spawnWeeklyRepeats(x){const n=Math.min(52,Math.max(1,Number(document.getElementById('eRepeatCount').value)||1));let made=0;for(let k=1;k<n;k++){const ds=addDaysStr(x.date,7*k);if(db.events.some(e=>e.clientId===x.clientId&&e.date===ds&&e.time===x.time))continue;const _occ460={...x,date:ds};if(window.__skipConf460&&eventConflict(_occ460,x.id)){window.__skipN460=(window.__skipN460||0)+1;continue}db.events.push({..._occ460,id:uid(),seriesId:(x.seriesId||window.__series460||undefined),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});made++}if(made){save();renderCalendar();renderTodayWorkspace()}return made}
 let followEv=null;
 function openFollowup(ev){followEv=ev;document.getElementById('fuInfo').textContent=cn(ev.clientId)+' 原定 '+ev.date+' '+(ev.time||'')+' 的咨询已标记为「'+ev.status+'」。可以顺手生成一条跟进任务，或打开微信脚本联系来访者重新安排。';followupDialog.showModal()}
 function makeFollowTask(){if(!followEv)return;db.tasks.unshift({id:uid(),title:'跟进：'+cn(followEv.clientId)+'（'+followEv.date+' '+followEv.status+'）',status:'待处理',clientId:followEv.clientId,priority:'中',due:todayLocal(),tags:['跟进'],details:'原定 '+followEv.date+' '+(followEv.time||'')+' 的咨询已'+followEv.status+'，请联系来访者重新安排时间。',category:'',repeat:'',subtasks:[],archived:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});followupDialog.close();save();renderTasks();toast('跟进任务已生成（在任务看板）')}
@@ -2303,7 +2303,7 @@ function backupNowV39(){if(window.desktopDB&&typeof desktopDB.backup==='function
 function reminderTextFor(e){const name=cn(e.clientId);const t=todayLocal();const when=(e.date===t?'今天':'明天')+' '+e.date.slice(5);const sc=(loadScripts()||[]).find(x=>(x.title||'').includes('提醒'));if(sc&&sc.body)return sc.body.replaceAll('{name}',name).replaceAll('{date}',when).replaceAll('{time}',e.time||'');return name+'您好，提醒您：我们约了'+when+(e.time?' '+e.time:'')+' 的'+(e.title||'心理咨询')+'，请提前几分钟做好准备。如需调整时间，请随时与我联系。'}
 function copyAllTomorrowReminders(){const tm=addDaysStr(todayLocal(),1);const list=reminderEvents().filter(e=>e.date===tm);if(!list.length)return toast('明天暂无需要提醒的咨询');copyTextV38(list.map(e=>reminderTextFor(e)).join('\n\n'))}
 function printFormPacket(){const fc=document.getElementById('formRecClientFilter');const cid=fc?fc.value:'';if(!cid)return alert('请先在上方选择一位来访者，再打印其表单包。');const recs=(db.formRecords||[]).filter(r=>r.clientId===cid);if(!recs.length)return alert('这位来访者还没有分发的表单。');const parts=recs.map(r=>{const f=(db.forms||[]).find(x=>x.id===r.formId);return f?formDocHtml(f,r):''}).filter(Boolean);if(!parts.length)return alert('表单模板缺失，无法生成表单包。');exportBody.innerHTML=parts.join('<div style="page-break-before:always"></div>');showView('exportView')}
-function eventConflict(x,excludeId){if(!x||!x.time)return null;const m0=Number(x.time.slice(0,2))*60+Number(x.time.slice(3,5));if(isNaN(m0))return null;return db.events.find(e=>e.id!==excludeId&&e.date===x.date&&e.time&&e.status!=='已取消'&&Math.abs((Number(e.time.slice(0,2))*60+Number(e.time.slice(3,5)))-m0)<60)||null}
+function eventConflict(x,excludeId){if(!x||!x.time)return null;const _m460v=v=>{const m=String(v||'').match(/^(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null};const s0=_m460v(x.time);if(s0===null)return null;const e0=_m460v(x.endTime)!==null?_m460v(x.endTime):s0+50;return db.events.find(e=>{if(e.id===excludeId||e.date!==x.date||!e.time||e.status==='已取消')return false;const s1=_m460v(e.time);if(s1===null)return false;const e1=_m460v(e.endTime)!==null?_m460v(e.endTime):s1+50;return s0<e1&&s1<e0})||null}
 function addSampleClient(){const c={id:uid(),name:'示例来访者（虚构）',dob:'1990-01-01',gender:'女',status:'进行中',caseType:'个人咨询',fee:'',phone:'',tags:['示例'],notes:'这是系统生成的虚构示例档案，可随时删除。',checklist:{},plan:{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};db.clients.push(c);save();viewClient(c.id);toast('已添加虚构示例来访者')}
 const _svV39=showView;showView=function(v){_svV39(v);renderAll()};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b||b.disabled)return;b.classList.add('v39press');setTimeout(()=>b.classList.remove('v39press'),200)},{passive:true});
@@ -3366,7 +3366,7 @@ saveEvent = function () {
   try {
     const cand = { id: eId.value || '', date: normalizeDateValue(eDate.value), time: eTime.value, title: eTitle.value, type: eType.value };
     const cf = eventConflict(cand, cand.id || '');
-    if (cf) { if (!confirm('时间重叠提醒：这一天 ' + (cf.time || '') + ' 已有「' + (cf.title || cf.type || '日程') + '」，与新日程的时间可能重叠。仍要保存吗？')) return }
+    if (cf && !window.__gate460ok) { if (!confirm('时间重叠提醒：这一天 ' + (cf.time || '') + ' 已有「' + (cf.title || cf.type || '日程') + '」，与新日程的时间可能重叠。仍要保存吗？')) return }
   } catch (e) { }
   _saveEventOrig321();
 };
@@ -5058,7 +5058,7 @@ function closeMenu332(){var m=el332('menu332');if(m)m.remove()}
 function syncFormRecMirror332(){var mir=el332('formRecClientFilter');if(!mir)return;var cur=mir.value;mir.innerHTML='<option value="">'+L332('全部来访者','All clients')+'</option>'+(db.clients||[]).map(function(c){return '<option value="'+c.id+'">'+esc332(c.name)+'</option>'}).join('');if(cur)mir.value=cur}
 function mountForms332(){var sec=el332('forms');if(!sec||el332('formsHome332'))return;
  sec.innerHTML='<div class="between row"><div><h2>'+L332('表单与文档','Forms & Documents')+'</h2><div class="muted">'+L332('登记表、知情同意与自定义问卷：建立表单模板，分发给来访者并跟踪填写与签署状态。','Intake forms, consents and custom questionnaires: build form templates, assign them to clients and track completion and signing.')+'</div></div></div>'
- +'<div class="f332-tabs"><button type="button" data-ftab="forms" class="active" onclick="setFormsTab332(\'forms\')">'+L332('表单','Forms')+'</button><button type="button" data-ftab="docs" onclick="setFormsTab332(\'docs\')">'+L332('分发记录','Documents')+'</button><button type="button" data-ftab="files" onclick="setFormsTab332(\'files\')">'+L332('内部文件','Internal Files')+'</button></div>'
+ +'<div class="f332-tabs"><button type="button" data-ftab="forms" class="active" onclick="setFormsTab332(\'forms\')">'+L332('表单','Forms')+'</button><button type="button" data-ftab="docs" onclick="setFormsTab332(\'docs\')">'+L332('分发记录','Documents')+'</button><button type="button" data-ftab="files" onclick="setFormsTab332(\'files\')">'+L332('已归档模板','Archived Templates')+'</button></div>'
  +'<div id="formsHome332"></div><div id="formsDocs332" style="display:none"></div><div id="formsFiles332" style="display:none"></div><select id="formRecClientFilter" style="display:none"></select>';
  syncFormRecMirror332();
  renderForms332()}
@@ -9883,7 +9883,7 @@ if(typeof setUiLang==='function'){var _sul456=setUiLang;setUiLang=function(l,ski
 settingsHead456();renderSettingsHead456();
 </script>
 <script>
-// ===== V3.45.9 startup module visibility: boot-time apply can run before the
+// ===== V3.46.0 startup module visibility: boot-time apply can run before the
 // device prefs are readable (defaults get used); re-apply the REAL prefs once
 // the workspace has loaded, so hidden modules stay hidden without a re-toggle.
 (function(){try{var _al458=afterLogin;afterLogin=async function(){await _al458();try{if(typeof applyFavNavVis453==='function')applyFavNavVis453();else if(typeof applyModuleVisibilityV314==='function')applyModuleVisibilityV314()}catch(e){}window.__alWrapped458=true}}catch(e){}})();
@@ -9897,7 +9897,7 @@ settingsHead456();renderSettingsHead456();
 .wx-row458{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
 </style>
 <script>
-/* ===== V3.45.9 items 1/2/6: rich-text popup editor, customizable WeChat
+/* ===== V3.46.0 items 1/2/6: rich-text popup editor, customizable WeChat
  * scripts, org config packs for shortcuts. ===== */
 
 /* ---------- item 2: rich-text body popup editor ---------- */
@@ -10077,10 +10077,866 @@ function packDownload458(){ var blob=new Blob([JSON.stringify(packBuild458(),nul
 
 
 <script>
-/* ===== V3.45.9: a custom tool name reaches the sidebar brand + lock screen
+/* ===== V3.46.0: a custom tool name reaches the sidebar brand + lock screen
  * at once, without waiting for the next full render. ===== */
 (function(){try{var _as459=autoSaveSettingsV3152;if(typeof _as459==='function'){autoSaveSettingsV3152=function(){var r=_as459.apply(null,arguments);setTimeout(function(){try{fixBrand3261()}catch(e){}},80);return r}}}catch(e){}
 try{var _ss459=saveSettings;if(typeof _ss459==='function'){saveSettings=function(){var r=_ss459.apply(null,arguments);try{fixBrand3261()}catch(e){}return r}}}catch(e){}})();
+</script>
+<script>
+
+/* ===== V3.46.0: generic form scoring + calendar conflict/series gates ===== */
+(function(){
+'use strict';
+var L=function(zh,en){return L3341(zh,en)};
+function el(id){return document.getElementById(id)}
+/* ---------- 1) Generic scored screeners in the form builder ---------- */
+function parseBands460(txt){
+  var out=[];
+  String(txt||'').split(/\n/).forEach(function(line){
+    line=line.trim(); if(!line) return;
+    var m=line.match(/^(-?\d+)\s*[-~至]\s*(-?\d+)\s+(.+)$/);
+    if(m){out.push({min:Number(m[1]),max:Number(m[2]),label:m[3].trim()});return}
+    m=line.match(/^(-?\d+)\s+(.+)$/);
+    if(m)out.push({min:Number(m[1]),max:Number(m[1]),label:m[2].trim()});
+  });
+  return out;
+}
+function bandsText460(bands){return (bands||[]).map(function(b){return b.min+'-'+b.max+' '+b.label}).join('\n')}
+function formScore460(f,ans){
+  if(!f||!f.scoring||!f.scoring.enabled||!ans)return null;
+  var total=0,any=false;
+  (f.fields||[]).forEach(function(fd){
+    var sc=fd.scores||[],opts=fd.options||[];
+    if(fd.type==='radio'){
+      var i=opts.indexOf(ans[fd.id]);
+      if(i>=0&&sc[i]!=null&&sc[i]!==''){total+=Number(sc[i]);any=true}
+    }else if(fd.type==='checkbox'){
+      (Array.isArray(ans[fd.id])?ans[fd.id]:[]).forEach(function(v){
+        var i=opts.indexOf(v);
+        if(i>=0&&sc[i]!=null&&sc[i]!==''){total+=Number(sc[i]);any=true}
+      });
+    }
+  });
+  if(!any)return null;
+  var band=(f.scoring.bands||[]).filter(function(b){return total>=b.min&&total<=b.max})[0];
+  return {total:total,label:band?band.label:''};
+}
+function answersFromDom460(f){
+  var ans={};
+  (f.fields||[]).forEach(function(fd){
+    if(fd.type==='radio'){var e=document.querySelector('input[name="ff_'+fd.id+'"]:checked');ans[fd.id]=e?e.value:''}
+    else if(fd.type==='checkbox'){ans[fd.id]=[...document.querySelectorAll('input[type="checkbox"][data-fid="'+fd.id+'"]:checked')].map(function(x){return x.value})}
+    else{var elx=document.querySelector('.ff-in[data-fid="'+fd.id+'"]');ans[fd.id]=elx?elx.value.trim():''}
+  });
+  return ans;
+}
+/* field rows gain a per-option scores input */
+var _ffr460=formFieldRow;
+formFieldRow=function(f){
+  var html=_ffr460(f);
+  var sc=f&&f.scores?f.scores.join('，'):'';
+  var ins='<input class="ft-f-scores" value="'+esc(sc)+'" placeholder="'+L('分值','Points')+'" title="'+L('与选项一一对应的分值，用逗号隔开，如 0，1，2；留空的选项不计分','Points aligned with the options, comma separated, e.g. 0,1,2; blank = not scored')+'" style="width:104px">';
+  var btn='<button class="secondary" type="button" onclick="this.closest(\'.ft-field-row\').remove()">';
+  return html.indexOf(btn)>=0?html.replace(btn,ins+btn):html;
+};
+collectFormFields=function(){
+  return [...document.querySelectorAll('.ft-field-row')].map(function(r){
+    var scEl=r.querySelector('.ft-f-scores');
+    return {
+      id:r.dataset.fid||uid(),
+      label:r.querySelector('.ft-f-label').value.trim(),
+      type:r.querySelector('.ft-f-type').value,
+      options:r.querySelector('.ft-f-options').value.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean),
+      scores:scEl?scEl.value.split(/[,，]/).map(function(x){var t=x.trim();if(t==='')return null;var n=Number(t);return isNaN(n)?null:n}):[],
+      required:r.querySelector('.ft-f-required').checked
+    };
+  }).filter(function(f){return f.label});
+};
+/* scoring section inside the template dialog */
+function injectTplScoring460(){
+  var dlg=el('formTplDialog'); if(!dlg||el('ftScoreSec460'))return;
+  var inner=dlg.querySelector('.inner')||dlg;
+  var sec=document.createElement('div');
+  sec.id='ftScoreSec460';
+  sec.style.cssText='margin-top:12px;border-top:1px solid var(--line);padding-top:10px';
+  sec.innerHTML='<label class="checkitem" style="margin:0 0 8px"><input type="checkbox" id="ftScoreOn460" style="width:auto"> '+L('启用计分（量表式）','Enable scoring (screener)')+'</label>'
+    +'<div class="muted" style="margin-bottom:6px">'+L('给单选/多选字段的选项填分值（字段行里的「分值」框，与选项一一对应），再在下面按总分分段：每行一段，格式「最低分-最高分 标签」。','Give the options of single/multi-choice fields points (the Points box on each field row, aligned with its options), then map total-score bands below: one per line, "min-max label".')+'</div>'
+    +'<textarea id="ftScoreBands460" rows="3" placeholder="0-4 '+L('几乎没有','Minimal')+'\n5-9 '+L('轻度','Mild')+'\n10-14 '+L('中度','Moderate')+'\n15-27 '+L('重度','Severe')+'"></textarea>';
+  var btns=[...inner.querySelectorAll('button')].filter(function(b){return /saveFormTpl/.test(b.getAttribute('onclick')||'')})[0];
+  var row=btns?(btns.closest('.row')||btns.parentElement):null;
+  if(row&&row.parentNode)row.parentNode.insertBefore(sec,row);else inner.appendChild(sec);
+}
+var _oft460=openFormTpl;
+openFormTpl=function(id){
+  _oft460(id);
+  injectTplScoring460();
+  var f=(db.forms||[]).filter(function(x){return x.id===id})[0];
+  var on=el('ftScoreOn460'),bd=el('ftScoreBands460');
+  if(on)on.checked=!!(f&&f.scoring&&f.scoring.enabled);
+  if(bd)bd.value=f&&f.scoring?bandsText460(f.scoring.bands):'';
+};
+var _sft460=saveFormTpl;
+saveFormTpl=function(){
+  var on=el('ftScoreOn460'),bd=el('ftScoreBands460');
+  var pending=(on||bd)?{enabled:!!(on&&on.checked),bands:parseBands460(bd?bd.value:'')}:null;
+  var nameVal=el('ftName')?el('ftName').value.trim():'';
+  _sft460();
+  if(!pending)return;
+  var idVal=el('ftId')?el('ftId').value:'';
+  var f=(db.forms||[]).filter(function(x){return x.id===idVal})[0]
+      ||(db.forms||[]).filter(function(x){return x.name===nameVal}).sort(function(a,b){return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))})[0];
+  if(f){f.scoring=pending;persistWorkspace('表单模板');renderForms()}
+};
+/* fill dialog: live score line + stored score + label shown to the filler */
+function injectFillScore460(){
+  var dlg=el('formFillDialog'); if(!dlg||el('ffScore460'))return;
+  var inner=dlg.querySelector('.inner')||dlg;
+  var div=document.createElement('div');
+  div.id='ffScore460'; div.style.cssText='margin-top:10px;font-weight:600;display:none';
+  var btns=[...inner.querySelectorAll('button')].filter(function(b){return /saveFormFill/.test(b.getAttribute('onclick')||'')})[0];
+  var row=btns?(btns.closest('.row')||btns.parentElement):null;
+  if(row&&row.parentNode)row.parentNode.insertBefore(div,row);else inner.appendChild(div);
+  dlg.addEventListener('change',function(){refreshFillScore460()});
+}
+function currentFillForm460(){
+  var r=(db.formRecords||[]).filter(function(x){return el('ffRecId')&&x.id===el('ffRecId').value})[0];
+  if(!r)return null;
+  return (db.forms||[]).filter(function(x){return x.id===r.formId})[0]||null;
+}
+function refreshFillScore460(){
+  var line=el('ffScore460'); if(!line)return;
+  var f=currentFillForm460(); if(!f){line.style.display='none';return}
+  var sc=formScore460(f,answersFromDom460(f));
+  if(!sc){line.style.display='none';return}
+  line.style.display='';
+  line.textContent=L('总分：','Total score: ')+sc.total+(sc.label?(' · '+sc.label):'');
+}
+var _off460=openFormFill;
+openFormFill=function(rid){
+  _off460(rid);
+  injectFillScore460();
+  refreshFillScore460();
+};
+var _sff460=saveFormFill;
+saveFormFill=function(){
+  _sff460();
+  var rid=el('ffRecId')?el('ffRecId').value:'';
+  var r=(db.formRecords||[]).filter(function(x){return x.id===rid})[0]; if(!r)return;
+  var f=(db.forms||[]).filter(function(x){return x.id===r.formId})[0]; if(!f)return;
+  var sc=formScore460(f,r.answers||{});
+  if(sc){r.score=sc.total;r.scoreLabel=sc.label}
+  else{delete r.score;delete r.scoreLabel}
+  persistWorkspace('表单填写'); renderForms();
+  if(sc&&sc.label){
+    el('scoreDlgTitle460').textContent=f.name;
+    el('scoreDlgBody460').textContent=L('总分：','Total score: ')+sc.total+' · '+sc.label;
+    el('scoreDlg460').showModal();
+  }
+};
+/* provider-side score badge on the submissions list */
+var _rf460=renderForms;
+renderForms=function(){
+  _rf460();
+  var host=el('formRecList'); if(!host)return;
+  var fc=el('formRecClientFilter'); var cur=fc?fc.value:'';
+  var recs=[...(db.formRecords||[])].sort(function(a,b){return String(b.assignedDate||'').localeCompare(String(a.assignedDate||''))});
+  if(cur)recs=recs.filter(function(r){return r.clientId===cur});
+  var rows=host.querySelectorAll('table tr');
+  recs.forEach(function(r,i){
+    if(r.score==null)return;
+    var tr=rows[i+1]; if(!tr||!tr.children[1])return;
+    var sp=document.createElement('span');
+    sp.className='score-badge460';
+    sp.textContent=r.score+(r.scoreLabel?(' · '+r.scoreLabel):'');
+    tr.children[1].appendChild(document.createTextNode(' '));
+    tr.children[1].appendChild(sp);
+  });
+};
+var st460=document.createElement('style');
+st460.textContent='.score-badge460{display:inline-block;background:var(--accent,#4A778B);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}';
+document.head.appendChild(st460);
+var sd460=document.createElement('div');
+sd460.innerHTML='<dialog id="scoreDlg460"><div class="inner"><h3 id="scoreDlgTitle460"></h3><p id="scoreDlgBody460" style="font-size:18px;font-weight:700;margin:10px 0"></p><div class="row" style="margin-top:12px"><button class="primary" onclick="document.getElementById(\'scoreDlg460\').close()">'+L('知道了','OK')+'</button></div></div></dialog>';
+document.body.appendChild(sd460);
+/* ---------- 2) Calendar conflict + series gates ---------- */
+function daysBetween460(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000)}
+function seriesFollowing460(e){
+  var all=db.events.filter(function(x){return x.id!==e.id&&x.date>e.date&&x.status!=='已取消'});
+  var out;
+  if(e.seriesId)out=all.filter(function(x){return x.seriesId===e.seriesId});
+  else out=all.filter(function(x){return x.clientId===e.clientId&&x.time===e.time&&x.title===e.title&&x.type===e.type&&daysBetween460(e.date,x.date)%7===0});
+  return out.sort(function(a,b){return a.date.localeCompare(b.date)});
+}
+function candidateEvent460(){
+  var d=el('eDate').value=normalizeDateValue(el('eDate').value);
+  if(!d)return null;
+  var title=el('eTitle').value.trim();
+  if(el('eClient').value&&el('eType').value==='心理咨询'&&!title)title='心理咨询';
+  if(!title)return null;
+  return {id:el('eId').value||'__new__',date:d,time:el('eTime').value,endTime:el('eEndTime').value,type:el('eType').value,clientId:el('eClient').value,title:title,mode:el('eMode').value,timezone:el('eTimezone').value||'Asia/Shanghai',videoLink:el('eVideo').value.trim(),kind:el('eKind').value,color:el('eColor').value,status:el('eStatus').value};
+}
+var gateCb460=null;
+function gateDialog460(title,bodyHtml,buttons){
+  var dlg=el('evGate460'); if(dlg.open)dlg.close();
+  el('evGateTitle460').textContent=title;
+  el('evGateBody460').innerHTML=bodyHtml;
+  var host=el('evGateBtns460'); host.innerHTML='';
+  buttons.forEach(function(b){
+    var btn=document.createElement('button');
+    btn.type='button'; btn.className=b.primary?'primary':'secondary'; btn.textContent=b.label;
+    btn.onclick=function(){el('evGate460').close();b.fn()};
+    host.appendChild(btn);
+  });
+  el('evGate460').showModal();
+}
+var gd460=document.createElement('div');
+gd460.innerHTML='<dialog id="evGate460"><div class="inner"><h3 id="evGateTitle460"></h3><div id="evGateBody460" style="margin:10px 0"></div><div class="row" id="evGateBtns460" style="margin-top:12px"></div></div></dialog>';
+document.body.appendChild(gd460);
+function conflictName460(e){
+  var who=e.clientId?cn(e.clientId):'';
+  return esc(e.date)+' '+esc(e.time||'')+(e.endTime?('–'+esc(e.endTime)):'')+(who?(' · '+esc(who)):'')+' · '+esc(e.title||e.type||'');
+}
+const _saveEvent460=saveEvent;
+saveEvent=function(){
+  var cand=candidateEvent460();
+  if(!cand){_saveEvent460();return}
+  var prev=db.events.filter(function(e){return e.id===cand.id})[0]||null;
+  var following=prev?seriesFollowing460(prev):[];
+  var changed=!!prev&&['time','endTime','title','type','mode','videoLink','timezone','kind','color','clientId'].some(function(k){return String(cand[k]||'')!==String(prev[k]||'')});
+  var isSeriesNew=!prev&&el('eRepeat')&&el('eRepeat').value==='weekly'&&(Number(el('eRepeatCount')&&el('eRepeatCount').value)||1)>1;
+  var proceed=function(){commitEvent460(cand,prev,following,isSeriesNew)};
+  var timeChanged=!prev||cand.date!==prev.date||cand.time!==prev.time||String(cand.endTime||'')!==String(prev.endTime||'');
+  var afterScope=function(){
+    if(prev&&!timeChanged){proceed();return}
+    /* series occurrence conflicts (new series only) */
+    if(isSeriesNew){
+      var n=Math.min(52,Math.max(1,Number(el('eRepeatCount').value)||1));
+      var confs=[];
+      for(var k=1;k<n;k++){
+        var occ={...cand,date:addDaysStr(cand.date,7*k)};
+        if(db.events.some(function(e){return e.clientId===occ.clientId&&e.date===occ.date&&e.time===occ.time}))continue;
+        var c=eventConflict(occ,'');
+        if(c)confs.push({date:occ.date,cf:c});
+      }
+      if(confs.length){
+        gateDialog460(L('部分场次时间冲突','Some sessions conflict'),
+          '<p>'+L('这个每周系列有 ','This weekly series has ')+confs.length+L(' 场与现有日程时间重叠：',' session(s) overlapping existing appointments:')+'</p><p class="muted">'+confs.slice(0,5).map(function(x){return esc(x.date)+' — '+conflictName460(x.cf)}).join('<br>')+(confs.length>5?'<br>…':'')+'</p>',
+          [{label:L('跳过冲突场次，其余照常创建','Skip conflicts, create the rest'),primary:true,fn:function(){window.__skipConf460=true;proceed()}},
+           {label:L('全部照常创建','Create all anyway'),fn:function(){window.__skipConf460=false;proceed()}},
+           {label:L('取消','Cancel'),fn:function(){}}]);
+        return;
+      }
+    }
+    /* single-event conflict */
+    var cf=eventConflict(cand,prev?cand.id:'');
+    if(cf){
+      gateDialog460(L('时间冲突','Time conflict'),
+        '<p>'+L('这段时间已经有一条日程：','There is already an appointment at this time:')+'</p><p><b>'+conflictName460(cf)+'</b></p>',
+        [{label:L('返回修改','Go back'),fn:function(){}},
+         {label:L('查看冲突日程','View conflicting appointment'),fn:function(){try{openEventDetail(cf.id)}catch(e){}}},
+         {label:L('仍然保存','Save anyway'),primary:true,fn:function(){window.__cfHandled460=true;proceed()}}]);
+      return;
+    }
+    proceed();
+  };
+  if(prev&&following.length&&changed){
+    gateDialog460(L('重复日程：修改范围','Recurring appointment: edit scope'),
+      '<p>'+L('这是重复日程中的一场，之后还有 ','This is one session in a recurring series, with ')+following.length+L(' 场。刚才的修改要应用到哪里？过去的场次不会被改动。',' more session(s) after it. Where should the change apply? Past sessions are never changed.')+'</p>',
+      [{label:L('仅本次','Only this session'),fn:function(){window.__scope460='once';afterScope()}},
+       {label:L('本次及之后 '+following.length+' 场','This and following ('+following.length+')'),primary:true,fn:function(){window.__scope460='following';afterScope()}},
+       {label:L('取消','Cancel'),fn:function(){}}]);
+    return;
+  }
+  afterScope();
+};
+function commitEvent460(cand,prev,following,isSeriesNew){
+  window.__cfHandled460=true;
+  window.__series460=isSeriesNew?uid():undefined;
+  window.__skipN460=0;
+  var beforeIds={}; db.events.forEach(function(e){beforeIds[e.id]=1});
+  window.__gate460ok=true;
+  try{_saveEvent460()}finally{window.__gate460ok=false}
+  var savedId=prev?cand.id:null;
+  if(!savedId){
+    var added=db.events.filter(function(e){return !beforeIds[e.id]&&e.date===cand.date});
+    if(added.length)savedId=added[0].id;
+  }
+  if(isSeriesNew&&window.__series460&&savedId){
+    var origin=db.events.filter(function(e){return e.id===savedId})[0];
+    if(origin&&!origin.seriesId){origin.seriesId=window.__series460;save()}
+    if(window.__skipN460)toast(L('已跳过 ','Skipped ')+window.__skipN460+L(' 场冲突场次',' conflicting session(s)'));
+  }
+  window.__series460=undefined; window.__skipConf460=false;
+  if(window.__scope460==='following'&&prev&&following.length){
+    var saved=db.events.filter(function(e){return e.id===savedId})[0];
+    if(saved){
+      var keys=['time','endTime','title','type','mode','videoLink','timezone','kind','color','clientId'];
+      following.forEach(function(ev){
+        var live=db.events.filter(function(e){return e.id===ev.id})[0]; if(!live)return;
+        keys.forEach(function(k){live[k]=saved[k]});
+        live.updatedAt=new Date().toISOString();
+      });
+      save(); renderCalendar(); renderTodayWorkspace();
+      toast(L('已同步到之后 ','Applied to ')+following.length+L(' 场',' following session(s)'));
+    }
+  }
+  window.__scope460='';
+}
+})();
+
+</script>
+<script>
+
+/* ===== V3.46.0 (b): signing dialog + confetti, psychotherapy note,
+ * relevant-notes card, document-mode editor =====
+ * Doc-mode writeback spec (kept with the build docs): the document is
+ * GENERATED from the structured fields every time it opens and is never
+ * stored separately; on save (or switching back) it is parsed back into
+ * the same fields by its fixed section headings (both languages' heading
+ * sets are accepted). Text before the first heading joins the first
+ * section; a deleted heading merges its text into the previous section.
+ * Structured storage is never replaced by free text. */
+(function(){
+'use strict';
+var L=function(zh,en){return L3341(zh,en)};
+function el(id){return document.getElementById(id)}
+/* ---------- signing dialog + confetti ---------- */
+var sd=document.createElement('div');
+sd.innerHTML='<dialog id="signDlg460"><div class="inner"><h3 id="signDlgTitle460"></h3>'
+ +'<p id="signDlgText460" style="margin:10px 0"></p>'
+ +'<label id="signNameLabel460"></label><input id="signName460">'
+ +'<div class="row" style="margin-top:14px"><button class="primary" id="signOk460" type="button"></button><button class="secondary" type="button" onclick="document.getElementById(\'signDlg460\').close()"></button></div></div></dialog>';
+document.body.appendChild(sd);
+function confetti460(){
+  try{
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var host=document.createElement('div');
+    host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden';
+    var colors=['#4A778B','#7FB3C8','#E8B4B8','#A8D5BA','#F2D492','#1D556E'];
+    for(var i=0;i<44;i++){
+      var p=document.createElement('div'); var sz=6+Math.random()*7;
+      p.style.cssText='position:absolute;top:-20px;left:'+(Math.random()*100)+'%;width:'+sz+'px;height:'+(sz*0.6)+'px;background:'+colors[i%colors.length]+';border-radius:2px';
+      host.appendChild(p);
+      p.animate([{transform:'translateY(0) rotate(0deg)',opacity:1},{transform:'translateY('+(window.innerHeight+60)+'px) rotate('+(360+Math.random()*360)+'deg)',opacity:0.9}],{duration:1600+Math.random()*1400,easing:'cubic-bezier(.2,.7,.3,1)',delay:Math.random()*250});
+    }
+    document.body.appendChild(host); setTimeout(function(){host.remove()},3600);
+  }catch(e){}
+}
+signSession=async function(){
+  var s=db.sessions.find(function(x){return x.id===sId.value}); if(!s||s.signedAt)return;
+  el('signDlgTitle460').textContent=L('签名锁定','Sign and lock');
+  el('signDlgText460').textContent=L('提交即表示你以所填姓名作为签名的电子表示，并确认这条记录的内容准确、完整。签名锁定后，记录内容将不可修改，只能通过附注更正。','By submitting, you adopt the typed name below as your electronic signature and confirm this note is accurate and complete. Once signed and locked, the note cannot be edited; corrections go in an addendum.');
+  el('signNameLabel460').textContent=L('签署人','Signed by');
+  el('signName460').value=currentUserLabel();
+  var ok=el('signOk460'); ok.textContent=L('签名并完成','Sign and finish');
+  var cancel=ok.parentElement.querySelector('.secondary'); if(cancel)cancel.textContent=L('取消','Cancel');
+  var _dlg=el('signDlg460'); if(!_dlg.open)_dlg.showModal();
+};
+el('signOk460').addEventListener('click',async function(){
+  var s=db.sessions.find(function(x){return x.id===sId.value}); if(!s||s.signedAt){el('signDlg460').close();return}
+  var name=(el('signName460').value||'').trim()||currentUserLabel();
+  s.signedAt=new Date().toISOString(); s.signedBy=name; s.updatedAt=new Date().toISOString();
+  try{await window.desktopDB.auditEvent({action:'签名锁定',objectType:'咨询记录',objectId:s.id,detail:'咨询记录签名锁定'})}catch(_){}
+  await persistWorkspace('签名锁定'); applySessionLockState(s); renderSessions();
+  el('signDlg460').close();
+  toast(L('记录已签名锁定','Note signed and locked'));
+  confetti460();
+});
+/* The language walker restores titles from stored originals, so a title
+ * written directly in one language would stick after a language switch.
+ * Re-assert the dialog title after every language change instead. */
+function assertDlgTitle460(s,psychHint){
+  try{
+    var h3=sessionDialog.querySelector('h3'); if(!h3)return;
+    if(!s)s=db.sessions.find(function(x){return x.id===sId.value});
+    var isPsych=(s&&s.noteKind==='psych')||!!psychHint||window.__noteKind460==='psych';
+    h3.textContent=isPsych?L('心理治疗笔记','Psychotherapy note'):L('心理咨询记录','Counseling records');
+  }catch(e){}
+}
+if(typeof setUiLang==='function'){var _sul460=setUiLang;setUiLang=function(l){_sul460(l);assertDlgTitle460(null,false)}}
+/* ---------- psychotherapy note (second note on the same appointment) ---------- */
+window.__noteKind460='';
+var _oed460=openEventDetail;
+openEventDetail=function(id){
+  _oed460(id);
+  try{
+    var ev=db.events.find(function(x){return x.id===id}); if(!ev)return;
+    var host=el('edNotes'); if(!host)return;
+    var old=el('edSessList460'); if(old)old.remove();
+    var sess=db.sessions.filter(function(x){return x.eventId===id});
+    var box=document.createElement('div'); box.id='edSessList460'; box.style.cssText='margin-top:12px;border-top:1px solid var(--line);padding-top:10px';
+    var h='<div class="muted" style="margin-bottom:6px">'+L('这次日程的记录','Notes for this appointment')+'</div>';
+    if(sess.length){
+      h+=sess.map(function(x){
+        var kind=x.noteKind==='psych'?L('心理治疗笔记','Psychotherapy note'):L('咨询记录','Session note');
+        return '<div class="row" style="justify-content:space-between;padding:4px 0"><span>'+esc(x.date)+' · '+kind+(x.signedAt?(' · '+L('已签名','Signed')):'')+'</span><button class="secondary small" type="button" data-open-sess="'+x.id+'">'+L('打开','Open')+'</button></div>';
+      }).join('');
+    } else {
+      h+='<div class="muted">'+L('暂无记录','No notes yet')+'</div>';
+    }
+    var hasPsych=sess.some(function(x){return x.noteKind==='psych'});
+    if(ev.clientId){
+      h+='<div style="margin-top:8px"><button class="secondary" type="button" id="edPsychBtn460">'+(hasPsych?L('编辑心理治疗笔记','Edit psychotherapy note'):L('另加心理治疗笔记','Add a psychotherapy note'))+'</button></div>';
+    }
+    box.innerHTML=h;
+    host.appendChild(box);
+    box.querySelectorAll('[data-open-sess]').forEach(function(b){b.addEventListener('click',function(){openSession(b.getAttribute('data-open-sess'))})});
+    var pb=el('edPsychBtn460');
+    if(pb)pb.addEventListener('click',function(){
+      var psych=sess.filter(function(x){return x.noteKind==='psych'})[0];
+      if(psych){openSession(psych.id);return}
+      window.__noteKind460='psych';
+      openSession('',ev.clientId,ev.date,ev.id);
+    });
+  }catch(e){}
+};
+var _os460=openSession;
+openSession=function(sid,cid,date,eventId){
+  _os460(sid,cid,date,eventId);
+  try{
+    var s=db.sessions.find(function(x){return x.id===sId.value});
+    assertDlgTitle460(s,(!sid&&window.__noteKind460==='psych'));
+    renderRelevant460(s);
+    buildDocBtn460(s);
+  }catch(e){}
+};
+var _ss460=saveSession;
+saveSession=function(){
+  if(docActive460())parseDoc460();
+  _ss460();
+  try{
+    if(window.__noteKind460==='psych'){
+      var cands=db.sessions.filter(function(x){return x.clientId===sClient.value}).sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''))});
+      var s=cands[0];
+      if(s&&s.noteKind!=='psych'){s.noteKind='psych';save()}
+    }
+  }catch(e){}
+  window.__noteKind460='';
+};
+/* ---------- relevant notes card (upgrades the V3.10 strip in place) ---------- */
+function renderRelevant460(s){
+  var host=el('sRelated'); if(!host)return;
+  if(!s||!s.id||!s.clientId){host.style.display='none';return}
+  var rel=db.sessions.filter(function(x){return x.clientId===s.clientId&&x.id!==s.id}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))}).slice(0,6);
+  if(!rel.length){host.style.display='none';host.innerHTML='';return}
+  host.style.display='block';
+  host.innerHTML='<div style="border:1px solid #bcd3de;background:#eef5f8;border-radius:12px;padding:10px 12px"><div style="font-weight:700;margin-bottom:6px">'+L('相关记录','Relevant notes')+'</div>'
+    +rel.map(function(x){
+      var snip=x.focus||x.simpleTheme||x.keyFocus||'';
+      var kind=x.noteKind==='psych'?L('心理治疗笔记','Psychotherapy note'):L('咨询记录','Session note');
+      return '<div class="row" style="justify-content:space-between;padding:3px 0"><span>'+esc(x.date)+' · '+esc(x.mode||'')+' · '+kind+(x.signedAt?(' · '+L('已签名','Signed')):'')+(snip?(' — '+esc(String(snip).slice(0,36))):'')+'</span><button class="secondary small" type="button" data-rel-sess="'+x.id+'">'+L('打开','Open')+'</button></div>';
+    }).join('')+'</div>';
+  host.querySelectorAll('[data-rel-sess]').forEach(function(b){b.addEventListener('click',function(){openSession(b.getAttribute('data-rel-sess'))})});
+}
+/* ---------- document-mode editor ---------- */
+var DOCF460={
+  detailed:[['focus','本次主题与主诉','Session focus & presenting concern'],['updates','近况更新','Updates since last session'],['work','咨询师工作','Counselor work'],['response','来访者回应','Client response'],['plan','目标进展与练习','Progress & practice'],['next','下次关注','Next focus']],
+  simple:[['simpleTheme','本次主题','Session theme'],['simpleChanges','变化与进展','Changes & progress'],['simpleWork','本次工作','Session work'],['simplePlan','后续计划','Follow-up plan']],
+  key:[['keyFocus','关键点','Key points'],['keyRisk','风险','Risk'],['keyNext','下一步','Next steps']]
+};
+function docFields460(){return DOCF460[el('sRecordMode').value]||DOCF460.detailed}
+function fieldEl460(f){return el('s'+f.charAt(0).toUpperCase()+f.slice(1))}
+function headingFor460(pair){return L(pair[1],pair[2])}
+function buildDoc460(){
+  var ed=el('docEdit460'); if(!ed)return;
+  ed.innerHTML=docFields460().map(function(pair){
+    var v=(fieldEl460(pair[0])?fieldEl460(pair[0]).value:'')||'';
+    var body=v?v.split('\n').map(function(line){return '<p>'+esc(line)+'</p>'}).join(''):'<p><br></p>';
+    return '<p class="doc-h460"><b>'+esc(headingFor460(pair))+'</b></p>'+body;
+  }).join('');
+}
+function parseDoc460(){
+  var ed=el('docEdit460'); if(!ed)return;
+  var pairs=docFields460();
+  var head2field={};
+  pairs.forEach(function(p){head2field[p[1]]=p[0];head2field[p[2]]=p[0]});
+  var out={}; pairs.forEach(function(p){out[p[0]]=[]});
+  var cur=pairs[0][0];
+  String(ed.innerText||'').split('\n').forEach(function(line){
+    var t=line.trim();
+    if(head2field[t]!==undefined){cur=head2field[t];return}
+    out[cur].push(line);
+  });
+  pairs.forEach(function(p){
+    var txt=out[p[0]].join('\n').replace(/^\n+|\n+$/g,'');
+    var fe=fieldEl460(p[0]); if(fe)fe.value=txt;
+  });
+}
+function docActive460(){var w=el('docWrap460');return !!(w&&w.style.display!=='none')}
+function buildDocBtn460(s){
+  var modeSel=el('sRecordMode'); if(!modeSel)return;
+  if(!el('docModeBtn460')){
+    var row=document.createElement('div');
+    row.className='row'; row.style.cssText='margin:8px 0';
+    row.innerHTML='<button class="secondary" type="button" id="docModeBtn460"></button><span class="muted" id="docModeHint460"></span>';
+    modeSel.parentNode.insertBefore(row,modeSel.nextSibling);
+    var wrap=document.createElement('div');
+    wrap.id='docWrap460'; wrap.style.display='none';
+    wrap.innerHTML='<div id="docEdit460" contenteditable="true" style="min-height:320px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;line-height:1.65"></div><style>.doc-h460{margin:12px 0 4px;font-size:15px}</style>';
+    row.parentNode.insertBefore(wrap,row.nextSibling);
+    el('docModeBtn460').addEventListener('click',function(){
+      if(docActive460()){parseDoc460();el('docWrap460').style.display='none';syncDocBtn460()}
+      else{buildDoc460();el('docWrap460').style.display='';syncDocBtn460()}
+    });
+  }
+  syncDocBtn460();
+  if(s&&s.signedAt){el('docModeBtn460').style.display='none';el('docWrap460').style.display='none'}
+  else{el('docModeBtn460').style.display=''}
+}
+function syncDocBtn460(){
+  var b=el('docModeBtn460'); if(!b)return;
+  b.textContent=docActive460()?L('回到结构化视图','Back to structured view'):L('文档视图','Document view');
+  var h=el('docModeHint460');
+  if(h)h.textContent=docActive460()?L('同一份记录的另一种编辑方式，保存时按小标题写回各字段。','Another way to edit the same note; on save, sections are written back to their fields.'):'';
+}
+})();
+
+</script>
+<script>
+
+/* ===== V3.46.0 (c): feedback template + chart averages, caseload outcomes,
+ * safety-flag sources, internal-files vault, settings index, chart cards ===== */
+(function(){
+'use strict';
+var L=function(zh,en){return L3341(zh,en)};
+function el(id){return document.getElementById(id)}
+function money460(n){var sym='¥';try{if(typeof curSym==='function')sym=curSym()}catch(e){}return sym+Number(n||0).toLocaleString()}
+/* ---------- session-feedback form template (seeded once) + chart averages ---------- */
+function ensureFeedbackTpl460(){
+  try{
+    if(typeof db==='undefined'||!db||!Array.isArray(db.forms)||!Array.isArray(db.clients))return;
+    if(db.forms.some(function(f){return f.builtin==='feedback460'}))return;
+    var R=function(id,label){return {id:id,label:label,type:'radio',options:['非常不同意','不同意','中立','同意','非常同意'],scores:[],required:false}};
+    db.forms.push({id:uid(),name:'会谈反馈',kind:'问卷',builtin:'feedback460',isDefault:false,isRequired:false,archived:false,richText:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),fields:[
+      R('fb1','我感到被倾听和理解'),R('fb2','我们谈了对我来说重要的事'),R('fb3','我认同今天会谈的方向和重点'),R('fb4','今天用的方法对我有帮助'),R('fb5','总体上，这次会谈对我有帮助'),
+      {id:'fb6',label:'你愿意继续这样的会谈吗',type:'radio',options:['愿意','再看看','不愿意'],scores:[],required:false},
+      {id:'fb7',label:'其他想告诉咨询师的',type:'textarea',options:[],scores:[],required:false}
+    ]});
+    persistWorkspace('内置模板');
+  }catch(e){}
+}
+var _rf460c=renderForms;
+renderForms=function(){ensureFeedbackTpl460();_rf460c()};
+function feedbackStats460(cid){
+  var tpl=(db.forms||[]).filter(function(f){return f.builtin==='feedback460'})[0]; if(!tpl)return null;
+  var recs=(db.formRecords||[]).filter(function(r){return r.formId===tpl.id&&r.clientId===cid&&r.answers});
+  if(!recs.length)return null;
+  var opts=['非常不同意','不同意','中立','同意','非常同意'];
+  var sums={},counts={};
+  recs.forEach(function(r){
+    ['fb1','fb2','fb3','fb4','fb5'].forEach(function(fid){
+      var i=opts.indexOf(r.answers[fid]);
+      if(i>=0){sums[fid]=(sums[fid]||0)+(i+1);counts[fid]=(counts[fid]||0)+1}
+    });
+  });
+  var labels={fb1:'被倾听和理解',fb2:'谈了重要的事',fb3:'认同会谈方向',fb4:'方法有帮助',fb5:'总体有帮助'};
+  var lines=Object.keys(labels).filter(function(k){return counts[k]}).map(function(k){return {label:labels[k],mean:(sums[k]/counts[k]).toFixed(1),n:counts[k]}});
+  if(!lines.length)return null;
+  return {n:recs.length,lines:lines};
+}
+/* ---------- chart additions: billing / next / attention / feedback / flag sources ---------- */
+function billOutstanding460(cid){
+  var due=0;
+  (db.bills||[]).filter(function(b){return b.clientId===cid&&b.status!=='已结清'}).forEach(function(b){
+    var billed=(b.lines||[]).reduce(function(a,l){return a+Number(l.clientDue!=null?l.clientDue:l.billed||0)},0);
+    var paid=(b.payments||[]).reduce(function(a,p){return a+Number(p.amount||0)},0);
+    due+=Math.max(0,billed-paid);
+  });
+  return due;
+}
+function flagSources460(cid){
+  var out=[];
+  var risks=(db.riskAssessments||[]).filter(function(r){return r.clientId===cid}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  if(risks.length&&risks[0].level)out.push(L('风险评估','Risk assessment')+' '+risks[0].date+' · '+risks[0].level);
+  var flagged=(db.assessments||[]).filter(function(a){return a.clientId===cid&&a.flag}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  flagged.slice(0,2).forEach(function(a){out.push(a.scale+' '+a.date+' · '+(typeof a.flag==='string'?a.flag:L('量表风险标记','Scale risk flag')))});
+  return out;
+}
+var _vc460=viewClient;
+viewClient=function(cid){
+  _vc460(cid);
+  try{
+    var host=el('clientDetail'); if(!host)return;
+    var old=el('chartExtra460'); if(old)old.remove();
+    var c=db.clients.find(function(x){return x.id===cid}); if(!c)return;
+    var today=todayLocal();
+    var unbilled=(typeof unbilled328==='function')?unbilled328(cid).length:0;
+    var due=billOutstanding460(cid);
+    var nextEv=db.events.filter(function(e){return e.clientId===cid&&e.date>=today&&e.status!=='已取消'}).sort(function(a,b){return (a.date+(a.time||'')).localeCompare(b.date+(b.time||''))})[0];
+    var unsigned=db.sessions.filter(function(x){return x.clientId===cid&&!x.signedAt}).length;
+    var openTasks=db.tasks.filter(function(t){return t.clientId===cid&&t.status!=='已完成'}).length;
+    var flags=flagSources460(cid);
+    var fb=feedbackStats460(cid);
+    var card=function(title,body){return '<div class="card" style="flex:1;min-width:230px"><h3 style="margin-top:0">'+title+'</h3>'+body+'</div>'};
+    var h='<div id="chartExtra460" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px">';
+    h+=card(L('账单概览','Billing overview'),
+      '<p>'+L('未结清','Outstanding')+'：<b>'+money460(due)+'</b></p><p>'+L('未出账会谈','Unbilled sessions')+'：<b>'+unbilled+'</b></p>'
+      +'<button class="secondary" type="button" id="ceFeeBtn460">'+L('记一笔收费','Record a charge')+'</button>');
+    h+=card(L('下次日程','Next appointment'),
+      nextEv?('<p><b>'+esc(nextEv.date)+' ' +esc(nextEv.time||'')+'</b></p><p class="muted">'+esc(nextEv.title||nextEv.type||'')+(nextEv.mode?(' · '+esc(nextEv.mode)):'')+'</p><button class="secondary" type="button" id="ceCalBtn460">'+L('打开日历','Open calendar')+'</button>')
+             :('<p class="muted">'+L('暂无未来日程','No upcoming appointment')+'</p>'));
+    var att=[];
+    if(unsigned)att.push(L('未签名记录','Unsigned notes')+' '+unsigned);
+    if(openTasks)att.push(L('未完成任务','Open tasks')+' '+openTasks);
+    if(flags.length)att.push(L('需关注来源','Needs-attention sources')+'：<br>'+flags.map(function(f){return esc(f)}).join('<br>'));
+    h+=card(L('需要注意','Needs attention'),att.length?('<p>'+att.join('</p><p>')+'</p>'):('<p class="muted">'+L('暂无','None')+'</p>'));
+    if(fb){
+      h+=card(L('会谈反馈 · 历次均值','Session feedback · averages'),
+        '<p class="muted">'+fb.n+L(' 次填写，1–5 分',' submissions, 1–5 scale')+'</p>'
+        +fb.lines.map(function(l){return '<p>'+esc(l.label)+'：<b>'+l.mean+'</b> <span class="muted">('+l.n+')</span></p>'}).join(''));
+    }
+    h+='</div>';
+    host.appendChild(Object.assign(document.createElement('div'),{innerHTML:h}).firstChild||document.createElement('div'));
+    var wrap=el('chartExtra460');
+    if(wrap&&wrap.parentElement!==host)host.appendChild(wrap);
+    var fb1=el('ceFeeBtn460'); if(fb1)fb1.addEventListener('click',function(){openFinance('',cid)});
+    var cb1=el('ceCalBtn460'); if(cb1)cb1.addEventListener('click',function(){showView('calendar')});
+  }catch(e){}
+};
+/* ---------- insights: caseload outcomes (aggregate only) + counts ---------- */
+var _ri460=renderInsights;
+renderInsights=function(){
+  _ri460();
+  try{
+    var host=el('insights'); if(!host)return;
+    var old=el('caseload460'); if(old)old.remove();
+    var byKey={};
+    (db.assessments||[]).forEach(function(a){
+      var k=a.clientId+'|'+a.scale; (byKey[k]=byKey[k]||[]).push(a);
+    });
+    var perScale={};
+    Object.keys(byKey).forEach(function(k){
+      var arr=byKey[k].sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))});
+      if(arr.length<2)return;
+      var scale=k.split('|')[1];
+      var ch=Number(arr[arr.length-1].total)-Number(arr[0].total);
+      if(isNaN(ch))return;
+      var p=perScale[scale]=perScale[scale]||{n:0,sum:0,improved:0};
+      p.n++; p.sum+=ch; if(ch<0)p.improved++;
+    });
+    var consults=db.events.filter(function(e){return e.type==='心理咨询'});
+    var done=consults.filter(function(e){return e.status==='已完成'}).length;
+    var canc=consults.filter(function(e){return e.status==='已取消'||e.status==='爽约'||e.status==='迟到取消'}).length;
+    var lines=Object.keys(perScale).map(function(sc){
+      var p=perScale[sc];
+      return '<p>'+esc(sc)+'：'+p.n+L(' 位来访者有 ≥2 次测量，平均变化 ',' clients with 2+ measures, mean change ')+'<b>'+(p.sum/p.n>0?'+':'')+(p.sum/p.n).toFixed(1)+'</b>，'+L('改善 ','improved ')+Math.round(p.improved/p.n*100)+'%</p>';
+    }).join('');
+    var box=document.createElement('div');
+    box.id='caseload460'; box.className='card'; box.style.marginTop='14px';
+    box.innerHTML='<h3 style="margin-top:0">'+L('整体疗效（聚合）','Caseload outcomes (aggregate)')+'</h3>'
+      +(lines||('<p class="muted">'+L('暂无足够数据（同一来访者同一量表需 ≥2 次）','Not enough data yet (needs 2+ measures of the same scale per client)')+'</p>'))
+      +'<p class="muted">'+L('已完成会谈 ','Completed sessions ')+done+' · '+L('取消/爽约 ','Cancelled / no-show ')+canc+'</p>';
+    host.appendChild(box);
+  }catch(e){}
+};
+/* ---------- internal-files vault (forms center, 4th tab) ---------- */
+function vaultItems460(){if(!Array.isArray(db.internalFiles))db.internalFiles=[];return db.internalFiles}
+function fmtSize460(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB'}
+function renderVault460(){
+  var host=el('vaultList460'); if(!host)return;
+  var items=vaultItems460().slice().sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''))});
+  if(!items.length){host.innerHTML='<p class="muted">'+L('还没有内部文件。上传执业层面的文件（如收款码、常用文档）到这里集中保管。','No internal files yet. Upload practice-level files (payment codes, shared documents) for safekeeping.')+'</p>';return}
+  host.innerHTML='<table><tr><th>'+L('文件名','Name')+'</th><th>'+L('大小','Size')+'</th><th>'+L('上传时间','Uploaded')+'</th><th>'+L('备注','Note')+'</th><th></th></tr>'
+    +items.map(function(f){
+      return '<tr><td>'+esc(f.name)+'</td><td>'+fmtSize460(f.size||0)+'</td><td>'+esc(String(f.createdAt||'').slice(0,10))+'</td><td>'+esc(f.note||'')+'</td>'
+      +'<td style="white-space:nowrap"><a class="action" href="'+f.data+'" download="'+esc(f.name)+'">'+L('下载','Download')+'</a> '
+      +'<a class="action" href="#" data-vault-edit="'+f.id+'">'+L('编辑','Edit')+'</a> '
+      +'<a class="action" href="#" data-vault-del="'+f.id+'">'+L('删除','Delete')+'</a></td></tr>';
+    }).join('')+'</table>';
+  host.querySelectorAll('[data-vault-edit]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();openVaultEdit460(a.getAttribute('data-vault-edit'))})});
+  host.querySelectorAll('[data-vault-del]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();delVault460(a.getAttribute('data-vault-del'))})});
+}
+async function vaultAudit460(action,id,name){
+  try{await window.desktopDB.auditEvent({action:action,objectType:'内部文件',objectId:id,detail:name||''})}catch(_){}
+}
+function addVaultFiles460(fileList){
+  var files=[...fileList||[]]; if(!files.length)return;
+  files.forEach(function(file){
+    if(file.size>20*1024*1024){toast(L('文件超过 20 MB 上限：','File over the 20 MB limit: ')+file.name);return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var item={id:uid(),name:file.name,size:file.size,mime:file.type||'',note:'',data:String(rd.result||''),createdAt:new Date().toISOString(),by:currentUserLabel()};
+      vaultItems460().push(item);
+      persistWorkspace('内部文件'); renderVault460(); vaultAudit460('内部文件上传',item.id,item.name);
+      toast(L('已存入内部文件：','Stored: ')+file.name);
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function delVault460(id){
+  var f=vaultItems460().filter(function(x){return x.id===id})[0]; if(!f)return;
+  if(!confirm(L('删除内部文件「','Delete internal file "')+f.name+L('」？此操作不可撤销。','"? This cannot be undone.')))return;
+  db.internalFiles=vaultItems460().filter(function(x){return x.id!==id});
+  persistWorkspace('内部文件'); renderVault460(); vaultAudit460('内部文件删除',id,f.name);
+}
+var _vedit460=null;
+function openVaultEdit460(id){
+  var f=vaultItems460().filter(function(x){return x.id===id})[0]; if(!f)return;
+  _vedit460=f;
+  el('vaultName460').value=f.name; el('vaultNote460').value=f.note||'';
+  el('vaultDlgTitle460').textContent=L('编辑内部文件','Edit internal file');
+  el('vaultDlg460').showModal();
+}
+function injectVault460(){
+  if(el('vaultDlg460'))return;
+  var dd=document.createElement('div');
+  dd.innerHTML='<dialog id="vaultDlg460"><div class="inner"><h3 id="vaultDlgTitle460"></h3><label>'+L('文件名','Name')+'</label><input id="vaultName460"><label>'+L('备注','Note')+'</label><input id="vaultNote460"><div class="row" style="margin-top:12px"><button class="primary" type="button" id="vaultSave460">'+L('保存','Save')+'</button><button class="secondary" type="button" onclick="document.getElementById(\'vaultDlg460\').close()">'+L('取消','Cancel')+'</button></div></div></dialog>';
+  document.body.appendChild(dd);
+  el('vaultSave460').addEventListener('click',function(){
+    if(!_vedit460)return;
+    var nm=(el('vaultName460').value||'').trim(); if(nm)_vedit460.name=nm;
+    _vedit460.note=el('vaultNote460').value||'';
+    persistWorkspace('内部文件'); renderVault460();
+    el('vaultDlg460').close();
+  });
+}
+/* expose the vault surface for the forms-center integration (tail d) */
+window.injectVault460=injectVault460; window.renderVault460=renderVault460; window.addVaultFiles460=addVaultFiles460;
+/* ---------- settings index view ---------- */
+var SETIDX460=[
+  ['general','通用','头像、工作台、打印、账户与时区','General','Avatar, workspace, printing, account & timezone'],
+  ['notify','提醒通知','微信脚本、提醒与通知偏好','Notifications','WeChat scripts, reminders & notification preferences'],
+  ['notes','记录设置','记录模式、签名与解锁','Notes','Note modes, signing & unlocking'],
+  ['tele','远程咨询','视频链接与远程咨询设置','Telehealth','Video links & telehealth settings'],
+  ['billing','服务与收费','服务项目、收费与账单','Services & Fees','Services, fees & billing'],
+  ['export','数据导出','备份、导出与数据安全','Data & Export','Backup, export & data safety'],
+  ['modules','模块管理','侧边栏模块的显示与隐藏','Modules','Show or hide sidebar modules'],
+  ['about','关于','版本信息与软件更新','About','Version info & software updates']
+];
+var _idxMode460=false;
+function settingsIndexMode460(on){
+  _idxMode460=on;
+  var sec=el('settings'); if(!sec)return;
+  var idx=el('settingsIndex460');
+  if(idx)idx.style.display=on?'':'none';
+  sec.querySelectorAll('[data-stab]').forEach(function(c){c.style.display=on?'none':''});
+  var tabs=el('settingsTabs'); if(tabs)tabs.style.display=on?'none':'';
+  var head=el('settingsHead456'); if(head)head.style.display=on?'none':'';
+  var back=el('settingsBackIdx460'); if(back)back.style.display=on?'none':'';
+  if(!on){
+    /* restore the active tab's own visibility via the app's tab switcher */
+    try{var cur=sec.querySelector('[data-stab]'); }catch(e){}
+  }
+}
+function buildSettingsIndex460(){
+  var sec=el('settings'); if(!sec||el('settingsIndex460'))return;
+  var box=document.createElement('div');
+  box.id='settingsIndex460';
+  box.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">'
+    +SETIDX460.map(function(it){
+      return '<button type="button" class="card" data-setidx="'+it[0]+'" style="text-align:left;cursor:pointer;margin:0"><div style="font-weight:700;font-size:15px">'+L(it[1],it[3])+'</div><div class="muted" style="margin-top:4px">'+L(it[2],it[4])+'</div></button>';
+    }).join('')+'</div>';
+  var head=el('settingsHead456');
+  if(head&&head.parentElement)head.parentElement.insertBefore(box,head);
+  else sec.insertBefore(box,sec.children[1]||null);
+  box.querySelectorAll('[data-setidx]').forEach(function(b){
+    b.addEventListener('click',function(){
+      settingsIndexMode460(false);
+      try{setSettingsTab(b.getAttribute('data-setidx'))}catch(e){}
+    });
+  });
+  var back=document.createElement('button');
+  back.id='settingsBackIdx460'; back.className='secondary'; back.type='button';
+  back.textContent=L('← 返回索引','← Back to index'); back.style.display='none'; back.style.marginBottom='10px';
+  back.addEventListener('click',function(){settingsIndexMode460(true)});
+  if(head&&head.parentElement)head.parentElement.insertBefore(back,head);
+}
+var _sv460c=showView;
+showView=function(v){
+  _sv460c(v);
+  if(v==='settings'){buildSettingsIndex460();settingsIndexMode460(true)}
+};
+var _sst460c=(typeof setSettingsTab==='function')?setSettingsTab:null;
+if(_sst460c){setSettingsTab=function(k){if(_idxMode460)settingsIndexMode460(false);_sst460c(k);var b=el('settingsBackIdx460');if(b&&!_idxMode460)b.style.display=''}}
+})();
+
+</script>
+<script>
+
+/* ===== V3.46.0 (d): forms-center (V3.32 UI) integration —
+ * score badge on the Documents tab + Internal Files vault as a 4th tab.
+ * The archived-templates tab was renamed at the source (mount string). ===== */
+(function(){
+'use strict';
+var L=function(zh,en){return L3341(zh,en)};
+function el(id){return document.getElementById(id)}
+/* score badge on the V3.32 Documents (submissions) list */
+if(typeof renderDocs332==='function'){
+  var _rd460d=renderDocs332;
+  renderDocs332=function(){
+    _rd460d();
+    try{
+      var host=el('formsDocs332'); if(!host)return;
+      var cur=el('docFilter332')?el('docFilter332').value:'';
+      var recs=(db.formRecords||[]).slice().sort(function(a,b){return String(b.assignedDate||'').localeCompare(String(a.assignedDate||''))});
+      if(cur)recs=recs.filter(function(r){return r.clientId===cur});
+      var rows=host.querySelectorAll('table tr');
+      recs.forEach(function(r,i){
+        if(r.score==null)return;
+        var tr=rows[i+1]; if(!tr||!tr.children[1])return;
+        var sp=document.createElement('span');
+        sp.className='score-badge460';
+        sp.textContent=r.score+(r.scoreLabel?(' · '+r.scoreLabel):'');
+        tr.children[1].appendChild(document.createTextNode(' '));
+        tr.children[1].appendChild(sp);
+      });
+    }catch(e){}
+  };
+}
+/* vault as the 4th tab of the forms center */
+function integrateVault332(){
+  var sec=el('forms'); if(!sec||!el('formsHome332'))return;
+  injectVault460();
+  if(!el('formsVault332')){
+    var filesBox=el('formsFiles332'); if(!filesBox)return;
+    var box=document.createElement('div');
+    box.id='formsVault332'; box.style.display='none';
+    box.innerHTML='<div class="between row"><h3 style="margin:0">'+L('内部文件','Internal Files')+'</h3><label class="primary" style="cursor:pointer;padding:8px 14px;border-radius:9px">'+L('上传文件','Upload')
+      +'<input type="file" id="vaultFileInput460" multiple style="display:none"></label></div>'
+      +'<p class="muted" style="margin-top:8px">'+L('执业层面的文件保管区，与来访者和表单模板无关。文件随本地加密数据一同保存，单文件上限 20 MB。','Practice-level file storage, unrelated to clients or form templates. Files are kept with your encrypted local data; 20 MB per file.')+'</p>'
+      +'<div id="vaultDrop460" style="border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center" class="muted">'+L('把文件拖到这里，或点右上角「上传文件」','Drop files here, or use Upload')+'</div>'
+      +'<div id="vaultList460" style="margin-top:10px"></div>';
+    filesBox.parentElement.insertBefore(box,filesBox.nextSibling);
+    el('vaultFileInput460').addEventListener('change',function(e){addVaultFiles460(e.target.files);e.target.value=''});
+    var dz=el('vaultDrop460');
+    dz.addEventListener('dragover',function(e){e.preventDefault();dz.style.borderColor='var(--accent,#4A778B)'});
+    dz.addEventListener('dragleave',function(){dz.style.borderColor=''});
+    dz.addEventListener('drop',function(e){e.preventDefault();dz.style.borderColor='';addVaultFiles460(e.dataTransfer.files)});
+  }
+  var tabs=sec.querySelector('.f332-tabs');
+  if(tabs&&!tabs.querySelector('[data-ftab="vault"]')){
+    var b=document.createElement('button');
+    b.type='button'; b.setAttribute('data-ftab','vault'); b.textContent=L('内部文件','Internal Files');
+    b.addEventListener('click',function(){setFormsTab332('vault')});
+    tabs.appendChild(b);
+  }
+  if(!window.__vaultTabWrapped460){
+    window.__vaultTabWrapped460=true;
+    var _sft332=setFormsTab332;
+    setFormsTab332=function(t){
+      var vb=sec.querySelector('[data-ftab="vault"]');
+      var box=el('formsVault332');
+      if(t==='vault'){
+        ['formsHome332','formsDocs332','formsFiles332'].forEach(function(id){var n=el(id);if(n)n.style.display='none'});
+        if(box)box.style.display='';
+        sec.querySelectorAll('.f332-tabs button').forEach(function(x){x.classList.toggle('active',x===vb)});
+        renderVault460();
+        return;
+      }
+      if(box)box.style.display='none';
+      if(vb)vb.classList.remove('active');
+      _sft332(t);
+    };
+  }
+  renderVault460();
+}
+var _sv460d=showView;
+showView=function(v){
+  _sv460d(v);
+  if(v==='forms'){try{integrateVault332()}catch(e){}}
+};
+})();
+
 </script>
 </body>
 </html>
