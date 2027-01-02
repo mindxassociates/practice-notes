@@ -254,6 +254,24 @@ func (b *Bridge) Dispatch(cmd string, argsJSON string) (string, error) {
 		return marshalResult(b.RT.AuditEvent(in))
 	case "audit_verify":
 		return marshalResult(b.RT.AuditVerify())
+	case "vault_put":
+		var in core.VaultPutInput
+		if err := input(&in); err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.VaultPut(in))
+	case "vault_get":
+		var in core.VaultIDInput
+		if err := input(&in); err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.VaultGet(in))
+	case "vault_delete":
+		var in core.VaultIDInput
+		if err := input(&in); err != nil {
+			return "", err
+		}
+		return marshalResult(b.RT.VaultDelete(in))
 	case "users_list":
 		return marshalResult(b.RT.UsersList())
 	case "users_create":

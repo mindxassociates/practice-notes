@@ -23,6 +23,7 @@ const prefs = new Map();
 const devicePrefs = new Map();
 let user = null;
 let auditLog = [];
+const vaultFake = new Map();
 let recoverySet = false;
 const requireFakeUser = () => { if (!user) throw new Error('工作台已锁定，请重新登录。'); };
 const fakeInvoke = async (cmd, args = {}) => {
@@ -46,6 +47,9 @@ const fakeInvoke = async (cmd, args = {}) => {
     case 'db_backup': return { ok: true, file: '/fake/Backups/workspace_manual.db', verified: true };
     case 'audit_list': return auditLog.slice(0, (args.limit || 300));
     case 'audit_verify': return { ok: true };
+    case 'vault_put': requireFakeUser(); vaultFake.set(args.input.id, args.input.data); return atob(args.input.data || '').length;
+    case 'vault_get': requireFakeUser(); if (!vaultFake.has(args.input.id)) throw new Error('vault file missing'); return vaultFake.get(args.input.id);
+    case 'vault_delete': requireFakeUser(); vaultFake.delete(args.input.id); return true;
     case 'audit_event': auditLog.unshift({ ts: '2026-12-29T00:00:00Z', username: 'tester', action: args.input.action, object_type: args.input.objectType || '', object_id: args.input.objectId || '', result: '成功', detail: args.input.detail || '' }); return true;
     case 'users_list': return [];
     case 'users_create': return { ok: true };
